@@ -4,6 +4,7 @@
 == python syntax
 == no hardware, DDS, device or execution access
 ....                                                                     [100%]
+4 passed in 0.01s
 == secret scan
 == schema self-check
 all schemas are valid Draft 2020-12 documents
@@ -100,6 +101,8 @@ binding: binding.mock.armpi5 embodiment=JCR-MMR-001
 ........................................................................ [ 49%]
 ........................................................................ [ 99%]
 .                                                                        [100%]
+145 passed in 3.12s
 == documentation links
 ............                                                             [100%]
+12 passed in 0.02s
 == gate OK

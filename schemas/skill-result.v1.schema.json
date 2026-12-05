@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/skill-result.v1.schema.json",
+  "title": "JCHENG skill result v1",
+  "description": "Result of one skill invocation. Execution status and physical outcome are separate fields; a completed command is never physical success by itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "invocation_id",
+    "skill",
+    "binding",
+    "status",
+    "execution",
+    "physical",
+    "failure",
+    "outputs",
+    "evidence",
+    "auto_retry",
+    "manual_recovery_required",
+    "reason"
+  ],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.result.v1"},
+    "invocation_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{2,63}$"},
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "embodiment_ref", "simulated"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "embodiment_ref": {"type": "string", "pattern": "^JCR-(ARM|MOB|MMR|EE|VIS|TEL|EDGE|STA|CTL|SIM)-[0-9]{3}$"},
+        "simulated": {"type": "boolean"}
+      }
+    },
+    "status": {
+      "enum": ["succeeded", "failed", "unknown", "rejected", "cancelled", "simulated_success"]
+    },
+    "execution": {
+      "description": "What the execution layer reported. Not a physical claim.",
+      "enum": ["not_attempted", "completed", "failed", "unknown"]
+    },
+    "physical": {
+      "description": "What is known about the physical world after the invocation.",
+      "enum": ["not_assessed", "verified", "not_verified", "unknown", "simulated"]
+    },
+    "failure": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "stage", "message"],
+          "properties": {
+            "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "stage": {"enum": ["validation", "precondition", "capability", "execution", "verification", "timeout", "cancel"]},
+            "message": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    },
+    "outputs": {"type": "object"},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "simulated", "note"],
+      "properties": {
+        "class": {"enum": ["mock", "offline", "replay", "hardware"]},
+        "simulated": {"type": "boolean"},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "auto_retry": {"const": false},
+    "manual_recovery_required": {"type": "boolean"},
+    "reason": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,25 @@
+schema_version: jcheng.skill.provider_registry.v1
+providers:
+  - id: mock.geometric
+    kind: mock
+    version: 0.1.0
+    description: >-
+      Deterministic geometric mock. It checks the declared capability envelope,
+      input units and frames, and predicts an outcome without a device, gateway,
+      DDS graph or motion. Every result is marked simulated.
+    simulated: true
+    requires_hardware: false
+    supported_skills:
+      - manipulation.pick
+      - manipulation.transport
+      - precision.align
+      - precision.insert
+      - verification.verify_insertion
+      - recovery.retreat
+    authority:
+      motion_authority: none
+      holds_lease: false
+    implementation:
+      module: jcheng_skills.providers
+      entrypoint: run
+    evidence_level: L1

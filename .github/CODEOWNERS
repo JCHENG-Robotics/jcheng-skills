@@ -1,0 +1,14 @@
+# Copy of the organization CODEOWNERS template, adjusted for this repository.
+# GitHub does not apply CODEOWNERS from the .github repository to other repos.
+
+* @JerichoCheng
+
+/.github/     @JerichoCheng
+/docs/        @JerichoCheng
+/schemas/     @JerichoCheng
+/skills/      @JerichoCheng
+/profiles/    @JerichoCheng
+/registry/    @JerichoCheng
+/src/         @JerichoCheng
+/tests/       @JerichoCheng
+/scripts/     @JerichoCheng

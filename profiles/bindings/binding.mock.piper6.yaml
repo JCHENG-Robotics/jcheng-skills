@@ -1,0 +1,18 @@
+schema_version: jcheng.skill.embodiment_binding.v1
+id: binding.mock.piper6
+embodiment_ref: JCR-MMR-003
+embodiment_profile: mock.embodiment.piper6
+roles:
+  - arm
+  - gripper
+frames:
+  - skill_frame: cell
+    embodiment_frame: mock_cell
+simulated: true
+verification: Unverified
+evidence:
+  - tests/test_mock_provider.py
+notes: >-
+  Offline binding for the six-degree-of-freedom mock shape. It models one arm of
+  the dual-arm assembly and asserts nothing about a real unit, CAN channel,
+  gripper calibration or cell calibration.

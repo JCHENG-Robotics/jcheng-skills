@@ -1,0 +1,26 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: verify.piper6.seated
+skill: {id: verification.verify_insertion, version: 0.1.0}
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception side-view measurement
+  stamp_s: 1764892800.0
+  age_ms: 80
+  valid: true
+inputs:
+  measured_depth_m:
+    type: scalar
+    unit: m
+    value: 0.0100
+  expected_depth_m:
+    type: scalar
+    unit: m
+    value: 0.0100
+  tolerance_m:
+    type: scalar
+    unit: m
+    value: 0.001
+  measurement_source:
+    type: enum
+    unit: enum
+    value: side_view

@@ -1,0 +1,826 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/skill-definition.v1.schema.json",
+  "title": "JCHENG skill definition v1",
+  "description": "Repository-local semantic contract for one single robot skill. Not a jcheng-interfaces contract and not a task specification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "title",
+    "category",
+    "description",
+    "lifecycle",
+    "verification",
+    "provenance",
+    "intent",
+    "required_capabilities",
+    "required_measures",
+    "frames",
+    "observation",
+    "inputs",
+    "outputs",
+    "preconditions",
+    "postconditions",
+    "authority",
+    "timeouts",
+    "cancellation",
+    "failure_taxonomy",
+    "recovery_policy",
+    "verification_policy",
+    "providers",
+    "evidence"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "unit": {
+      "enum": [
+        "m",
+        "rad",
+        "m/s",
+        "rad/s",
+        "s",
+        "kg",
+        "N",
+        "ratio",
+        "count",
+        "boolean",
+        "enum",
+        "text"
+      ]
+    },
+    "frame": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "role": {
+      "enum": [
+        "arm",
+        "gripper",
+        "base"
+      ]
+    },
+    "value_type": {
+      "enum": [
+        "pose",
+        "scalar",
+        "boolean",
+        "enum",
+        "text"
+      ]
+    },
+    "non_empty_text": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "jcheng.skill.definition.v1"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "version": {
+      "$ref": "#/$defs/version"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "category": {
+      "enum": [
+        "perception",
+        "manipulation",
+        "precision",
+        "mobile",
+        "recovery",
+        "verification"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 40
+    },
+    "lifecycle": {
+      "description": "Skill maturity. candidate -> experimental -> verified -> deprecated.",
+      "enum": [
+        "candidate",
+        "experimental",
+        "verified",
+        "deprecated"
+      ]
+    },
+    "verification": {
+      "description": "Claim state using the ecosystem vocabulary.",
+      "enum": [
+        "Unverified",
+        "Partially verified",
+        "Verified",
+        "Inconclusive"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "author",
+        "created",
+        "updated",
+        "source_kind",
+        "sources"
+      ],
+      "properties": {
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created": {
+          "type": "string",
+          "format": "date"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_kind": {
+          "enum": [
+            "design",
+            "experiment",
+            "derived"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "reference"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "internal_design",
+                  "external_reference",
+                  "operator_input",
+                  "lab_evidence"
+                ]
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "includes",
+        "excludes"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 40
+        },
+        "includes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "required_capabilities": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "$ref": "#/$defs/role"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "required_measures": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "role",
+          "unit",
+          "minimum",
+          "description"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "$ref": "#/$defs/role"
+          },
+          "unit": {
+            "$ref": "#/$defs/unit"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/frame"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "max_age_ms",
+        "sources",
+        "description"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "max_age_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "unit",
+          "required",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "type": {
+            "$ref": "#/$defs/value_type"
+          },
+          "unit": {
+            "$ref": "#/$defs/unit"
+          },
+          "frame": {
+            "$ref": "#/$defs/frame"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "unit",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "type": {
+            "$ref": "#/$defs/value_type"
+          },
+          "unit": {
+            "$ref": "#/$defs/unit"
+          },
+          "frame": {
+            "$ref": "#/$defs/frame"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "checked_by",
+          "required"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/name"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checked_by": {
+            "enum": [
+              "invocation",
+              "observation",
+              "binding",
+              "operator",
+              "system"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "postconditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "physical",
+          "verification"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/name"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "physical": {
+            "const": true
+          },
+          "verification": {
+            "enum": [
+              "provider",
+              "verification_skill",
+              "operator"
+            ]
+          },
+          "verify_skill": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "verification": {
+                  "const": "verification_skill"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "verify_skill"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution",
+        "motion_authority",
+        "holds_lease",
+        "lease",
+        "stop"
+      ],
+      "properties": {
+        "execution": {
+          "const": "jcheng-system"
+        },
+        "motion_authority": {
+          "const": "none"
+        },
+        "holds_lease": {
+          "const": false
+        },
+        "lease": {
+          "const": "required_for_motion"
+        },
+        "stop": {
+          "const": "jcheng-system"
+        }
+      }
+    },
+    "timeouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_duration_s",
+        "on_timeout"
+      ],
+      "properties": {
+        "max_duration_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3600
+        },
+        "on_timeout": {
+          "enum": [
+            "unknown",
+            "failed"
+          ]
+        }
+      }
+    },
+    "cancellation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported",
+        "on_cancel",
+        "description"
+      ],
+      "properties": {
+        "supported": {
+          "const": true
+        },
+        "on_cancel": {
+          "enum": [
+            "cancelled",
+            "unknown",
+            "failed"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "failure_taxonomy": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "category",
+          "description",
+          "retry"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "category": {
+            "enum": [
+              "input",
+              "capability",
+              "precondition",
+              "execution",
+              "physical",
+              "timeout",
+              "cancelled",
+              "unknown"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "retry": {
+            "enum": [
+              "never",
+              "manual_only"
+            ]
+          }
+        }
+      }
+    },
+    "recovery_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "auto_retry",
+        "unknown",
+        "allowed_actions"
+      ],
+      "properties": {
+        "auto_retry": {
+          "const": "never"
+        },
+        "unknown": {
+          "const": "manual_only"
+        },
+        "allowed_actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "verification_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "required_for_success"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "provider",
+            "verification_skill",
+            "operator"
+          ]
+        },
+        "required_for_success": {
+          "const": true
+        },
+        "verify_skill": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "verification_skill"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "verify_skill"
+            ]
+          }
+        }
+      ]
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implemented",
+        "planned_kinds"
+      ],
+      "properties": {
+        "implemented": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "planned_kinds": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "enum": [
+              "traditional",
+              "learned",
+              "hybrid",
+              "replay"
+            ]
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "scope",
+          "level",
+          "claim",
+          "path",
+          "date",
+          "supports_claim"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "scope": {
+            "enum": [
+              "local",
+              "external_reference"
+            ]
+          },
+          "level": {
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5"
+            ]
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 10
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^jcheng-[a-z0-9-]+$"
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-f]{40}|v[0-9]+\\.[0-9]+\\.[0-9]+)$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "supports_claim": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "scope": {
+                  "const": "local"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "sha256"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "scope": {
+                  "const": "external_reference"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "repo",
+                "ref"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

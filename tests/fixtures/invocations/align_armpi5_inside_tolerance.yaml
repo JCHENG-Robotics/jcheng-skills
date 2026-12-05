@@ -1,0 +1,28 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: align.armpi5.inside-tolerance
+skill: {id: precision.align, version: 0.1.0}
+binding: binding.mock.armpi5
+observation:
+  source: jcheng-perception scene_state
+  stamp_s: 1764892800.0
+  age_ms: 45
+  valid: true
+inputs:
+  current:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.1505, y: 0.0004, z: 0.10, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.15, y: 0.0, z: 0.10, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  position_tolerance_m:
+    type: scalar
+    unit: m
+    value: 0.002
+  yaw_tolerance_rad:
+    type: scalar
+    unit: rad
+    value: 0.01

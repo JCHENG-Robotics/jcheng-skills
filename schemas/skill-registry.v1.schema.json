@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/skill-registry.v1.schema.json",
+  "title": "JCHENG skill registry v1",
+  "description": "Explicit registry of skill definition documents. There is no filesystem auto-discovery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skills"],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.registry.v1"},
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "path", "category", "lifecycle", "verification"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+          "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+          "path": {"type": "string", "pattern": "^skills/[a-z]+/[a-z][a-z0-9_]*\\.yaml$"},
+          "category": {"enum": ["perception", "manipulation", "precision", "mobile", "recovery", "verification"]},
+          "lifecycle": {"enum": ["candidate", "experimental", "verified", "deprecated"]},
+          "verification": {"enum": ["Unverified", "Partially verified", "Verified", "Inconclusive"]}
+        }
+      }
+    }
+  }
+}

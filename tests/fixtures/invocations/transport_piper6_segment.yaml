@@ -1,0 +1,20 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: transport.piper6.segment
+skill: {id: manipulation.transport, version: 0.1.0}
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception scene_state
+  stamp_s: 1764892800.0
+  age_ms: 50
+  valid: true
+inputs:
+  start:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.10, y: 0.05, z: 0.12, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  goal:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.20, y: 0.05, z: 0.12, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}

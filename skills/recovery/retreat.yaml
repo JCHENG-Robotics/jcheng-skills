@@ -1,0 +1,155 @@
+schema_version: jcheng.skill.definition.v1
+id: recovery.retreat
+version: 0.1.0
+title: Retreat
+category: recovery
+description: >-
+  Move the arm linearly away from its current pose along one declared axis and
+  report the requested retreat pose. The skill changes position only; it does
+  not clear a fault, release a lease or reset a stop latch.
+lifecycle: experimental
+verification: Unverified
+provenance:
+  author: JCHENG Robotics
+  created: 2026-12-05
+  updated: 2026-12-05
+  source_kind: design
+  sources:
+    - kind: internal_design
+      reference: docs/SKILL_MODEL.md
+      note: Recovery skills propose recovery motion; system remains the only executor.
+    - kind: lab_evidence
+      reference: jcheng-system@1001fb6d09a05159f0223b17093f376dee8707f0:deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+      note: Retreat commands followed a failed place; they are not a packaged or accepted recovery skill.
+intent:
+  statement: >-
+    Request a bounded linear retreat from the current pose so the arm is clear
+    of the object or fixture, and report the computed retreat pose.
+  includes:
+    - compute a pose a declared distance away along one cell axis
+    - check the computed pose against the binding envelope
+    - report the requested retreat pose
+  excludes:
+    - clearing a safety latch or lease
+    - deciding that the arm is safe
+    - choosing which recovery to attempt
+    - re-grasping or replanning a task
+required_capabilities:
+  - id: arm.position_control
+    role: arm
+    description: Position-controlled arm able to execute the retreat.
+required_measures:
+  - key: arm.dof
+    role: arm
+    unit: count
+    minimum: 4
+    description: Four independently commanded joints are the declared minimum.
+  - key: arm.reach_m
+    role: arm
+    unit: m
+    minimum: 0.25
+    description: Planning allowance, not a measured device capability.
+frames:
+  - name: cell
+    description: Task cell frame supplied by the binding.
+observation:
+  required: true
+  max_age_ms: 500
+  sources:
+    - jcheng-perception scene_state
+    - operator measurement
+  description: The current pose must come from a fresh valid observation.
+inputs:
+  - name: current
+    type: pose
+    unit: m
+    frame: cell
+    required: true
+    description: Measured current pose.
+  - name: distance_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.001
+    maximum: 0.5
+    description: Requested retreat distance.
+  - name: direction
+    type: enum
+    unit: enum
+    values: ["+x", "-x", "+y", "-y", "+z", "-z"]
+    required: true
+    description: Cell-axis direction of the retreat.
+outputs:
+  - name: retreat_pose
+    type: pose
+    unit: m
+    frame: cell
+    description: Computed retreat pose.
+  - name: distance_m
+    type: scalar
+    unit: m
+    description: Requested retreat distance.
+preconditions:
+  - id: observation_fresh
+    description: A valid observation younger than the declared bound exists.
+    checked_by: observation
+    required: true
+  - id: binding_supports_retreat
+    description: The binding selects an arm with the required measures.
+    checked_by: binding
+    required: true
+  - id: operator_authorization
+    description: Every real motion needs separate, per-session operator authorization.
+    checked_by: operator
+    required: true
+postconditions:
+  - id: arm_clear_of_contact
+    description: The arm is physically clear of the object or fixture.
+    physical: true
+    verification: provider
+authority:
+  execution: jcheng-system
+  motion_authority: none
+  holds_lease: false
+  lease: required_for_motion
+  stop: jcheng-system
+timeouts:
+  max_duration_s: 30
+  on_timeout: unknown
+cancellation:
+  supported: true
+  on_cancel: unknown
+  description: Cancellation leaves the arm at an unmeasured pose.
+failure_taxonomy:
+  - code: retreat_out_of_workspace
+    category: capability
+    description: The computed retreat pose lies outside the mock envelope.
+    retry: never
+  - code: retreat_blocked
+    category: physical
+    description: The retreat path is obstructed.
+    retry: manual_only
+recovery_policy:
+  auto_retry: never
+  unknown: manual_only
+  allowed_actions:
+    - reobserve
+    - operator_recovery
+verification_policy:
+  mode: provider
+  required_for_success: true
+providers:
+  implemented:
+    - mock.geometric
+  planned_kinds:
+    - traditional
+evidence:
+  - id: ext.retreat_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: 1001fb6d09a05159f0223b17093f376dee8707f0
+    path: deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+    date: 2026-12-01
+    claim: Retreat commands ran after a failed place; no packaged recovery skill or acceptance exists.
+    supports_claim: false

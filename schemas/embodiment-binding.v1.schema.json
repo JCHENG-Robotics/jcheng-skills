@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/embodiment-binding.v1.schema.json",
+  "title": "JCHENG embodiment binding v1",
+  "description": "Repository-local adaptation of one skill set to one embodiment profile and frame set. It selects roles; it does not define device facts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "embodiment_ref",
+    "embodiment_profile",
+    "roles",
+    "frames",
+    "simulated",
+    "verification",
+    "evidence",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.embodiment_binding.v1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "embodiment_ref": {
+      "description": "JCR identity from jcheng-devices registry/identity.yaml. Never invented here.",
+      "type": "string",
+      "pattern": "^JCR-(ARM|MOB|MMR|EE|VIS|TEL|EDGE|STA|CTL|SIM)-[0-9]{3}$"
+    },
+    "embodiment_profile": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "roles": {
+      "description": "Profile role names selected for this binding. A subset is allowed; an omitted role is unavailable.",
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {"enum": ["arm", "gripper", "base"]}
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill_frame", "embodiment_frame"],
+        "properties": {
+          "skill_frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "embodiment_frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        }
+      }
+    },
+    "simulated": {"const": true},
+    "verification": {"enum": ["Unverified", "Partially verified", "Verified", "Inconclusive"]},
+    "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "notes": {"type": "string", "minLength": 20}
+  }
+}

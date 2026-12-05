@@ -1,0 +1,19 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: pick.armpi5.small-object
+skill: {id: manipulation.pick, version: 0.1.0}
+binding: binding.mock.armpi5
+observation:
+  source: operator measurement
+  stamp_s: 1764892800.0
+  age_ms: 40
+  valid: true
+inputs:
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.15, y: 0.00, z: 0.10, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  grasp_width_m:
+    type: scalar
+    unit: m
+    value: 0.030

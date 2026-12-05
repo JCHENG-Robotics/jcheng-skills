@@ -1,0 +1,26 @@
+schema_version: jcheng.skill.binding_registry.v1
+bindings:
+  - id: binding.mock.armpi5
+    path: profiles/bindings/binding.mock.armpi5.yaml
+    skills:
+      - {id: manipulation.pick, version: 0.1.0}
+      - {id: manipulation.transport, version: 0.1.0}
+      - {id: precision.align, version: 0.1.0}
+      - {id: precision.insert, version: 0.1.0}
+      - {id: verification.verify_insertion, version: 0.1.0}
+      - {id: recovery.retreat, version: 0.1.0}
+  - id: binding.mock.piper6
+    path: profiles/bindings/binding.mock.piper6.yaml
+    skills:
+      - {id: manipulation.pick, version: 0.1.0}
+      - {id: manipulation.transport, version: 0.1.0}
+      - {id: precision.align, version: 0.1.0}
+      - {id: precision.insert, version: 0.1.0}
+      - {id: verification.verify_insertion, version: 0.1.0}
+      - {id: recovery.retreat, version: 0.1.0}
+  - id: binding.mock.armpi_arm_only
+    path: profiles/bindings/binding.mock.armpi_arm_only.yaml
+    skills:
+      - {id: precision.align, version: 0.1.0}
+      - {id: verification.verify_insertion, version: 0.1.0}
+      - {id: recovery.retreat, version: 0.1.0}

@@ -1,0 +1,42 @@
+schema_version: jcheng.skill.embodiment_profile.v1
+id: mock.embodiment.armpi5
+embodiment_ref: JCR-MMR-001
+modeled_device_refs:
+  - hiwonder.armpi-ultra
+  - hiwonder.armpi-ultra-gripper
+simulated: true
+verification: Unverified
+provenance:
+  kind: mock_fixture
+  created: 2026-12-05
+  note: >-
+    Fixture shape for offline capability matching. The workspace and aperture
+    values are chosen for test coverage; they are not device facts, declared
+    limits or measurements. The JCR reference names the modeled assembly only.
+roles:
+  - name: arm
+    capabilities:
+      - arm.position_control
+      - arm.joint_feedback
+    measures:
+      - key: arm.dof
+        unit: count
+        value: 5
+      - key: arm.reach_m
+        unit: m
+        value: 0.35
+    workspace:
+      frame: mock_cell
+      x: [-0.25, 0.25]
+      y: [-0.25, 0.25]
+      z: [0.02, 0.30]
+  - name: gripper
+    capabilities:
+      - end_effector.position_control
+    measures:
+      - key: gripper.aperture_min_m
+        unit: m
+        value: 0.02
+      - key: gripper.aperture_max_m
+        unit: m
+        value: 0.06

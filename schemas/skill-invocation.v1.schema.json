@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/skill-invocation.v1.schema.json",
+  "title": "JCHENG skill invocation v1",
+  "description": "One offline invocation of a skill through a binding. Every input carries its declared type, unit and optional frame so a mismatch fails closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "invocation_id", "skill", "binding", "observation", "inputs"],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.invocation.v1"},
+    "invocation_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{2,63}$"},
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "binding": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "stamp_s", "age_ms", "valid"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "stamp_s": {"type": "number", "minimum": 0},
+        "age_ms": {"type": "integer", "minimum": 0},
+        "valid": {"type": "boolean"}
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "unit", "value"],
+        "properties": {
+          "type": {"enum": ["pose", "scalar", "boolean", "enum", "text"]},
+          "unit": {"enum": ["m", "rad", "m/s", "rad/s", "s", "kg", "N", "ratio", "count", "boolean", "enum", "text"]},
+          "frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "value": {}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Capability manifest for the organization admission check.
+#
+# jcheng-skills is a L3 capability repository with the SKILL role. v0.1.0 is
+# offline-only: it defines skill semantics, validates declarations, matches
+# capabilities and runs a deterministic mock provider. It has no runtime node,
+# publishes no topic, opens no device, joins no DDS graph and never commands
+# motion. A future runtime surface requires a reviewed interfaces contract and
+# a separate admission decision; the empty runtime block is deliberate.
+schema_version: 1
+name: jcheng-skills
+version: 0.1.0
+contract:
+  interfaces: ">=0.8,<0.9"
+  contract_hash: "sha256:bbaf1edc9142c928443609fb8845ef21c79d2d131cac4761ab5f24be7eb817e3"
+  system_api: ">=0.3,<0.4"
+safety:
+  class: offline
+  scopes: []
+  # Required by capability-manifest.v1.schema.json. Vacuous in v0.1.0: the
+  # repository produces no intent and exposes no execution surface.
+  requires_lease: true
+  max_rate_hz: 1
+  deadman_ms: 500
+hardware_access: none
+runtime:
+  ros_domains: []
+  publishes: []
+  subscribes: []

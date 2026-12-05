@@ -1,0 +1,19 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: pick.piper6.wide-object
+skill: {id: manipulation.pick, version: 0.1.0}
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception scene_state
+  stamp_s: 1764892800.0
+  age_ms: 60
+  valid: true
+inputs:
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.20, y: 0.05, z: 0.12, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  grasp_width_m:
+    type: scalar
+    unit: m
+    value: 0.086

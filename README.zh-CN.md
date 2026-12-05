@@ -1,0 +1,130 @@
+# jcheng-skills
+
+**简体中文** | [English](README.md)
+
+硬件无关、可组合、版本化且有证据支撑的机器人技能库。它定义单个可复用机器人技能的语义——输入、输出、单位、坐标系、前置条件、物理后置条件、失败分类、恢复与验证——离线校验这些声明，与本体绑定做能力匹配，并运行确定性的 Mock Provider。它是 L3 能力仓库，角色为 `SKILL`；v0.1.0 不在运行时依赖图中，没有任何通向运动的路径。
+
+> 状态：**Experimental**，2026-12-05，v0.1.0 候选版本（未打标签）。现有六个参考技能、一个 Mock Provider 与三个 Mock 绑定；所有结果均为模拟结果。没有任何技能在实机上验证，不执行任务，仓库也未获准入进入运行时图。
+> 本文为英文主文档的中文对照；如有歧义，以英文版为准。
+
+## 范围与边界
+
+| 项 | 本仓库 |
+|---|---|
+| 层 | L3 能力仓库，角色 `SKILL`（见 [`.github` 分类](https://github.com/JCHENG-Robotics/.github/blob/main/docs/repo-taxonomy.md)） |
+| 输入 | `registry/*.yaml`、`skills/**/*.yaml`、`profiles/embodiments/`、`profiles/bindings/`、八个仓库内 JSON Schema、一个调用文档 |
+| 输出 | 校验通过的技能目录、确定性的兼容性报告、Mock 结果 JSON 文档与进程退出码 |
+| 硬件访问 | `none`（`capability.yaml`） |
+| 拥有的设备 | 无。没有 CAN、串口、以太网、GPIO、相机或 USB 设备。 |
+| 运动权限 | `none`；无租约、无 `ExecuteMotion`、不发布意图、无运行时节点 |
+| 禁止 | DDS 或 ROS 2 节点、设备访问、运动执行、任务编排、复制感知或学习算法、第二套设备能力事实、第二套现场状态、伪造参数或结果 |
+
+本仓库**不是**任务编排器。步骤顺序、分支、重试与监督归 `jcheng-applications`。本仓库**不是**运动权威：租约、deadman、限位与停止锁存归 `jcheng-system`。技能声明它需要什么、物理上必须成立什么；它不执行。
+
+## v0.1.0 定义了什么
+
+| 组件 | 用途 |
+|---|---|
+| 技能注册表 | 稳定的技能 ID、版本、类别、生命周期与验证状态 |
+| 技能定义 | 意图、能力、度量、坐标系、观测、输入、输出、前置条件、后置条件、权限、超时、取消、失败分类、恢复与验证策略 |
+| Provider 注册表 | 显式 Provider、类型、模拟标记、支持的技能与权限 |
+| 本体 Profile | 仓库内 Mock 形态：角色、能力、夹具度量与工作空间 |
+| 本体绑定 | 为一个机器人形态选择角色，并映射语义坐标系到本体坐标系 |
+| 调用 | 一次调用，带类型、单位、坐标系与观测年龄 |
+| 结果 | 执行结果与物理结果分离；独立的 `simulated_success` 状态 |
+| 证据引用 | 本地哈希校验文件，或固定到提交的外部引用 |
+
+字段模型见 [docs/SKILL_MODEL.md](docs/SKILL_MODEL.md)，Provider 架构见 [docs/PROVIDER_CONTRACT.md](docs/PROVIDER_CONTRACT.md)，事实源与哈希规则见 [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md)。
+
+## 仓库结构
+
+```text
+jcheng-skills/
+├── capability.yaml            # 规范 v1 manifest：离线、无硬件
+├── registry/                  # 显式的技能、Provider 与绑定注册表
+├── skills/                    # 六个参考技能定义
+├── profiles/
+│   ├── embodiments/           # 两个 Mock 形态：5 自由度与 6 自由度
+│   └── bindings/              # 三个绑定，含一个仅手臂夹具
+├── schemas/                   # 八个仓库内 Draft 2020-12 Schema
+├── src/jcheng_skills/         # 加载、Schema、注册表、匹配、Provider、结果、CLI
+├── tests/                     # 契约、内容、能力、结果、证据、边界、文档测试
+├── docs/                      # 架构、模型、Provider、安全、实验映射、ADR
+├── evidence/                  # 仅离线门禁与测试证据
+└── scripts/check_repo_gate.sh
+```
+
+## 要求
+
+- Python 3.10 或更新（CI 目标 3.12，Jazzy/Ubuntu 24.04 默认工具链）。
+- PyYAML 6.0.2 与 jsonschema 4.26.0；测试使用 pytest 8.3.4。
+- 不需要 ROS 发行版、DDS 中间件、GPU 或机器人。
+
+## 快速开始
+
+```bash
+python3 -m pip install -e '.[test]'
+jcheng-skills validate --root .
+jcheng-skills list --root .
+jcheng-skills show precision.insert --root .
+jcheng-skills explain precision.insert --root .
+jcheng-skills compatibility --root .
+jcheng-skills test-mock --root . \
+  --skill manipulation.pick --binding binding.mock.armpi5 \
+  --invocation tests/fixtures/invocations/pick_armpi5_small_object.yaml
+python3 -m pytest -q
+bash scripts/check_repo_gate.sh
+```
+
+`test-mock` 退出码 0 仅表示 Mock 报告了 `simulated_success`，绝不表示机器人成功。被拒绝或失败的 Mock 退出码非零，并保留真实失败码。
+
+## 验证状态
+
+| 声明 | 等级 | 状态 | 证据 |
+|---|---|---|---|
+| 仓库门禁、Schema、注册表、CLI 与相对链接 | L0 | Verified | [evidence/20261205_m0_m3_scaffold/gate.txt](evidence/20261205_m0_m3_scaffold/gate.txt) |
+| 单元、内容、能力与结果分类测试 | L1 | Verified | [evidence/20261205_m0_m3_scaffold/pytest.txt](evidence/20261205_m0_m3_scaffold/pytest.txt) |
+| 六个技能校验通过并绑定到两个不同自由度的 Mock 形态 | L1 | Verified (mock) | [evidence/20261205_m0_m3_scaffold/compatibility.txt](evidence/20261205_m0_m3_scaffold/compatibility.txt) |
+| 每个参考技能都经 Mock Provider 运行 | L1 | Verified (mock) | [evidence/20261205_m0_m3_scaffold/test-mock.txt](evidence/20261205_m0_m3_scaffold/test-mock.txt) |
+| 同一技能声明用于 5 自由度与 6 自由度 Mock 形态 | L1 | Verified (mock) | `tests/test_capability.py`、`tests/test_mock_provider.py` |
+| 真实跨本体迁移 | L5 | Unverified | 没有第二台机器人，没有实机运行 |
+| 实机执行、任务成功或基准结果 | L5 | Not applicable | 没有设备、执行器、任务或 suite 路径 |
+
+Schema 通过不是安全认证、设备兼容性结论或任务验收结果。完整报告见 [ACCEPTANCE.md](ACCEPTANCE.md)。
+
+## 相关仓库
+
+| 仓库 | 层 | 关系 |
+|---|---|---|
+| [`jcheng-interfaces`](https://github.com/JCHENG-Robotics/jcheng-interfaces) | L1 | 契约来源。技能 Schema 是仓库内文档，不是契约。现有 `SkillIntent` 是学习策略的动作提议，本仓库既不复用也不重新定义。 |
+| [`jcheng-system`](https://github.com/JCHENG-Robotics/jcheng-system) | L2 | 唯一运动权威。技能不持有租约、不执行；系统施加租约、deadman、限位与停止锁存。 |
+| [`jcheng-applications`](https://github.com/JCHENG-Robotics/jcheng-applications) | L4 | 未来的任务编排器，也是这些技能的预期组合者。v0.1.0 没有消费者。 |
+| [`jcheng-scenarios`](https://github.com/JCHENG-Robotics/jcheng-scenarios) | SCEN | 任务目标与成功条件。`reagent_transfer` 任务仍归其所有。 |
+| [`jcheng-perception`](https://github.com/JCHENG-Robotics/jcheng-perception) | L3 | 实验映射所引用的托盘/位姿/五点/侧视合并证据来源。不复制代码。 |
+| [`jcheng-devices`](https://github.com/JCHENG-Robotics/jcheng-devices) | L3 | 设备身份与 JCR 命名。绑定引用 JCR ID；不复制设备事实。 |
+| [`jcheng-learning`](https://github.com/JCHENG-Robotics/jcheng-learning) | L3 | 未来的学习型 Provider。仓库中没有策略、数据集或权重。 |
+| [`jcheng-benchmark`](https://github.com/JCHENG-Robotics/jcheng-benchmark) | BENCH | 未来的测量所有者。v0.1.0 没有 suite 或生态级结果。 |
+| [`jcheng-ops`](https://github.com/JCHENG-Robotics/jcheng-ops) | OPS | 工程清单。本仓库不增加服务或看门狗。 |
+| [`.github`](https://github.com/JCHENG-Robotics/.github) | L0 | 治理、文档标准、分类与边界规范。 |
+
+## 许可证
+
+在组织许可证审查结束前不提供 `LICENSE` 文件；见 [LICENSE-REVIEW.md](LICENSE-REVIEW.md)。
+
+## 相关文档
+
+- [架构](docs/ARCHITECTURE.md)
+- [架构审计](docs/ARCHITECTURE_AUDIT_20261205.md)
+- [准入计划](docs/ADMISSION_PLAN.md)
+- [技能模型](docs/SKILL_MODEL.md)
+- [Provider 契约](docs/PROVIDER_CONTRACT.md)
+- [事实源](docs/SOURCE_OF_TRUTH.md)
+- [依赖](docs/DEPENDENCIES.md)
+- [安全边界](docs/SAFETY_BOUNDARIES.md)
+- [跨本体](docs/CROSS_EMBODIMENT.md)
+- [实验室参考映射](docs/LAB_REFERENCE.md)
+- [基准集成](docs/BENCHMARK_INTEGRATION.md)
+- [Schema 归属](SCHEMA_OWNERSHIP.md)
+- [路线图](ROADMAP.md)
+- [验收](ACCEPTANCE.md)
+- [变更记录](CHANGELOG.md)

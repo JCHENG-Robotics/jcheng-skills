@@ -1,0 +1,219 @@
+schema_version: jcheng.skill.definition.v1
+id: precision.insert
+version: 0.1.0
+title: Insert
+category: precision
+description: >-
+  Drive a held object from a pre-insert pose toward a slot with a declared
+  lateral clearance and maximum depth. The offline provider predicts whether the
+  declared residual consumes the clearance; it does not model contact physics
+  and does not claim a seated insertion.
+lifecycle: experimental
+verification: Unverified
+provenance:
+  author: JCHENG Robotics
+  created: 2026-12-05
+  updated: 2026-12-05
+  source_kind: design
+  sources:
+    - kind: internal_design
+      reference: docs/SKILL_MODEL.md
+      note: Precision/contact boundary and the unverified contact branch.
+    - kind: lab_evidence
+      reference: jcheng-perception@786b0a717e6cc5f1d456113d40b1c8261421ac61:docs/LABELME_TRAY_POSE.md
+      note: A 1 mm insertion needs contact or self-centring; insert_servo was not run on hardware.
+    - kind: lab_evidence
+      reference: jcheng-system@1001fb6d09a05159f0223b17093f376dee8707f0:docs/PIPER-MAINLINE-STATUS.md
+      note: Place is open-loop; the contact-tolerant branch is an open pull request.
+intent:
+  statement: >-
+    Attempt an insertion at a declared depth and report whether the declared
+    lateral residual leaves geometric clearance, without asserting a seated
+    physical result.
+  includes:
+    - check the pre-insert and slot poses against the binding envelope
+    - compare the residual with the declared clearance
+    - bound the requested depth
+    - report a predicted contact side and residual margin
+  excludes:
+    - modelling real contact forces or jamming
+    - declaring the object seated
+    - searching for the slot by vision
+    - retrying automatically after an unknown outcome
+required_capabilities:
+  - id: arm.position_control
+    role: arm
+    description: Position-controlled arm able to reach the pre-insert pose.
+  - id: end_effector.position_control
+    role: gripper
+    description: End effector holding the object during the insertion.
+required_measures:
+  - key: arm.dof
+    role: arm
+    unit: count
+    minimum: 5
+    description: Five joints are the declared minimum for a pose with yaw.
+  - key: arm.reach_m
+    role: arm
+    unit: m
+    minimum: 0.25
+    description: Planning allowance, not a measured device capability.
+  - key: gripper.aperture_max_m
+    role: gripper
+    unit: m
+    minimum: 0.02
+    description: Must be able to hold the declared object.
+frames:
+  - name: cell
+    description: Task cell frame supplied by the binding.
+observation:
+  required: true
+  max_age_ms: 500
+  sources:
+    - jcheng-perception scene_state
+    - operator measurement
+  description: Both poses and the residual must come from one fresh observation.
+inputs:
+  - name: pre_insert
+    type: pose
+    unit: m
+    frame: cell
+    required: true
+    description: Pose above the slot before descent.
+  - name: slot
+    type: pose
+    unit: m
+    frame: cell
+    required: true
+    description: Declared slot pose.
+  - name: insertion_depth_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.000001
+    maximum: 0.2
+    description: Requested descent depth.
+  - name: max_depth_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.000001
+    maximum: 0.2
+    description: Declared maximum depth for this slot.
+  - name: clearance_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.000001
+    maximum: 0.05
+    description: Lateral clearance per side.
+  - name: residual_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.0
+    maximum: 0.1
+    description: Measured lateral residual before descent.
+outputs:
+  - name: residual_margin_m
+    type: scalar
+    unit: m
+    description: Clearance minus residual; negative or zero predicts contact.
+  - name: depth_m
+    type: scalar
+    unit: m
+    description: Requested insertion depth.
+  - name: predicted_contact
+    type: enum
+    unit: enum
+    values: [none, side]
+    description: Geometric prediction only; not a measured contact.
+preconditions:
+  - id: observation_fresh
+    description: A valid observation younger than the declared bound exists.
+    checked_by: observation
+    required: true
+  - id: binding_supports_insertion
+    description: The binding selects an arm and a gripper with the required capabilities.
+    checked_by: binding
+    required: true
+  - id: operator_authorization
+    description: Every real contact attempt needs separate, per-session operator authorization.
+    checked_by: operator
+    required: true
+  - id: cell_clear
+    description: The operator confirms the slot and descent path are clear.
+    checked_by: operator
+    required: true
+postconditions:
+  - id: inserted_to_depth
+    description: The object reached the requested depth without exceeding the clearance model.
+    physical: true
+    verification: verification_skill
+    verify_skill: verification.verify_insertion
+authority:
+  execution: jcheng-system
+  motion_authority: none
+  holds_lease: false
+  lease: required_for_motion
+  stop: jcheng-system
+timeouts:
+  max_duration_s: 30
+  on_timeout: unknown
+cancellation:
+  supported: true
+  on_cancel: unknown
+  description: Cancellation during contact leaves the object at an unmeasured pose.
+failure_taxonomy:
+  - code: insertion_clearance
+    category: physical
+    description: The residual consumes the declared clearance; a jam is predicted.
+    retry: manual_only
+  - code: insertion_depth_exceeded
+    category: physical
+    description: The requested depth exceeds the declared maximum.
+    retry: never
+  - code: insertion_not_verified
+    category: physical
+    description: The follow-up verification did not confirm the insertion.
+    retry: manual_only
+  - code: target_out_of_workspace
+    category: capability
+    description: A pose lies outside the mock envelope.
+    retry: never
+recovery_policy:
+  auto_retry: never
+  unknown: manual_only
+  allowed_actions:
+    - retreat
+    - reobserve
+    - operator_recovery
+verification_policy:
+  mode: verification_skill
+  required_for_success: true
+  verify_skill: verification.verify_insertion
+providers:
+  implemented:
+    - mock.geometric
+  planned_kinds:
+    - traditional
+    - hybrid
+evidence:
+  - id: ext.insert_servo_20261205
+    scope: external_reference
+    level: L4
+    repo: jcheng-perception
+    ref: 786b0a717e6cc5f1d456113d40b1c8261421ac61
+    path: docs/LABELME_TRAY_POSE.md
+    date: 2026-12-05
+    claim: Pre-insert servo is verified offline only and was not run on hardware.
+    supports_claim: false
+  - id: ext.contact_open_pr_20261205
+    scope: external_reference
+    level: L0
+    repo: jcheng-system
+    ref: 1001fb6d09a05159f0223b17093f376dee8707f0
+    path: docs/PIPER-MAINLINE-STATUS.md
+    date: 2026-12-05
+    claim: Place is open-loop and the contact-tolerant UNKNOWN branch is an open pull request, not merged.
+    supports_claim: false

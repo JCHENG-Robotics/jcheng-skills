@@ -1,0 +1,17 @@
+schema_version: jcheng.skill.embodiment_binding.v1
+id: binding.mock.armpi_arm_only
+embodiment_ref: JCR-MMR-001
+embodiment_profile: mock.embodiment.armpi5
+roles:
+  - arm
+frames:
+  - skill_frame: cell
+    embodiment_frame: mock_cell
+simulated: true
+verification: Unverified
+evidence:
+  - tests/test_compatibility.py
+notes: >-
+  Arm-only fixture. It selects the arm role without the gripper so capability
+  matching can reject grasp and insert skills; it is not a second device and
+  does not claim that this configuration exists on hardware.

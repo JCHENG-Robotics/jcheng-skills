@@ -1,0 +1,108 @@
+== required files
+== no LICENSE before the review closes
+== shell syntax
+== python syntax
+== no hardware, DDS, device or execution access
+....                                                                     [100%]
+4 passed in 0.01s
+== secret scan
+== schema self-check
+all schemas are valid Draft 2020-12 documents
+== catalog validation
+validated 6 skill(s), 1 provider(s), 3 binding(s), 0 errors
+manipulation.pick	0.1.0	manipulation	experimental	Unverified	skills/manipulation/pick.yaml
+manipulation.transport	0.1.0	manipulation	experimental	Unverified	skills/manipulation/transport.yaml
+precision.align	0.1.0	precision	experimental	Unverified	skills/precision/align.yaml
+precision.insert	0.1.0	precision	experimental	Unverified	skills/precision/insert.yaml
+verification.verify_insertion	0.1.0	verification	experimental	Unverified	skills/verification/verify_insertion.yaml
+recovery.retreat	0.1.0	recovery	experimental	Unverified	skills/recovery/retreat.yaml
+== capability matching
+PASS	manipulation.pick@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.pick@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.transport@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.transport@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.align@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.align@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.align@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.insert@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.insert@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	recovery.retreat@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	recovery.retreat@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	recovery.retreat@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_insertion@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_insertion@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_insertion@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+== mock runs
+-- manipulation.pick / binding.mock.armpi5
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock grasp geometry satisfied; no motion was commanded.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001
+-- manipulation.pick / binding.mock.piper6
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock grasp geometry satisfied; no motion was commanded.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- manipulation.transport / binding.mock.piper6
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock transport path is inside the fixture envelope.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- precision.align / binding.mock.armpi5
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock alignment residual is inside tolerance.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001
+-- precision.insert / binding.mock.piper6
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock insertion is inside the declared clearance.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- verification.verify_insertion / binding.mock.piper6
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock verification confirms a simulated insertion.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- recovery.retreat / binding.mock.armpi5
+status: simulated_success
+simulated: true
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock retreat pose is inside the fixture envelope.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001
+== tests
+........................................................................ [ 49%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+145 passed in 3.12s
+== documentation links
+............                                                             [100%]
+12 passed in 0.02s
+== gate OK

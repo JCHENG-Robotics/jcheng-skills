@@ -131,9 +131,9 @@ def test_retention_dataset_counts_unique_frames_and_rejects_duplicates() -> None
                 "trials": [
                     {
                         "frames": [
-                            {"label": "HELD", "sha256": "sha256:" + "1" * 64},
-                            {"label": "HELD", "sha256": "sha256:" + "2" * 64},
-                            {"label": "SLIPPING", "sha256": "sha256:" + "3" * 64},
+                            {"label": "HELD", "sha256": "sha256:" + "1" * 64, "source_stamp": 1.0},
+                            {"label": "HELD", "sha256": "sha256:" + "2" * 64, "source_stamp": 2.0},
+                            {"label": "SLIPPING", "sha256": "sha256:" + "3" * 64, "source_stamp": 3.0},
                         ]
                     }
                 ]
@@ -176,3 +176,62 @@ def test_measure_cli_writes_a_report(tmp_path: Path) -> None:
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["tool"] == "camera_check"
     assert report["result"] == "pass"
+
+
+def test_audit_rejects_negative_rms_and_band_order() -> None:
+    with pytest.raises(ValueError, match="non-negative"):
+        camera_check({"reprojection_rms_px": -0.1, "plane_rms_mm": 0.5, "samples": 5})
+    with pytest.raises(ValueError, match="greater than"):
+        seating_check(
+            {"drop_px": 10, "bands": {"seated_min_px": 10, "empty_max_px": 10}}
+        )
+    with pytest.raises(ValueError, match="non-negative"):
+        stop_latency([1.0, -2.0, 3.0])
+
+
+def test_audit_rejects_degenerate_cell_points() -> None:
+    with pytest.raises(ValueError, match="collinear"):
+        cell_frame_check(
+            [
+                {"cell_mm": [0, 0], "base_mm": [0, 0]},
+                {"cell_mm": [1, 1], "base_mm": [1, 1]},
+                {"cell_mm": [2, 2], "base_mm": [2, 2]},
+            ]
+        )
+    with pytest.raises(ValueError, match="duplicate"):
+        cell_frame_check(
+            [
+                {"cell_mm": [0, 0], "base_mm": [0, 0]},
+                {"cell_mm": [0, 0], "base_mm": [1, 0]},
+                {"cell_mm": [1, 0], "base_mm": [0, 1]},
+            ]
+        )
+
+
+def test_pose_arrival_wraps_angles_across_pi() -> None:
+    report = pose_arrival(
+        {"position_m": [0, 0, 0], "orientation_rad": [0, 0, 3.13]},
+        {"position_m": [0, 0, 0], "orientation_rad": [0, 0, -3.13]},
+        position_tolerance_m=0.001,
+        orientation_tolerance_rad=0.05,
+    )
+    assert report["result"] == "pass"
+
+
+def test_retention_rejects_missing_timestamp() -> None:
+    manifest = {
+        "sessions": [
+            {
+                "trials": [
+                    {
+                        "frames": [
+                            {"label": "HELD", "sha256": "sha256:" + "1" * 64}
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+    report = retention_dataset(manifest)
+    assert report["result"] == "invalid"
+    assert "source_stamp" in report["problems"][0]

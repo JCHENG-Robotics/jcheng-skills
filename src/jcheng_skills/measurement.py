@@ -64,6 +64,8 @@ def camera_check(
 
     reprojection = _finite(payload.get("reprojection_rms_px"), "reprojection_rms_px")
     plane_rms = _finite(payload.get("plane_rms_mm"), "plane_rms_mm")
+    if reprojection < 0 or plane_rms < 0:
+        raise ValueError("RMS values must be non-negative")
     samples = payload.get("samples")
     if type(samples) is not int or samples < 3:
         raise ValueError("samples must be an integer >= 3")
@@ -104,6 +106,18 @@ def cell_frame_check(
         source.append((float(a[0]), float(a[1])))
         target.append((float(b[0]), float(b[1])))
     n = len(source)
+    for index in range(n):
+        for other in range(index + 1, n):
+            if math.dist(source[index], source[other]) < 1e-9:
+                raise ValueError("duplicate cell correspondence")
+    base = source[1]
+    span_x = base[0] - source[0][0]
+    span_y = base[1] - source[0][1]
+    if all(
+        abs((p[0] - source[0][0]) * span_y - (p[1] - source[0][1]) * span_x) < 1e-9
+        for p in source[2:]
+    ):
+        raise ValueError("degenerate collinear cell correspondences")
     ca = (sum(p[0] for p in source) / n, sum(p[1] for p in source) / n)
     cb = (sum(p[0] for p in target) / n, sum(p[1] for p in target) / n)
     num = sum(
@@ -191,6 +205,8 @@ def stop_latency(samples_ms: Iterable[float]) -> dict[str, Any]:
     """Summarize stop-path latency samples."""
 
     data = sorted(_finite(v, "latency_ms") for v in samples_ms)
+    if any(value < 0 for value in data):
+        raise ValueError("latency samples must be non-negative")
     if len(data) < 3:
         raise ValueError("stop_latency needs at least 3 samples")
     p95 = data[max(math.ceil(0.95 * len(data)) - 1, 0)]
@@ -223,8 +239,14 @@ def pose_arrival(
     mq = measured.get("orientation_rad")
     if not isinstance(cq, (list, tuple)) or not isinstance(mq, (list, tuple)):
         raise ValueError("orientations must be [roll, pitch, yaw]")
+    def _wrap(delta: float) -> float:
+        return (delta + math.pi) % (2 * math.pi) - math.pi
+
     orientation_error = math.sqrt(
-        sum((_finite(a, "angle") - _finite(b, "angle")) ** 2 for a, b in zip(cq, mq))
+        sum(
+            _wrap(_finite(a, "angle") - _finite(b, "angle")) ** 2
+            for a, b in zip(cq, mq)
+        )
     )
     ok = (
         position_error <= position_tolerance_m
@@ -250,6 +272,8 @@ def seating_check(payload: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("bands must be a mapping")
     seated = _finite(bands.get("seated_min_px"), "seated_min_px")
     empty = _finite(bands.get("empty_max_px"), "empty_max_px")
+    if seated <= empty:
+        raise ValueError("seated_min_px must be greater than empty_max_px")
     if "calibrated" in bands and bands["calibrated"] is False:
         return {
             "schema_version": TOOLKIT_SCHEMA,
@@ -296,6 +320,9 @@ def retention_dataset(manifest: Mapping[str, Any]) -> dict[str, Any]:
             trials += 1
             for frame in trial.get("frames", []):
                 frames += 1
+                stamp = frame.get("source_stamp")
+                if type(stamp) not in (int, float) or not math.isfinite(stamp):
+                    problems.append("frame without source_stamp")
                 state = frame.get("label")
                 if state not in RETENTION_STATES:
                     problems.append(f"invalid label {state!r}")

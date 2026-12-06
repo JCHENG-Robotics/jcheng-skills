@@ -157,6 +157,8 @@ No `LICENSE` file ships until the organization license review closes; see
 - [Observation dataset protocol](docs/OBSERVATION_DATASET_PROTOCOL.md)
 - [First physical validation](docs/FIRST_PHYSICAL_VALIDATION.md)
 - [Experiment readiness](docs/EXPERIMENT_READINESS.md)
+- [Evidence review cards](docs/EVIDENCE_REVIEW_CARDS.md)
+- [First physical evidence campaign](campaign/README.md)
 - [Algorithm ownership](docs/ALGORITHM_OWNERSHIP.md)
 - [Migration 0.1 → 0.2](docs/MIGRATION_0_1_TO_0_2.md)
 - [Capability inventory](docs/SKILL_CAPABILITY_INVENTORY.md)

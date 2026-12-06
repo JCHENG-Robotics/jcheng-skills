@@ -1,0 +1,10 @@
+camera.report: tool=camera_check status=pass
+cell.report: tool=cell_frame_check status=pass
+gripper.report: tool=gripper_fit status=ok
+manifest.report: tool=evidence_manifest status=ok
+pose-arrival.report: tool=pose_arrival status=pass
+retention.report: tool=retention_dataset status=valid
+seating.report: tool=seating_check status=seated
+stop-latency.report: tool=stop_latency status=ok
+tcp.report: tool=tcp_record status=measured
+workspace.report: tool=workspace_box status=measured

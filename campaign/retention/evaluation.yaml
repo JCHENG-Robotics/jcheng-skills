@@ -1,0 +1,22 @@
+schema_version: jcheng.skill.campaign_evaluation.v1
+skill: verification.verify_retention
+skill_version: 0.2.0
+data_class: static
+pre_registered: true
+sample_unit: trial
+split: session_held_out
+metrics:
+  - id: residual_max_mm
+    aggregate: max
+    threshold: 2.0
+  - id: yaw_error_deg
+    aggregate: max
+    threshold: 0.57
+exclusions:
+  - camera_moved
+  - calibration_changed
+  - missing_point
+acceptance:
+  min_trials: 15
+  require_all_classes: false
+  unknown_allowed: false

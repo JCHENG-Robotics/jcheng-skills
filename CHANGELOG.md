@@ -17,6 +17,15 @@ and no production runtime.
   with per-fact verification, provenance and `unknown_facts`. Not admitted: the
   v1 mock schemas fix `simulated: true`; `tests/test_piper_candidate.py` pins
   the admission blocker and the unknowns.
+- Chinese laboratory runbook (`LAB_SKILL_EXPERIMENT_RUNBOOK.zh-CN.md`):
+  A/B/C/D experiment classes, exact evaluation commands, data layout, labels,
+  evidence paths, success/stop conditions and authorization gates.
+- First physical evidence campaign (`campaign/`, 2026-12-06): per-skill
+  templates, session/trial/label formats, pre-registered evaluation configs and
+  four plans for align, insertion, grasp and retention. No data captured.
+- Evidence review cards (`docs/EVIDENCE_REVIEW_CARDS.md`): the five unresolved
+  physical-evidence questions, what history can still answer, and what new
+  static/supervised data must be collected.
 - Offline measurement toolkit (`jcheng_skills measure`, 2026-12-06): ten
   analyzers for TCP, camera, cell frame, workspace, gripper fit, stop latency,
   pose arrival, seating, retention dataset validation and evidence hashing.

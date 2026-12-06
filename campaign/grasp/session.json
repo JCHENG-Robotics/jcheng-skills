@@ -1,0 +1,19 @@
+{
+  "session_id": "grasp-YYYYMMDD-a",
+  "skill": "verification.verify_grasp",
+  "skill_version": "0.1.0",
+  "date": "YYYY-MM-DD",
+  "operator": "name",
+  "device": "JCR-ARM-002",
+  "cell_calibration": "cell_piper_x_20261130",
+  "camera": {
+    "model": "Gemini 335L",
+    "serial": "SERIAL",
+    "calibration_id": "CALIB"
+  },
+  "motion": "none",
+  "capture_kind": "static",
+  "lighting": "lab ceiling + shade",
+  "authorization": "not_required",
+  "notes": "static object; no arm motion"
+}

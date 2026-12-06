@@ -80,7 +80,10 @@ class ValidationReport:
     """Aggregate result for one repository root."""
 
     root: str
+    #: The active (highest) version of each skill ID.
     skills: list[SkillSummary] = field(default_factory=list)
+    #: Every loaded version, including the archived historical definitions.
+    versions: list[SkillSummary] = field(default_factory=list)
     providers: list[ProviderSummary] = field(default_factory=list)
     bindings: list[BindingSummary] = field(default_factory=list)
     issues: list[Issue] = field(default_factory=list)
@@ -98,11 +101,13 @@ class ValidationReport:
             "root": self.root,
             "counts": {
                 "skills": len(self.skills),
+                "versions": len(self.versions),
                 "providers": len(self.providers),
                 "bindings": len(self.bindings),
                 "errors": len(self.issues),
             },
             "skills": [item.to_dict() for item in self.skills],
+            "versions": [item.to_dict() for item in self.versions],
             "providers": [item.to_dict() for item in self.providers],
             "bindings": [item.to_dict() for item in self.bindings],
             "issues": [item.to_dict() for item in self.issues],

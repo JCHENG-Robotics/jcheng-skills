@@ -1,0 +1,177 @@
+schema_version: jcheng.skill.definition.v1
+id: manipulation.transport
+version: 0.1.0
+title: Transport
+category: manipulation
+description: >-
+  Move a held object from a start pose to a goal pose inside the declared cell
+  envelope. The skill assumes a grasp already exists and does not acquire or
+  release the object.
+lifecycle: experimental
+verification: Unverified
+provenance:
+  author: JCHENG Robotics
+  created: 2026-12-05
+  updated: 2026-12-05
+  source_kind: design
+  sources:
+    - kind: internal_design
+      reference: docs/SKILL_MODEL.md
+      note: Atomic transport semantics and the no-orchestration boundary.
+    - kind: lab_evidence
+      reference: jcheng-system@1001fb6d09a05159f0223b17093f376dee8707f0:deploy/piper-cell/evidence/20261201_transport_repeat10/README.md
+      note: Ten hover repeats completed; this is not a held-object transport.
+intent:
+  statement: >-
+    Carry a held object along a requested start-to-goal path without releasing
+    it and report the geometric path that was requested.
+  includes:
+    - move from the start pose to the goal pose
+    - preserve the grasp during the move
+    - report the requested path length and midpoint
+  excludes:
+    - acquiring or releasing the object
+    - choosing the path around obstacles
+    - declaring that the object arrived undamaged
+    - task sequencing or retry policy
+required_capabilities:
+  - id: arm.position_control
+    role: arm
+    description: Position-controlled arm able to follow the requested segment.
+  - id: end_effector.position_control
+    role: gripper
+    description: End effector able to maintain a grasp during the move.
+required_measures:
+  - key: arm.dof
+    role: arm
+    unit: count
+    minimum: 4
+    description: Four independently commanded joints are the declared minimum.
+  - key: arm.reach_m
+    role: arm
+    unit: m
+    minimum: 0.25
+    description: Planning allowance, not a measured device capability.
+  - key: gripper.aperture_max_m
+    role: gripper
+    unit: m
+    minimum: 0.02
+    description: Must be able to hold the declared object.
+frames:
+  - name: cell
+    description: Task cell frame supplied by the binding.
+observation:
+  required: true
+  max_age_ms: 500
+  sources:
+    - jcheng-perception scene_state
+    - operator measurement
+  description: Start and goal must be expressed in the same fresh cell observation.
+inputs:
+  - name: start
+    type: pose
+    unit: m
+    frame: cell
+    required: true
+    description: Current held-object pose.
+  - name: goal
+    type: pose
+    unit: m
+    frame: cell
+    required: true
+    description: Requested destination pose.
+outputs:
+  - name: midpoint
+    type: pose
+    unit: m
+    frame: cell
+    description: Geometric midpoint of the requested segment.
+  - name: path_length_m
+    type: scalar
+    unit: m
+    description: Straight-line length of the requested segment.
+preconditions:
+  - id: observation_fresh
+    description: A valid observation younger than the declared bound exists.
+    checked_by: observation
+    required: true
+  - id: grasp_present
+    description: The caller asserts that the object is already held.
+    checked_by: invocation
+    required: true
+  - id: binding_supports_transport
+    description: The binding selects an arm and a gripper with the required capabilities.
+    checked_by: binding
+    required: true
+  - id: operator_authorization
+    description: Every real motion needs separate, per-session operator authorization.
+    checked_by: operator
+    required: true
+postconditions:
+  - id: object_at_goal
+    description: The held object is physically at the goal pose.
+    physical: true
+    verification: provider
+authority:
+  execution: jcheng-system
+  motion_authority: none
+  holds_lease: false
+  lease: required_for_motion
+  stop: jcheng-system
+timeouts:
+  max_duration_s: 120
+  on_timeout: unknown
+cancellation:
+  supported: true
+  on_cancel: unknown
+  description: Cancellation leaves the object at an unmeasured pose; manual recovery is required.
+failure_taxonomy:
+  - code: target_out_of_workspace
+    category: capability
+    description: The start, goal or midpoint lies outside the mock envelope.
+    retry: never
+  - code: object_lost
+    category: physical
+    description: The object left the grasp during transport.
+    retry: manual_only
+  - code: path_blocked
+    category: physical
+    description: The requested segment is obstructed.
+    retry: manual_only
+recovery_policy:
+  auto_retry: never
+  unknown: manual_only
+  allowed_actions:
+    - retreat
+    - reobserve
+    - place_at_measured_pose
+    - operator_recovery
+verification_policy:
+  mode: provider
+  required_for_success: true
+providers:
+  implemented:
+    - mock.geometric
+  planned_kinds:
+    - traditional
+    - learned
+    - hybrid
+evidence:
+  - id: ext.transport_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: 1001fb6d09a05159f0223b17093f376dee8707f0
+    path: deploy/piper-cell/evidence/20261201_transport_repeat10/README.md
+    date: 2026-12-01
+    claim: Ten hover repeats completed; no object was held and no gripper command was sent.
+    supports_claim: false
+  - id: ext.transport_pickplace_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: 1001fb6d09a05159f0223b17093f376dee8707f0
+    path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+    date: 2026-12-01
+    claim: One supervised transport inside a single pick/place trial; not repeatability.
+    supports_claim: false

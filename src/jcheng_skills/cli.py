@@ -38,11 +38,13 @@ def _build_parser() -> argparse.ArgumentParser:
 
     show = subparsers.add_parser("show", help="show one skill definition")
     show.add_argument("skill_id")
+    show.add_argument("--version", help="exact skill version; default is the active version")
     show.add_argument("--root", default=".", help="repository root")
     show.add_argument("--json", action="store_true", help="print JSON")
 
     explain = subparsers.add_parser("explain", help="explain a skill, its providers and bindings")
     explain.add_argument("skill_id")
+    explain.add_argument("--version", help="exact skill version; default is the active version")
     explain.add_argument("--root", default=".", help="repository root")
     explain.add_argument("--json", action="store_true", help="print JSON")
 
@@ -103,8 +105,8 @@ def _validate(root: Path, as_json: bool) -> int:
         print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
     elif report.ok:
         print(
-            f"validated {len(report.skills)} skill(s), {len(report.providers)} provider(s), "
-            f"{len(report.bindings)} binding(s), 0 errors"
+            f"validated {len(report.skills)} active skill(s) ({len(report.versions)} version(s)), "
+            f"{len(report.providers)} provider(s), {len(report.bindings)} binding(s), 0 errors"
         )
     else:
         print(f"validation failed: {len(report.issues)} error(s)", file=sys.stderr)
@@ -119,7 +121,7 @@ def _list(root: Path, as_json: bool) -> int:
     if as_json:
         print(json.dumps(catalog.report.to_dict(), indent=2, sort_keys=True))
         return 0
-    for summary in catalog.report.skills:
+    for summary in catalog.report.versions:
         print(
             "\t".join(
                 [
@@ -135,14 +137,18 @@ def _list(root: Path, as_json: bool) -> int:
     return 0
 
 
-def _show(root: Path, skill_id: str, as_json: bool) -> int:
+def _show(root: Path, skill_id: str, version: str | None, as_json: bool) -> int:
     catalog = _catalog_or_error(root)
     if catalog is None:
         return 1
     try:
-        skill, path = catalog.skills[skill_id]
+        if version is None:
+            skill, path = catalog.skills[skill_id]
+        else:
+            skill, path = catalog.skill_versions[(skill_id, version)]
     except KeyError:
-        print(f"error: unknown skill id {skill_id!r}", file=sys.stderr)
+        detail = f"unknown skill id {skill_id!r}" if version is None else f"unknown skill {skill_id!r}@{version}"
+        print(f"error: {detail}", file=sys.stderr)
         return 1
     fingerprint = document_hash([(path, skill)])
     if as_json:
@@ -175,19 +181,26 @@ def _show(root: Path, skill_id: str, as_json: bool) -> int:
     return 0
 
 
-def _explain(root: Path, skill_id: str, as_json: bool) -> int:
+def _explain(root: Path, skill_id: str, version: str | None, as_json: bool) -> int:
     catalog = _catalog_or_error(root)
     if catalog is None:
         return 1
     try:
-        skill, path = catalog.skills[skill_id]
+        if version is None:
+            skill, path = catalog.skills[skill_id]
+        else:
+            skill, path = catalog.skill_versions[(skill_id, version)]
     except KeyError:
-        print(f"error: unknown skill id {skill_id!r}", file=sys.stderr)
+        detail = f"unknown skill id {skill_id!r}" if version is None else f"unknown skill {skill_id!r}@{version}"
+        print(f"error: {detail}", file=sys.stderr)
         return 1
     reports = [
-        compatibility_report(catalog, skill_id, binding_id)
+        compatibility_report(catalog, skill_id, binding_id, skill["version"])
         for binding_id, (_, _) in catalog.bindings.items()
-        if any(item["id"] == skill_id for item in catalog.binding_entries[binding_id]["skills"])
+        if any(
+            item["id"] == skill_id and item["version"] == skill["version"]
+            for item in catalog.binding_entries[binding_id]["skills"]
+        )
     ]
     fingerprint = document_hash([(path, skill)])
     if as_json:
@@ -269,18 +282,18 @@ def _explain(root: Path, skill_id: str, as_json: bool) -> int:
 
 
 def _selected_pairs(catalog: Catalog, skill_id: str | None, binding_id: str | None) -> list[tuple[str, str]]:
-    if skill_id is not None and skill_id not in catalog.skills:
+    if skill_id is not None and not any(item[0] == skill_id for item in catalog.skill_versions):
         raise SkillError(catalog.root, f"unknown skill id {skill_id!r}")
     if binding_id is not None and binding_id not in catalog.bindings:
         raise SkillError(catalog.root, f"unknown binding id {binding_id!r}")
-    pairs: list[tuple[str, str]] = []
+    pairs: list[tuple[str, str, str]] = []
     for current_binding, entry in catalog.binding_entries.items():
         for reference in entry["skills"]:
             if skill_id is not None and reference["id"] != skill_id:
                 continue
             if binding_id is not None and current_binding != binding_id:
                 continue
-            pairs.append((reference["id"], current_binding))
+            pairs.append((reference["id"], reference["version"], current_binding))
     if skill_id is not None and binding_id is not None and not pairs:
         raise SkillError(
             catalog.root,
@@ -298,7 +311,10 @@ def _compatibility(root: Path, skill_id: str | None, binding_id: str | None, as_
     except SkillError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    reports = [compatibility_report(catalog, skill, binding) for skill, binding in pairs]
+    reports = [
+        compatibility_report(catalog, skill, binding, version)
+        for skill, version, binding in pairs
+    ]
     if as_json:
         print(
             json.dumps(
@@ -392,23 +408,17 @@ def _test_provider(
     catalog = _catalog_or_error(root)
     if catalog is None:
         return 1
-    try:
-        skill = catalog.skill(skill_id)
-        binding = catalog.binding(binding_id)
-        profile = catalog.profiles[binding["embodiment_profile"]][0]
-        entry = catalog.binding_entries[binding_id]
-        provider = catalog.provider(provider_id) if provider_id else catalog.provider_for(skill)
-    except (SkillError, KeyError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
+    record = None
+    version = None
     if record_path is not None:
         try:
             record = replay_module.load_record(record_path)
         except SkillError as error:
             print(f"error: {error}", file=sys.stderr)
             return 1
-        if record["skill"]["id"] != skill_id or record["skill"]["version"] != skill["version"]:
-            print("error: the record targets another skill or version", file=sys.stderr)
+        version = record["skill"]["version"]
+        if record["skill"]["id"] != skill_id:
+            print("error: the record targets another skill", file=sys.stderr)
             return 1
         if record["binding"] != binding_id:
             print("error: the record targets another binding", file=sys.stderr)
@@ -417,21 +427,39 @@ def _test_provider(
         if integrity:
             print(f"error: {integrity}", file=sys.stderr)
             return 1
-        actual = replay_module.record_hash(record)
-        invocation = replay_module.reconstruct_invocation(record, f"replay.{record['record_id']}")
-        if provider["kind"] == "replay":
-            invocation = _build_replay_invocation(record, actual, record["dataset_id"])
-        source = record_path
     elif invocation_path is not None:
         try:
             invocation = _load_invocation(invocation_path)
         except SkillError as error:
             print(f"error: {error}", file=sys.stderr)
             return 1
+        if not isinstance(invocation, dict):
+            print("error: invocation must be a mapping", file=sys.stderr)
+            return 1
+        reference = invocation.get("skill", {})
+        if reference.get("id") != skill_id or not isinstance(reference.get("version"), str):
+            print("error: the invocation targets another skill", file=sys.stderr)
+            return 1
+        version = reference["version"]
         source = invocation_path
     else:
         print("error: give --invocation or --record", file=sys.stderr)
         return 1
+    try:
+        skill = catalog.skill(skill_id, version)
+        binding = catalog.binding(binding_id)
+        profile = catalog.profiles[binding["embodiment_profile"]][0]
+        entry = catalog.binding_entries[binding_id]
+        provider = catalog.provider(provider_id) if provider_id else catalog.provider_for(skill)
+    except (SkillError, KeyError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    if record is not None:
+        actual = replay_module.record_hash(record)
+        invocation = replay_module.reconstruct_invocation(record, f"replay.{record['record_id']}")
+        if provider["kind"] == "replay":
+            invocation = _build_replay_invocation(record, actual, record["dataset_id"])
+        source = record_path
     if not isinstance(invocation, dict):
         print("error: invocation must be a mapping", file=sys.stderr)
         return 1
@@ -519,8 +547,8 @@ def _replay_verify(root: Path, provider_id: str, record_path: Path | None, as_js
                 continue
         skill_id = record["skill"]["id"]
         version = record["skill"]["version"]
-        loaded = catalog.skills.get(skill_id)
-        if loaded is None or loaded[0]["version"] != version:
+        loaded = catalog.skill_versions.get((skill_id, version))
+        if loaded is None:
             rows.append(_incomparable_row(record, path, "the record targets a skill version that is not loaded"))
             continue
         if skill_id not in provider["supported_skills"]:
@@ -645,9 +673,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.command == "list":
         return _list(root, arguments.json)
     if arguments.command == "show":
-        return _show(root, arguments.skill_id, arguments.json)
+        return _show(root, arguments.skill_id, arguments.version, arguments.json)
     if arguments.command == "explain":
-        return _explain(root, arguments.skill_id, arguments.json)
+        return _explain(root, arguments.skill_id, arguments.version, arguments.json)
     if arguments.command == "compatibility":
         return _compatibility(root, arguments.skill, arguments.binding, arguments.json)
     if arguments.command == "test-mock":

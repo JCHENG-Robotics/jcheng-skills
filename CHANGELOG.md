@@ -11,6 +11,16 @@ and no production runtime.
 
 ### Added
 
+- Generation-1 `(skill_id, version)` multi-version catalog: archived 0.1.0
+  definitions under `skills/archive/0.1.0/`, exact resolution and a dedicated
+  migration record (`docs/MIGRATION_0_1_TO_0_2.md`). The active definition is
+  still the highest version; the archived versions are not re-certified.
+- Algorithm-ownership record (`docs/ALGORITHM_OWNERSHIP.md`) and a
+  three-vector conformance fixture produced by the perception five-point
+  reference at `9fb3910`; `tests/test_algorithm_conformance.py` compares at
+  `1e-12`.
+- `verification.verify_insertion` optional `band_calibration`; an uncalibrated
+  middle band returns `unknown` instead of `rim_blocked`.
 - Generation-2 independent audit `docs/GENERATION_1_INDEPENDENT_AUDIT.md`,
   with Critical/High/Medium/Low findings and a fix map.
 - `geometry.py`: one pure planar-geometry module for the mock and traditional

@@ -60,3 +60,36 @@ skills:
     category: recovery
     lifecycle: experimental
     verification: Unverified
+  # Archived 0.1.0 definitions from the pre-Generation-1 baseline. They are
+  # kept for exact version resolution and historical replay; the active
+  # definition above is the highest version of each ID.
+  - id: manipulation.pick
+    version: 0.1.0
+    path: skills/archive/0.1.0/manipulation/pick.yaml
+    category: manipulation
+    lifecycle: experimental
+    verification: Unverified
+  - id: manipulation.transport
+    version: 0.1.0
+    path: skills/archive/0.1.0/manipulation/transport.yaml
+    category: manipulation
+    lifecycle: experimental
+    verification: Unverified
+  - id: precision.align
+    version: 0.1.0
+    path: skills/archive/0.1.0/precision/align.yaml
+    category: precision
+    lifecycle: experimental
+    verification: Unverified
+  - id: precision.insert
+    version: 0.1.0
+    path: skills/archive/0.1.0/precision/insert.yaml
+    category: precision
+    lifecycle: experimental
+    verification: Unverified
+  - id: verification.verify_insertion
+    version: 0.1.0
+    path: skills/archive/0.1.0/verification/verify_insertion.yaml
+    category: verification
+    lifecycle: experimental
+    verification: Unverified

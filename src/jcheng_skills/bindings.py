@@ -62,14 +62,24 @@ def load_document(root: Path, relative: str, kind: str) -> tuple[dict, str]:
     return document, _relative(resolved_root, path)
 
 
-def load_skill(root: Path, skill_id: str) -> tuple[dict, str]:
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def load_skill(root: Path, skill_id: str, version: str | None = None) -> tuple[dict, str]:
     registry, _ = load_document(root, ROOT_FILES["skill_registry"], "skill_registry")
-    entry = next((item for item in registry["skills"] if item["id"] == skill_id), None)
-    if entry is None:
-        raise SkillError(root / ROOT_FILES["skill_registry"], f"unknown skill id {skill_id!r}")
+    entries = [item for item in registry["skills"] if item["id"] == skill_id]
+    if version is not None:
+        entries = [item for item in entries if item["version"] == version]
+    if not entries:
+        detail = f"unknown skill id {skill_id!r}" if version is None else f"unknown skill {skill_id!r}@{version}"
+        raise SkillError(root / ROOT_FILES["skill_registry"], detail)
+    entry = max(entries, key=lambda item: _version_key(item["version"]))
     document, path = load_document(root, entry["path"], "skill_definition")
     if document["id"] != skill_id:
         raise SkillError(path, f"definition id {document['id']!r} does not match registry id {skill_id!r}")
+    if document["version"] != entry["version"]:
+        raise SkillError(path, f"definition version {document['version']!r} != registry {entry['version']!r}")
     return document, path
 
 
@@ -93,11 +103,11 @@ def load_profile(root: Path, profile_id: str) -> tuple[dict, str]:
 
 
 def load_binding_bundle(
-    root: Path, skill_id: str, binding_id: str
+    root: Path, skill_id: str, binding_id: str, version: str | None = None
 ) -> tuple[dict, dict, dict, dict, str]:
     """Load a skill, its binding, the binding profile and the registry entry."""
 
-    skill, skill_path = load_skill(root, skill_id)
+    skill, skill_path = load_skill(root, skill_id, version)
     binding, binding_path = load_binding(root, binding_id)
     profile, _ = load_profile(root, binding["embodiment_profile"])
     registry, _ = load_document(root, ROOT_FILES["binding_registry"], "binding_registry")

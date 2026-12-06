@@ -109,6 +109,15 @@ inputs:
     minimum: 0.0
     maximum: 1000.0
     description: Session-calibrated upper bound for an empty verdict; required in side-contour mode.
+  - name: band_calibration
+    type: enum
+    unit: enum
+    required: false
+    values: [labelled, uncalibrated]
+    description: >-
+      Whether the side-contour middle band has labelled rim frames. The default
+      (labelled) applies the four historical rim frames; uncalibrated returns
+      unknown for a drop between the empty and seated bounds.
 outputs:
   - name: verdict
     type: enum

@@ -287,6 +287,18 @@ def _verify_insertion(skill: dict, binding: dict, profile: dict, values: dict) -
             f"contour drop {drop:g} px is at or below the empty bound {empty_max:g} px",
         )
         reason = "The side view shows no object over the plate."
+    elif values.get("band_calibration", "labelled") == "uncalibrated":
+        verdict = "unknown"
+        physical = "unknown"
+        failure = _failure(
+            "insertion_unclassified",
+            "verification",
+            f"contour drop {drop:g} px is between the empty and seated bounds; the band is uncalibrated",
+        )
+        reason = (
+            "The side view sees something over the slot but the middle band has no labelled "
+            "rim frames for this session; the verdict is unknown, not rim_blocked."
+        )
     else:
         verdict = "rim_blocked"
         physical = "not_verified"

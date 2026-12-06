@@ -34,6 +34,8 @@ pyproject.toml
 .github/workflows/ci.yml
 docs/ARCHITECTURE.md
 docs/GENERATION_1_INDEPENDENT_AUDIT.md
+docs/ALGORITHM_OWNERSHIP.md
+docs/MIGRATION_0_1_TO_0_2.md
 docs/ARCHITECTURE_AUDIT_20261205.md
 docs/ADMISSION_PLAN.md
 docs/SKILL_MODEL.md

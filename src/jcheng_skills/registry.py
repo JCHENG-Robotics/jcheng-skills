@@ -34,22 +34,34 @@ class Catalog:
 
     root: Path
     report: ValidationReport
+    #: The active (highest) version of each skill ID, kept for the existing
+    #: "one skill ID -> one active definition" callers.
     skills: dict[str, tuple[dict, str]] = field(default_factory=dict)
+    #: Every loaded version, keyed by (skill_id, version). This is the exact
+    #: resolution surface for bindings, replay and the consumer.
+    skill_versions: dict[tuple[str, str], tuple[dict, str]] = field(default_factory=dict)
     providers: dict[str, dict] = field(default_factory=dict)
     bindings: dict[str, tuple[dict, str]] = field(default_factory=dict)
     profiles: dict[str, tuple[dict, str]] = field(default_factory=dict)
-    skill_entries: dict[str, dict] = field(default_factory=dict)
+    skill_entries: dict[tuple[str, str], dict] = field(default_factory=dict)
     binding_entries: dict[str, dict] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
         return self.report.ok
 
-    def skill(self, skill_id: str) -> dict:
+    def skill(self, skill_id: str, version: str | None = None) -> dict:
+        """Return the active version, or the exact requested version."""
+
+        if version is None:
+            try:
+                return self.skills[skill_id][0]
+            except KeyError as error:
+                raise SkillError(self.root, f"unknown skill id {skill_id!r}") from error
         try:
-            return self.skills[skill_id][0]
+            return self.skill_versions[(skill_id, version)][0]
         except KeyError as error:
-            raise SkillError(self.root, f"unknown skill id {skill_id!r}") from error
+            raise SkillError(self.root, f"unknown skill {skill_id!r}@{version}") from error
 
     def binding(self, binding_id: str) -> dict:
         try:
@@ -172,32 +184,52 @@ def _duplicates(document: dict, path: str, report: ValidationReport) -> None:
         )
 
 
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
 def _skill_documents(
     root: Path, registry: dict, report: ValidationReport
-) -> tuple[dict[str, tuple[dict, str]], dict[str, dict]]:
-    documents: dict[str, tuple[dict, str]] = {}
-    entries: dict[str, dict] = {}
-    seen: set[str] = set()
+) -> tuple[dict[str, tuple[dict, str]], dict[tuple[str, str], tuple[dict, str]], dict[tuple[str, str], dict]]:
+    """Load every registered skill version.
+
+    A skill ID may appear more than once with different versions. The
+    ``(id, version)`` key is the exact identity; the highest version is the
+    active definition used by the existing one-version callers.
+    """
+
+    versions: dict[tuple[str, str], tuple[dict, str]] = {}
+    active: dict[str, tuple[dict, str]] = {}
+    entries: dict[tuple[str, str], dict] = {}
+    seen: set[tuple[str, str]] = set()
     for entry in registry["skills"]:
         skill_id = entry["id"]
-        if skill_id in seen:
-            report.add("registry.duplicate_id", ROOT_FILES["skill_registry"], f"duplicate skill id {skill_id!r}")
+        version = entry["version"]
+        key = (skill_id, version)
+        if key in seen:
+            report.add(
+                "registry.duplicate_id",
+                ROOT_FILES["skill_registry"],
+                f"duplicate skill {skill_id!r}@{version}",
+            )
             continue
-        seen.add(skill_id)
-        entries[skill_id] = entry
-        expected_path = f"skills/{entry['category']}/{skill_id.split('.', 1)[1]}.yaml"
-        if entry["path"] != expected_path:
+        seen.add(key)
+        entries[key] = entry
+        name = skill_id.split(".", 1)[1]
+        expected_active = f"skills/{entry['category']}/{name}.yaml"
+        expected_archive = f"skills/archive/{version}/{entry['category']}/{name}.yaml"
+        if entry["path"] not in {expected_active, expected_archive}:
             report.add(
                 "registry.path",
                 ROOT_FILES["skill_registry"],
-                f"{skill_id}: path {entry['path']!r} should be {expected_path!r}",
+                f"{skill_id}@{version}: path {entry['path']!r} should be {expected_active!r} or {expected_archive!r}",
             )
         path = resolve_inside(root, entry["path"])
         if path is None:
-            report.add("path.outside_root", entry["path"], f"{skill_id}: path escapes the repository root")
+            report.add("path.outside_root", entry["path"], f"{skill_id}@{version}: path escapes the repository root")
             continue
         if not path.is_file():
-            report.add("path.missing", entry["path"], f"{skill_id}: skill definition is missing")
+            report.add("path.missing", entry["path"], f"{skill_id}@{version}: skill definition is missing")
             continue
         try:
             document = load_yaml(path)
@@ -205,7 +237,7 @@ def _skill_documents(
             report.add("document.parse", entry["path"], error.message)
             continue
         if not isinstance(document, dict):
-            report.add("document.type", entry["path"], f"{skill_id}: definition must be a mapping")
+            report.add("document.type", entry["path"], f"{skill_id}@{version}: definition must be a mapping")
             continue
         issues = validate_document("skill_definition", document, entry["path"])
         report.issues.extend(issues)
@@ -213,7 +245,11 @@ def _skill_documents(
         if issues:
             continue
         if document["id"] != skill_id:
-            report.add("profile.id_mismatch", entry["path"], f"definition id {document['id']!r} != {skill_id!r}")
+            report.add(
+                "profile.id_mismatch",
+                entry["path"],
+                f"definition id {document['id']!r} != {skill_id!r}@{version}",
+            )
             continue
         if not skill_id.startswith(f"{entry['category']}."):
             report.add(
@@ -230,8 +266,11 @@ def _skill_documents(
                 )
         _duplicates(document, entry["path"], report)
         validate_evidence(document, root, report, entry["path"])
-        documents[skill_id] = (document, entry["path"])
-    return documents, entries
+        versions[key] = (document, entry["path"])
+        current = active.get(skill_id)
+        if current is None or _version_key(document["version"]) > _version_key(current[0]["version"]):
+            active[skill_id] = (document, entry["path"])
+    return active, versions, entries
 
 
 #: Provider kinds admitted by Generation-1. A learned or hybrid provider needs
@@ -344,7 +383,7 @@ def _provider_documents(
 def _binding_documents(
     root: Path,
     registry: dict,
-    skills: dict[str, tuple[dict, str]],
+    skill_versions: dict[tuple[str, str], tuple[dict, str]],
     report: ValidationReport,
 ) -> tuple[dict[str, tuple[dict, str]], dict[str, tuple[dict, str]], dict[str, dict]]:
     bindings: dict[str, tuple[dict, str]] = {}
@@ -448,12 +487,12 @@ def _binding_documents(
                     profiles[profile["id"]] = (profile, profile_relative)
 
         for reference in entry["skills"]:
-            skill = skills.get(reference["id"])
+            skill = skill_versions.get((reference["id"], reference["version"]))
             if skill is None:
                 report.add(
                     "binding.skill_unknown",
                     entry["path"],
-                    f"{binding_id}: unknown skill {reference['id']!r}",
+                    f"{binding_id}: unknown skill {reference['id']!r}@{reference['version']}",
                 )
                 continue
             if skill[0]["version"] != reference["version"]:
@@ -465,7 +504,7 @@ def _binding_documents(
                 )
         if profile is not None:
             for reference in entry["skills"]:
-                skill = skills.get(reference["id"])
+                skill = skill_versions.get((reference["id"], reference["version"]))
                 if skill is None or skill[0]["version"] != reference["version"]:
                     continue
                 report_match = match(skill[0], document, profile)
@@ -500,11 +539,14 @@ def load_catalog(root: Path) -> Catalog:
     if skill_registry is None or provider_registry is None or binding_registry is None:
         return catalog
 
-    skills, skill_entries = _skill_documents(resolved, skill_registry, report)
+    active, skill_versions, skill_entries = _skill_documents(resolved, skill_registry, report)
     providers = _provider_documents(resolved, provider_registry, report)
-    bindings, profiles, binding_entries = _binding_documents(resolved, binding_registry, skills, report)
+    bindings, profiles, binding_entries = _binding_documents(
+        resolved, binding_registry, skill_versions, report
+    )
 
-    catalog.skills = skills
+    catalog.skills = active
+    catalog.skill_versions = skill_versions
     catalog.skill_entries = skill_entries
     catalog.providers = providers
     catalog.bindings = bindings
@@ -512,34 +554,53 @@ def load_catalog(root: Path) -> Catalog:
     catalog.binding_entries = binding_entries
 
     bound_skills = {
-        reference["id"]
+        (reference["id"], reference["version"])
         for entry in binding_entries.values()
         for reference in entry["skills"]
     }
-    for skill_id, (skill, path) in skills.items():
+    for (skill_id, version), (skill, path) in skill_versions.items():
         implemented = skill["providers"]["implemented"]
         if not implemented:
-            report.add("skill.no_provider", path, f"{skill_id}: no implemented provider")
+            report.add("skill.no_provider", path, f"{skill_id}@{version}: no implemented provider")
         for provider_id in implemented:
             provider = providers.get(provider_id)
             if provider is None:
-                report.add("skill.provider_unknown", path, f"{skill_id}: unknown provider {provider_id!r}")
+                report.add(
+                    "skill.provider_unknown",
+                    path,
+                    f"{skill_id}@{version}: unknown provider {provider_id!r}",
+                )
             elif skill_id not in provider["supported_skills"]:
                 report.add(
                     "skill.provider_mismatch",
                     path,
-                    f"{skill_id}: provider {provider_id!r} does not declare it",
+                    f"{skill_id}@{version}: provider {provider_id!r} does not declare it",
                 )
         if all(providers.get(item, {}).get("kind") == "mock" for item in implemented):
             if skill["verification"] != "Unverified":
                 report.add(
                     "skill.mock_verification",
                     path,
-                    f"{skill_id}: a mock-only skill must stay Unverified; external evidence does not verify this implementation",
+                    f"{skill_id}@{version}: a mock-only skill must stay Unverified; external evidence does not verify this implementation",
                 )
-        if skill_id not in bound_skills:
-            report.add("skill.no_binding", path, f"{skill_id}: no binding declares it")
+        if (skill_id, version) not in bound_skills:
+            report.add("skill.no_binding", path, f"{skill_id}@{version}: no binding declares it")
 
+    summaries = [
+        SkillSummary(
+            id=skill["id"],
+            version=skill["version"],
+            category=skill["category"],
+            lifecycle=skill["lifecycle"],
+            verification=skill["verification"],
+            path=path,
+            providers=tuple(skill["providers"]["implemented"]),
+            inputs=len(skill["inputs"]),
+            outputs=len(skill["outputs"]),
+        )
+        for skill, path in skill_versions.values()
+    ]
+    report.versions = summaries
     report.skills = [
         SkillSummary(
             id=skill["id"],
@@ -552,7 +613,7 @@ def load_catalog(root: Path) -> Catalog:
             inputs=len(skill["inputs"]),
             outputs=len(skill["outputs"]),
         )
-        for skill, path in skills.values()
+        for skill, path in active.values()
     ]
     report.providers = [
         ProviderSummary(
@@ -581,8 +642,13 @@ def validate_root(root: Path) -> ValidationReport:
     return load_catalog(root).report
 
 
-def compatibility_report(catalog: Catalog, skill_id: str, binding_id: str) -> CompatibilityReport:
-    skill, _ = catalog.skills[skill_id]
+def compatibility_report(
+    catalog: Catalog,
+    skill_id: str,
+    binding_id: str,
+    version: str | None = None,
+) -> CompatibilityReport:
+    skill = catalog.skill(skill_id, version)
     binding = catalog.binding(binding_id)
     profile, _ = catalog.profiles[binding["embodiment_profile"]]
     return match(skill, binding, profile)

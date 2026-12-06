@@ -13,6 +13,21 @@
 > merge order is #2 → #3 → #4; after #2 lands, retarget or update through the
 > approved process. The diff before #2 merges includes the Generation-1 stack.
 
+## 0. SGC Generation-1 convergence status (2026-12-06)
+
+The audited stack was merged before SGC: skills #2 → #3 → #4, benchmark #13,
+interfaces #38 (proposal only), perception #87. SGC is based on merged
+`main` `f97f1b7`; research #40 remains open.
+
+| Finding | SGC status | Evidence |
+|---|---|---|
+| H-04 single-version catalog | **Fixed** | `Catalog.skill_versions` keyed by `(id, version)`; archived 0.1.0 definitions; exact resolution; `tests/test_multiversion.py` |
+| H-06 0.1→0.2 migration | **Fixed for resolution/migration** | `docs/MIGRATION_0_1_TO_0_2.md`, archived definitions, 10 tests; the v1 result-schema mutation remains a contract note |
+| H-03 side middle band | **Fixed** | optional `band_calibration`; `uncalibrated` returns `unknown`, not `rim_blocked`; test in `tests/test_traditional.py` |
+| H-07 algorithm ownership | **Resolved offline** | `docs/ALGORITHM_OWNERSHIP.md` + 3 reference vectors from perception `9fb3910`; `tests/test_algorithm_conformance.py` at 1e-12 |
+| C-03 / C-04 / C-05 / H-08 / H-10 | **Open, contract-level** | interfaces #38 proposal defines `claim_scope`, per-postcondition results, `ObservationReference`, historical scope and run evidence consistency; not accepted/tagged. The skills runtime cannot adopt it unilaterally |
+| H-05 correlated benchmark samples | **Open, benchmark-level** | The run report records 8 samples / 3 trial groups and calls the result informational; a group-aware suite threshold is not registered |
+
 ## 1. Audit method
 
 1. Re-read the three Generation-1 PRs from GitHub: state, head SHA, base SHA,

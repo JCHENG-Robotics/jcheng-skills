@@ -1,5 +1,8 @@
 # Retention provider evidence — 2026-12-06
 
+> **Delivery note:** stacked on PR #3 (audit) and PR #2 (Generation-1) and
+> retargeted to `main` so the repository gate runs. Merge order is #2 → #3 → #4.
+
 > **Status: offline, feature-level.** `verification.verify_retention` 0.2.0
 > consumes the `jcheng-perception` retention-observer state. There is no real
 > in-hand sequence and no real slip accuracy; no robot or camera was used.

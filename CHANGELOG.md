@@ -17,6 +17,13 @@ and no production runtime.
   with per-fact verification, provenance and `unknown_facts`. Not admitted: the
   v1 mock schemas fix `simulated: true`; `tests/test_piper_candidate.py` pins
   the admission blocker and the unknowns.
+- SGC findings register (`docs/SGC_FINDINGS_REGISTER.md`): Critical/High
+  status with evidence, including the distinction between FIX IMPLEMENTED,
+  VERIFIED, MERGED, CLOSED and BLOCKED.
+- Physical evidence plan (`docs/PHYSICAL_EVIDENCE_PLAN.md`): the System
+  #156 contact-tolerant code is separated from a real contact validation; the
+  no-motion tasks (calibration, gripper sweep, retention capture) are ordered
+  before any motion, with the evidence each postcondition needs.
 - Hardware validation protocol and safety admission matrix
   (`docs/HARDWARE_VALIDATION_PROTOCOL.md`): per-skill steps, preconditions,
   abort conditions and an evidence record. Not executed; all ten skills are
@@ -66,6 +73,15 @@ and no production runtime.
 
 ### Changed
 
+- Replay result producer contract (2026-12-06): a replayed result now reports
+  `physical: not_assessed` instead of copying the recorded physical, and its
+  replay block carries the canonical `record_sha256` plus the manifest
+  `dataset_sha256`. The recorded physical stays in `recorded_physical`. This
+  closes the Research #42 producer gaps; `docs/REPLAY_PROVIDER.md` and the
+  result/invocation schemas are updated.
+- `export-catalog` (2026-12-06): a read-only 38-entry resolution view for the
+  applications consumer candidate, with exact versions, binding hashes,
+  provider identity, claim scope and required postconditions.
 - `verification.verify_retention` moves to 0.2.0 and gains a
   `traditional.geometric` provider: it consumes the `jcheng-perception`
   observer state (`HELD`/`NOT_HELD`/`SLIPPING`/`OCCLUDED`/`UNKNOWN`/`INVALID`)

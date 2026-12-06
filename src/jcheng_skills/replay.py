@@ -161,11 +161,21 @@ def run(
             "a record whose origin is itself a replay is not an independent observation",
         )
     provenance = record["provenance"]
+    dataset_sha256 = replay.get("dataset_sha256")
+    if not isinstance(dataset_sha256, str) or not dataset_sha256.startswith("sha256:"):
+        return _rejected(
+            skill,
+            binding,
+            invocation,
+            "replay_integrity",
+            "the replay invocation carries no dataset_sha256",
+        )
     replay_block = {
         "record_id": record["record_id"],
+        "record_sha256": actual,
         "recorded_at": record["recorded_at"],
         "dataset_id": replay.get("dataset_id") or record["dataset_id"],
-        "dataset_sha256": actual,
+        "dataset_sha256": dataset_sha256,
         "source_repo": provenance["source_repo"],
         "source_commit": provenance["source_commit"],
         "source_path": provenance["source_path"],
@@ -185,7 +195,7 @@ def run(
         binding,
         invocation["invocation_id"],
         "not_attempted",
-        recorded["physical"],
+        "not_assessed",
         None,
         recorded["outputs"],
         replay_block["note"],

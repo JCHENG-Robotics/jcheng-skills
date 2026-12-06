@@ -58,17 +58,21 @@ invocation fails the second; a record for another skill fails the third.
 
 A replayed result:
 
-- `status: replayed`; `execution: not_attempted`; `physical` is the recorded
-  physical outcome;
+- `status: replayed`; `execution: not_attempted`; `physical: not_assessed` —
+  the current run made no physical observation, and the historical outcome
+  stays in the replay block;
 - `evidence.class: replay`; `simulated: false`;
 - `auto_retry: false`; `manual_recovery_required: false` (the outcome is
   historical, not an active recovery request);
-- carries `replay.record_id`, `recorded_at`, `dataset_sha256`, `source_repo`,
-  `source_commit`, `source_path`, `origin_evidence_class`, `recorded_status`,
-  `recorded_execution`, `recorded_physical` and `recorded_failure`.
+- carries `replay.record_id`, `record_sha256` (canonical record hash),
+  `recorded_at`, `dataset_id`, `dataset_sha256` (the manifest file hash, not the
+  record hash), `source_repo`, `source_commit`, `source_path`,
+  `origin_evidence_class`, `recorded_status`, `recorded_execution`,
+  `recorded_physical` and `recorded_failure`.
 
 The top-level `failure` is null; the historical failure is in the replay block.
-This prevents a replay of a failure from being read as a current rejection.
+This prevents a replay of a failure from being read as a current rejection, and
+prevents a replay of a success from being read as a current physical success.
 
 ## 5. Regression comparison
 

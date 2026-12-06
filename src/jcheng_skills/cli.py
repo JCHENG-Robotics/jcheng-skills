@@ -12,6 +12,7 @@ from . import __version__
 from . import replay as replay_module
 from .bindings import frame_map
 from .errors import SkillError
+from .export import catalog_export
 from .hashing import document_hash, file_sha256
 from .loader import load_json, load_yaml
 from .provider_modules import module_for
@@ -53,6 +54,12 @@ def _build_parser() -> argparse.ArgumentParser:
     compatibility.add_argument("--skill", help="restrict to one skill id")
     compatibility.add_argument("--binding", help="restrict to one binding id")
     compatibility.add_argument("--json", action="store_true", help="print JSON")
+
+    export = subparsers.add_parser(
+        "export-catalog", help="write the read-only consumer resolution catalog"
+    )
+    export.add_argument("--root", default=".", help="repository root")
+    export.add_argument("--output", metavar="PATH", help="write JSON here instead of stdout")
 
     mock = subparsers.add_parser("test-mock", help="run one offline mock invocation")
     mock.add_argument("--root", default=".", help="repository root")
@@ -112,6 +119,22 @@ def _validate(root: Path, as_json: bool) -> int:
         print(f"validation failed: {len(report.issues)} error(s)", file=sys.stderr)
         _print_issues(report.issues)
     return 0 if report.ok else 1
+
+
+def _export_catalog(root: Path, output: str | None) -> int:
+    catalog = _catalog_or_error(root)
+    if catalog is None:
+        return 1
+    document = catalog_export(catalog)
+    text = json.dumps(document, indent=2, sort_keys=True) + "\n"
+    if output:
+        target = Path(output)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        print(f"wrote {target} ({len(document['skills'])} entries)")
+    else:
+        print(text, end="")
+    return 0
 
 
 def _list(root: Path, as_json: bool) -> int:
@@ -386,12 +409,15 @@ def _print_result(result: dict, as_json: bool) -> None:
     print(f"binding: {result['binding']['id']} embodiment={result['binding']['embodiment_ref']}")
 
 
-def _build_replay_invocation(record: dict, record_sha256: str, dataset_id: str) -> dict:
+def _build_replay_invocation(
+    record: dict, record_sha256: str, dataset_id: str, dataset_sha256: str
+) -> dict:
     invocation = replay_module.reconstruct_invocation(record, f"replay.{record['record_id']}")
     invocation["replay"] = {
         "record": record,
         "record_sha256": record_sha256,
         "dataset_id": dataset_id,
+        "dataset_sha256": dataset_sha256,
     }
     return invocation
 
@@ -458,7 +484,12 @@ def _test_provider(
         actual = replay_module.record_hash(record)
         invocation = replay_module.reconstruct_invocation(record, f"replay.{record['record_id']}")
         if provider["kind"] == "replay":
-            invocation = _build_replay_invocation(record, actual, record["dataset_id"])
+            invocation = _build_replay_invocation(
+                record,
+                actual,
+                record["dataset_id"],
+                file_sha256(root / replay_module.MANIFEST_PATH),
+            )
         source = record_path
     if not isinstance(invocation, dict):
         print("error: invocation must be a mapping", file=sys.stderr)
@@ -678,6 +709,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _explain(root, arguments.skill_id, arguments.version, arguments.json)
     if arguments.command == "compatibility":
         return _compatibility(root, arguments.skill, arguments.binding, arguments.json)
+    if arguments.command == "export-catalog":
+        return _export_catalog(root, arguments.output)
     if arguments.command == "test-mock":
         return _test_mock(
             root,

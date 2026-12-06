@@ -10,6 +10,7 @@ import yaml
 
 from jcheng_skills import replay
 from jcheng_skills.cli import main
+from jcheng_skills.hashing import file_sha256
 from jcheng_skills.provider_modules import module_for
 from jcheng_skills.results import validate_result
 from jcheng_skills.schema import validate_document
@@ -17,6 +18,7 @@ from jcheng_skills.schema import validate_document
 from conftest import ROOT
 
 RECORDS = ROOT / "replay" / "records"
+DATASET_SHA = file_sha256(ROOT / "replay" / "manifest.yaml")
 
 
 def _record(name: str) -> dict:
@@ -30,6 +32,15 @@ def _bundle(catalog, record: dict):
     entry = catalog.binding_entries[record["binding"]]
     provider = catalog.provider("replay.recorded")
     return skill, binding, profile, entry, provider
+
+
+def _replay_block(record: dict, record_sha256: str | None = None) -> dict:
+    return {
+        "record": record,
+        "record_sha256": record_sha256 or replay.record_hash(record),
+        "dataset_id": record["dataset_id"],
+        "dataset_sha256": DATASET_SHA,
+    }
 
 
 def test_the_manifest_is_current() -> None:
@@ -58,22 +69,21 @@ def test_replay_result_is_replayed_and_never_succeeded(catalog) -> None:
     record = _record("rec.grasp.close581-20261201.yaml")
     skill, binding, profile, entry, provider = _bundle(catalog, record)
     invocation = replay.reconstruct_invocation(record, "test.replay")
-    invocation["replay"] = {
-        "record": record,
-        "record_sha256": replay.record_hash(record),
-        "dataset_id": record["dataset_id"],
-    }
+    invocation["replay"] = _replay_block(record)
     result = module_for(provider).run(skill, binding, profile, entry, invocation, provider)
     assert validate_document("skill_result", result, "<result>") == []
     assert validate_result(result, skill) == []
     assert result["status"] == "replayed"
     assert result["status"] != "succeeded"
     assert result["execution"] == "not_attempted"
-    assert result["physical"] == "verified"
+    assert result["physical"] == "not_assessed"
+    assert result["replay"]["recorded_physical"] == "verified"
     assert result["evidence"]["class"] == "replay"
     assert result["evidence"]["simulated"] is False
     assert result["auto_retry"] is False
     assert result["replay"]["record_id"] == "rec.grasp.close581-20261201"
+    assert result["replay"]["record_sha256"] == replay.record_hash(record)
+    assert result["replay"]["dataset_sha256"] == DATASET_SHA
     assert result["replay"]["source_repo"] == "jcheng-system"
     assert result["replay"]["recorded_status"] == "succeeded"
 
@@ -82,10 +92,11 @@ def test_replay_result_of_a_failure_carries_the_recorded_failure(catalog) -> Non
     record = _record("rec.place.tray-failed-20261201.yaml")
     skill, binding, profile, entry, provider = _bundle(catalog, record)
     invocation = replay.reconstruct_invocation(record, "test.replay-failure")
-    invocation["replay"] = {"record": record, "record_sha256": replay.record_hash(record)}
+    invocation["replay"] = _replay_block(record)
     result = module_for(provider).run(skill, binding, profile, entry, invocation, provider)
     assert result["status"] == "replayed"
-    assert result["physical"] == "not_verified"
+    assert result["physical"] == "not_assessed"
+    assert result["replay"]["recorded_physical"] == "not_verified"
     assert result["failure"] is None
     assert result["replay"]["recorded_status"] == "failed"
     assert result["replay"]["recorded_failure"]["code"] == "placement_not_verified"
@@ -104,7 +115,7 @@ def test_wrong_record_hash_is_rejected(catalog) -> None:
     record = _record("rec.grasp.close581-20261201.yaml")
     skill, binding, profile, entry, provider = _bundle(catalog, record)
     invocation = replay.reconstruct_invocation(record, "test.bad-hash")
-    invocation["replay"] = {"record": record, "record_sha256": "sha256:" + "0" * 64}
+    invocation["replay"] = _replay_block(record, "sha256:" + "0" * 64)
     result = module_for(provider).run(skill, binding, profile, entry, invocation, provider)
     assert result["status"] == "rejected"
     assert result["failure"]["code"] == "replay_integrity"
@@ -116,7 +127,7 @@ def test_record_for_another_skill_is_rejected(catalog) -> None:
     document = dict(record)
     document["skill"] = {"id": "verification.verify_insertion", "version": "0.2.0"}
     invocation = replay.reconstruct_invocation(document, "test.wrong-skill")
-    invocation["replay"] = {"record": document, "record_sha256": replay.record_hash(document)}
+    invocation["replay"] = _replay_block(document)
     result = module_for(provider).run(skill, binding, profile, entry, invocation, provider)
     assert result["status"] == "rejected"
     assert result["failure"]["code"] == "replay_target_mismatch"
@@ -212,7 +223,7 @@ def test_a_record_of_a_replay_is_rejected(catalog) -> None:
     chained = copy.deepcopy(record)
     chained["recorded"]["evidence_class"] = "replay"
     invocation = replay.reconstruct_invocation(chained, "test.replay-chain")
-    invocation["replay"] = {"record": chained, "record_sha256": replay.record_hash(chained)}
+    invocation["replay"] = _replay_block(chained)
     result = module_for(provider).run(skill, binding, profile, entry, invocation, provider)
     assert result["status"] == "rejected"
     assert result["failure"]["code"] == "replay_record_invalid"

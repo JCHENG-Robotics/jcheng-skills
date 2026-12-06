@@ -1,0 +1,148 @@
+{
+  "counts": {
+    "improved": 0,
+    "incomparable": 4,
+    "integrity_failure": 0,
+    "match": 8,
+    "records": 12,
+    "regression": 0
+  },
+  "dataset_id": "gen1.replay.20261206",
+  "provider": "traditional.geometric",
+  "records": [
+    {
+      "current_failure_code": "alignment_residual_exceeded",
+      "current_status": "failed",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.align.five-point-20261205.yaml",
+      "record_id": "rec.align.five-point-20261205",
+      "record_sha256": "sha256:b8993af2507f6d9d6f754d6277ddc95a44a5b6dbe6f0c6ee31a46d306787f898",
+      "recorded_failure_code": "alignment_residual_exceeded",
+      "recorded_status": "failed",
+      "status": "match"
+    },
+    {
+      "current_failure_code": "grasp_not_verified",
+      "current_status": "failed",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.grasp.close471-20261201.yaml",
+      "record_id": "rec.grasp.close471-20261201",
+      "record_sha256": "sha256:6cd8a250de0e8353dd54dbe7b46d3f66e47126d82375795c6b16989d4a0a4326",
+      "recorded_failure_code": "grasp_not_verified",
+      "recorded_status": "failed",
+      "status": "match"
+    },
+    {
+      "current_failure_code": "grasp_not_verified",
+      "current_status": "failed",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.grasp.close541-20261201.yaml",
+      "record_id": "rec.grasp.close541-20261201",
+      "record_sha256": "sha256:11a89e0df3aa1eca1b2cb994a15cff21fbb125be3b65d471623cc419083d9c75",
+      "recorded_failure_code": "grasp_not_verified",
+      "recorded_status": "failed",
+      "status": "match"
+    },
+    {
+      "current_failure_code": null,
+      "current_status": "succeeded",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.grasp.close581-20261201.yaml",
+      "record_id": "rec.grasp.close581-20261201",
+      "record_sha256": "sha256:1d0856e13b57e3771cb1a704db6a1bc3cca3f9d13a6b66df53d3c9450b3925a9",
+      "recorded_failure_code": null,
+      "recorded_status": "succeeded",
+      "status": "match"
+    },
+    {
+      "current_failure_code": "insertion_slot_empty",
+      "current_status": "failed",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.insertion.side-empty-20261205.yaml",
+      "record_id": "rec.insertion.side-empty-20261205",
+      "record_sha256": "sha256:160ec5f8589567dc5e972fdab843a0818974fc6e852a7f53d28f1018692e1cfd",
+      "recorded_failure_code": "insertion_slot_empty",
+      "recorded_status": "failed",
+      "status": "match"
+    },
+    {
+      "current_failure_code": "insertion_not_verified",
+      "current_status": "failed",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.insertion.side-rim24-20261205.yaml",
+      "record_id": "rec.insertion.side-rim24-20261205",
+      "record_sha256": "sha256:86ab28b664065c399e674438c724b1d23cd01b832740f8c7cdaab0538282b521",
+      "recorded_failure_code": "insertion_not_verified",
+      "recorded_status": "failed",
+      "status": "match"
+    },
+    {
+      "current_failure_code": "insertion_not_verified",
+      "current_status": "failed",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.insertion.side-rim44-20261205.yaml",
+      "record_id": "rec.insertion.side-rim44-20261205",
+      "record_sha256": "sha256:8b5223957987e1a1b109a8292c7ff36cfd558dc6758183f42b1399c890e27847",
+      "recorded_failure_code": "insertion_not_verified",
+      "recorded_status": "failed",
+      "status": "match"
+    },
+    {
+      "current_failure_code": null,
+      "current_status": "succeeded",
+      "note": "the current offline provider reproduces the recorded classification",
+      "path": "replay/records/rec.insertion.side-seated-20261205.yaml",
+      "record_id": "rec.insertion.side-seated-20261205",
+      "record_sha256": "sha256:3ac2171a5fdd67c24823d728bbeb26eab4e312cc404d5a409a5d64bbb693e586",
+      "recorded_failure_code": null,
+      "recorded_status": "succeeded",
+      "status": "match"
+    },
+    {
+      "current_failure_code": null,
+      "current_status": "not_run",
+      "note": "traditional.geometric does not implement manipulation.pick",
+      "path": "replay/records/rec.pick.good-grasp-20261201.yaml",
+      "record_id": "rec.pick.good-grasp-20261201",
+      "record_sha256": "sha256:f32d062eb33946f0d219af88f153cb3e28a31da66c8cf7a14815cfd7eb549632",
+      "recorded_failure_code": null,
+      "recorded_status": "succeeded",
+      "status": "incomparable"
+    },
+    {
+      "current_failure_code": null,
+      "current_status": "not_run",
+      "note": "traditional.geometric does not implement manipulation.place",
+      "path": "replay/records/rec.place.seated-20261201.yaml",
+      "record_id": "rec.place.seated-20261201",
+      "record_sha256": "sha256:407ab26a342b412457d279942acf0d7706290c701b3e70e6145735b4cc8ef2ad",
+      "recorded_failure_code": null,
+      "recorded_status": "succeeded",
+      "status": "incomparable"
+    },
+    {
+      "current_failure_code": null,
+      "current_status": "not_run",
+      "note": "traditional.geometric does not implement manipulation.place",
+      "path": "replay/records/rec.place.tray-failed-20261201.yaml",
+      "record_id": "rec.place.tray-failed-20261201",
+      "record_sha256": "sha256:9aac09aa02c8175a25ff424e4749af2294ec51653d899040cae9daf141ec2f2b",
+      "recorded_failure_code": "placement_not_verified",
+      "recorded_status": "failed",
+      "status": "incomparable"
+    },
+    {
+      "current_failure_code": null,
+      "current_status": "not_run",
+      "note": "traditional.geometric does not implement manipulation.transport",
+      "path": "replay/records/rec.transport.good-20261201.yaml",
+      "record_id": "rec.transport.good-20261201",
+      "record_sha256": "sha256:8cc68504f31a4dc67f6ef45f6b35c65e20e7ac8fbe2d1eaed777bbcff8d5648d",
+      "recorded_failure_code": null,
+      "recorded_status": "succeeded",
+      "status": "incomparable"
+    }
+  ],
+  "result": "pass",
+  "schema_version": "jcheng.skill.replay_report.v1"
+}

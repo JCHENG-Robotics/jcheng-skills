@@ -51,8 +51,13 @@ docs/SKILL_CAPABILITY_INVENTORY.md
 docs/REPLAY_PROVIDER.md
 docs/SKILL_VALIDATION_PROTOCOL.md
 docs/HARDWARE_VALIDATION_PROTOCOL.md
+docs/PHYSICAL_EVIDENCE_PLAN.md
+docs/SGC_FINDINGS_REGISTER.md
 docs/PIPER_X_BINDING_CANDIDATE.md
 docs/PIPER_X_PROFILE_CANDIDATE.md
+docs/PIPER_X_MISSING_MEASUREMENTS.md
+docs/proposals/embodiment-profile-v2.md
+docs/proposals/embodiment-profile.v2.schema.json
 docs/REPLAY_CORPUS_EXPANSION.md
 docs/APPLICATIONS_INTEGRATION.md
 docs/LAB_REFERENCE.md
@@ -98,6 +103,7 @@ src/jcheng_skills/capability.py
 src/jcheng_skills/cli.py
 src/jcheng_skills/consumer.py
 src/jcheng_skills/errors.py
+src/jcheng_skills/export.py
 src/jcheng_skills/evidence.py
 src/jcheng_skills/geometry.py
 src/jcheng_skills/hashing.py
@@ -117,6 +123,8 @@ tests/test_contract.py
 tests/test_dependencies.py
 tests/test_docs.py
 tests/test_evidence.py
+tests/test_export.py
+tests/test_embodiment_profile_v2.py
 tests/test_hashing.py
 tests/test_invocation.py
 tests/test_mock_provider.py

@@ -152,6 +152,7 @@ No `LICENSE` file ships until the organization license review closes; see
 
 - [Generation-1](docs/GENERATION_1.md)
 - [Generation-1 independent audit](docs/GENERATION_1_INDEPENDENT_AUDIT.md)
+- [SGC findings register](docs/SGC_FINDINGS_REGISTER.md)
 - [Algorithm ownership](docs/ALGORITHM_OWNERSHIP.md)
 - [Migration 0.1 → 0.2](docs/MIGRATION_0_1_TO_0_2.md)
 - [Capability inventory](docs/SKILL_CAPABILITY_INVENTORY.md)
@@ -164,6 +165,7 @@ No `LICENSE` file ships until the organization license review closes; see
 - [Replay corpus expansion](docs/REPLAY_CORPUS_EXPANSION.md)
 - [Validation protocol](docs/SKILL_VALIDATION_PROTOCOL.md)
 - [Hardware validation protocol](docs/HARDWARE_VALIDATION_PROTOCOL.md)
+- [Physical evidence plan](docs/PHYSICAL_EVIDENCE_PLAN.md)
 - [PiPER X binding candidate](docs/PIPER_X_BINDING_CANDIDATE.md)
 - [PiPER X profile candidate](docs/PIPER_X_PROFILE_CANDIDATE.md)
 - [Applications integration](docs/APPLICATIONS_INTEGRATION.md)

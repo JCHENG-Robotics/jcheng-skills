@@ -79,6 +79,7 @@ def test_package_has_no_runtime_modules() -> None:
         "consumer.py",
         "errors.py",
         "evidence.py",
+        "export.py",
         "geometry.py",
         "hashing.py",
         "loader.py",

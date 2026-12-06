@@ -1,9 +1,10 @@
-schema_version: jcheng.skill.embodiment_profile.candidate.v1
+schema_version: jcheng.skill.embodiment_profile.v2
 id: candidate.embodiment.piper_x_cell
 admission: not_admitted
 blocked_by: >-
-  embodiment-profile.v1 requires simulated: true and verification: Unverified;
-  a real unit needs a v2 schema with per-fact verification and provenance.
+  embodiment-profile.v2 is a draft proposal, not reviewed or admitted. The
+  candidate cannot be loaded until the v2 schema is accepted and the missing
+  measurements in docs/PIPER_X_MISSING_MEASUREMENTS.md are resolved.
 embodiment_ref: JCR-ARM-002
 modeled_device_refs:
   - agilex.piper-x
@@ -12,7 +13,7 @@ simulated: false
 verification: Partially verified
 provenance:
   kind: authoritative_facts
-  created: 2026-12-06
+  created: '2026-12-06'
   sources:
     - repo: jcheng-system
       commit: cb3b471
@@ -23,7 +24,7 @@ provenance:
       path: configs/robots/piper_x/kinematics.yaml
       note: Link origins from URDF 93eb2a84; no TCP in the chain.
     - repo: jcheng-perception
-      commit: 9807464
+      commit: '9807464'
       path: config/cell_piper_x.yaml
       note: Measured cell registry; cell->base Partially verified 4.7 mm RMS, TCP Unverified.
     - repo: jcheng-perception
@@ -43,22 +44,22 @@ roles:
       - key: arm.dof
         unit: count
         value: 6
-        verification: Unverified
+        status: derived
         source: jcheng-system configs/robots/piper_x/profile.yaml
       - key: arm.reach_m
         unit: m
         value: 0.66959
-        verification: Unverified
+        status: vendor_declared
         source: vendor-published working radius; not measured locally
       - key: arm.max_velocity_rad_s
         unit: rad/s
         value: 1.5
-        verification: Unverified
+        status: derived
         source: profile limit from URDF; not measured at speed
       - key: arm.j6_limit_rad
         unit: rad
         value: 2.88
-        verification: Unverified
+        status: derived
         source: conservative +/-2.88 rad in the system profile
     joint_limits_deg:
       j1: [-150.0, 150.0]
@@ -67,7 +68,7 @@ roles:
       j4: [-89.0, 89.0]
       j5: [-89.0, 89.0]
       j6: [-165.0, 165.0]
-    joint_limits_verification: Unverified
+    joint_limits_status: derived
   - name: gripper
     capabilities:
       - end_effector.position_control
@@ -75,32 +76,33 @@ roles:
       - key: gripper.command_max_m
         unit: m
         value: 0.0995
-        verification: Unverified
+        status: unverified
         source: system profile upper 0.0995 m; command scale not calibrated
       - key: gripper.open_gap_m
         unit: m
         value: 0.12653
-        verification: Unverified
+        status: measured
         source: 2026-11-30 caliper; absolute chain unverified
       - key: gripper.closed_gap_m
         unit: m
         value: 0.0254
-        verification: Unverified
+        status: measured
         source: 2026-11-30 caliper
       - key: gripper.stroke_m
         unit: m
         value: 0.10113
-        verification: Unverified
+        status: measured
         source: 2026-11-30 caliper; vendor says 100 mm
 tools:
   - id: tcp_left
     parent: flange_link
     translation_m: [0.0, -0.007, 0.150]
-    verification: Unverified
+    status: measured
     source: caliper flange-to-fingertip; jaw axis and tilt unmeasured
 frames:
   cell_to_base:
     translation_m: [-0.056, 0.0, 0.01058]
+    status: measured
     verification: Partially verified
     residual:
       translation_rms_mm: 4.7
@@ -109,11 +111,13 @@ frames:
       samples: 4
   cell_to_top_camera:
     translation_m: [0.60946, 0.0, 0.46286]
+    status: measured
     verification: Partially verified
     residual:
       plane_rms_mm: 0.293
       plane_max_mm: 0.582
   wrist_handeye:
+    status: measured
     calibration_id: calib_flange_left_wrist_20261203_j4band
     verification: Partially verified
     residual:

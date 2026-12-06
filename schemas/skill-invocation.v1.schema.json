@@ -49,7 +49,7 @@
       "description": "Replay provenance supplied by the replay CLI. A normal provider ignores it.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["record", "record_sha256", "dataset_sha256"],
+      "required": ["record", "record_sha256"],
       "properties": {
         "record": {"type": "object"},
         "record_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},

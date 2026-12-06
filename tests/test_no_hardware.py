@@ -83,6 +83,7 @@ def test_package_has_no_runtime_modules() -> None:
         "geometry.py",
         "hashing.py",
         "loader.py",
+        "measurement.py",
         "model.py",
         "provider_modules.py",
         "providers.py",

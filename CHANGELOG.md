@@ -17,6 +17,17 @@ and no production runtime.
   with per-fact verification, provenance and `unknown_facts`. Not admitted: the
   v1 mock schemas fix `simulated: true`; `tests/test_piper_candidate.py` pins
   the admission blocker and the unknowns.
+- Offline measurement toolkit (`jcheng_skills measure`, 2026-12-06): ten
+  analyzers for TCP, camera, cell frame, workspace, gripper fit, stop latency,
+  pose arrival, seating, retention dataset validation and evidence hashing.
+  All consume JSON; none opens a device, camera, DDS or network path.
+- Observation dataset protocol, first physical validation candidates (align,
+  verify_insertion, verify_grasp, verify_retention) and the A/B/C/D experiment
+  readiness package. Protocols only; no capture and no motion.
+- Historical evidence forensics (`docs/HISTORICAL_EVIDENCE_FORENSICS.md`):
+  the 57.8/54.1 conflict, the missing 56.3 bundle, 6/7 failure regression,
+  four incomparable records, the depth/calibration conflicts and the
+  command-completed/physical-failed case, each with source and SHA-256.
 - SGC findings register (`docs/SGC_FINDINGS_REGISTER.md`): Critical/High
   status with evidence, including the distinction between FIX IMPLEMENTED,
   VERIFIED, MERGED, CLOSED and BLOCKED.
@@ -77,8 +88,9 @@ and no production runtime.
   `physical: not_assessed` instead of copying the recorded physical, and its
   replay block carries the canonical `record_sha256` plus the manifest
   `dataset_sha256`. The recorded physical stays in `recorded_physical`. This
-  closes the Research #42 producer gaps; `docs/REPLAY_PROVIDER.md` and the
-  result/invocation schemas are updated.
+  closes the Research #42 producer gaps. The new hashes are **optional** in the
+  v1 schemas, so an existing v1 document still validates; the consumer contract
+  requires them for a replay. `docs/REPLAY_PROVIDER.md` is updated.
 - `export-catalog` (2026-12-06): a read-only 38-entry resolution view for the
   applications consumer candidate, with exact versions, binding hashes,
   provider identity, claim scope and required postconditions.

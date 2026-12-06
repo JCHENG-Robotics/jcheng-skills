@@ -56,6 +56,20 @@ def test_binding_validates_and_stays_not_admitted() -> None:
     ]
 
 
+def test_every_fact_has_method_date_scope_and_evidence() -> None:
+    profile = _profile()
+    for role in profile["roles"]:
+        for measure in role["measures"]:
+            for key in ("source", "method", "measured_on", "scope", "evidence"):
+                assert str(measure[key]).strip(), (measure["key"], key)
+    for tool in profile["tools"]:
+        for key in ("source", "method", "measured_on", "scope", "evidence"):
+            assert str(tool[key]).strip(), (tool["id"], key)
+    for name, frame in profile["frames"].items():
+        for key in ("method", "measured_on", "scope", "evidence"):
+            assert str(frame[key]).strip(), (name, key)
+
+
 def test_candidate_stays_not_admitted_and_unregistered() -> None:
     profile = _profile()
     assert profile["schema_version"] == "jcheng.skill.embodiment_profile.v2"

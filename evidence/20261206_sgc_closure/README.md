@@ -7,7 +7,7 @@
 
 | Item | Value |
 |---|---|
-| Tests | **249 passed** |
+| Tests | **262 passed** |
 | Gate | **pass** |
 | Replay verify | 8 match / 0 regression / 0 improved / 4 incomparable / 0 integrity failure |
 | Catalog export | 38 exact `(skill, version, binding)` entries |
@@ -18,7 +18,7 @@
 
 | File | Result |
 |---|---|
-| `pytest.txt` | 249 passed |
+| `pytest.txt` | 262 passed |
 | `gate.txt` | repository gate pass |
 | `replay-verify.json` | 12 records, 8/0/4, result pass |
 | `failure-regression.json` | 7 failure records, 6 matched; 1 incomparable; failure codes preserved |

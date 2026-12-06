@@ -53,6 +53,10 @@ docs/SKILL_VALIDATION_PROTOCOL.md
 docs/HARDWARE_VALIDATION_PROTOCOL.md
 docs/PHYSICAL_EVIDENCE_PLAN.md
 docs/SGC_FINDINGS_REGISTER.md
+docs/HISTORICAL_EVIDENCE_FORENSICS.md
+docs/OBSERVATION_DATASET_PROTOCOL.md
+docs/FIRST_PHYSICAL_VALIDATION.md
+docs/EXPERIMENT_READINESS.md
 docs/PIPER_X_BINDING_CANDIDATE.md
 docs/PIPER_X_PROFILE_CANDIDATE.md
 docs/PIPER_X_MISSING_MEASUREMENTS.md
@@ -109,6 +113,7 @@ src/jcheng_skills/evidence.py
 src/jcheng_skills/geometry.py
 src/jcheng_skills/hashing.py
 src/jcheng_skills/loader.py
+src/jcheng_skills/measurement.py
 src/jcheng_skills/model.py
 src/jcheng_skills/provider_modules.py
 src/jcheng_skills/providers.py
@@ -124,6 +129,7 @@ tests/test_contract.py
 tests/test_dependencies.py
 tests/test_docs.py
 tests/test_evidence.py
+tests/test_measurement.py
 tests/test_export.py
 tests/test_embodiment_profile_v2.py
 tests/test_hashing.py

@@ -228,3 +228,48 @@ def test_a_record_of_a_replay_is_rejected(catalog) -> None:
     assert result["status"] == "rejected"
     assert result["failure"]["code"] == "replay_record_invalid"
     assert "not an independent observation" in result["failure"]["message"]
+
+
+def test_v1_schema_additions_are_backward_compatible() -> None:
+    """The new replay hashes are optional in v1, so an old document still validates."""
+
+    record = _record("rec.grasp.close581-20261201.yaml")
+    invocation = replay.reconstruct_invocation(record, "test.compat")
+    invocation["replay"] = _replay_block(record)
+    del invocation["replay"]["dataset_sha256"]
+    assert validate_document("skill_invocation", invocation, "<compat>") == []
+
+    result = {
+        "schema_version": "jcheng.skill.result.v1",
+        "invocation_id": "test.compat",
+        "skill": {"id": "verification.verify_grasp", "version": "0.1.0"},
+        "binding": {
+            "id": "binding.mock.piper6",
+            "embodiment_ref": "JCR-MMR-003",
+            "simulated": True,
+        },
+        "status": "replayed",
+        "execution": "not_attempted",
+        "physical": "not_assessed",
+        "outputs": {},
+        "failure": None,
+        "evidence": {"class": "replay", "simulated": False, "note": "compat"},
+        "auto_retry": False,
+        "manual_recovery_required": False,
+        "reason": "compat",
+        "replay": {
+            "record_id": record["record_id"],
+            "recorded_at": record["recorded_at"],
+            "dataset_id": record["dataset_id"],
+            "dataset_sha256": DATASET_SHA,
+            "source_repo": "jcheng-system",
+            "source_commit": "3a23816",
+            "source_path": "x",
+            "origin_evidence_class": "hardware",
+            "recorded_status": "succeeded",
+            "recorded_execution": "completed",
+            "recorded_physical": "verified",
+            "note": "compat",
+        },
+    }
+    assert validate_document("skill_result", result, "<compat>") == []

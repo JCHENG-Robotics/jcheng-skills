@@ -25,8 +25,11 @@ Add a repo-local **v2** profile and binding schema for real units:
   - `derived` — computed from a pinned source (URDF, firmware, profile);
   - `unknown` — no value exists; the field must not be guessed;
   - `unverified` — a value exists but its provenance/chain is not trusted.
-- Every fact has a `source` string or a provenance entry.
+- Every fact has `source`, `method`, `measured_on`, `scope` and an `evidence`
+  list. A vendor number without a method/date is not `measured`.
 - `unknown_facts` is a required list; it is the admission checklist.
+- The candidate profile carries all five fields on every measure, tool and
+  frame; `tests/test_embodiment_profile_v2.py` fails if one is empty.
 - `frames` may carry a `translation_m` or a `calibration_id`; a hand-eye
   calibration is not forced into a fake translation.
 - `admission` is `not_admitted` or `admitted`; a `not_admitted` profile may be

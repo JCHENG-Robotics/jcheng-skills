@@ -14,6 +14,7 @@ from .bindings import frame_map
 from .errors import SkillError
 from .export import catalog_export
 from .hashing import document_hash, file_sha256
+from .measurement import TOOLS, run_tool
 from .loader import load_json, load_yaml
 from .provider_modules import module_for
 from .registry import Catalog, compatibility_report, load_catalog
@@ -54,6 +55,14 @@ def _build_parser() -> argparse.ArgumentParser:
     compatibility.add_argument("--skill", help="restrict to one skill id")
     compatibility.add_argument("--binding", help="restrict to one binding id")
     compatibility.add_argument("--json", action="store_true", help="print JSON")
+
+    measure = subparsers.add_parser(
+        "measure", help="run one offline measurement analyzer on a JSON payload"
+    )
+    measure.add_argument("--root", default=".", help="repository root (unused)")
+    measure.add_argument("tool", choices=sorted(TOOLS))
+    measure.add_argument("--input", required=True, metavar="PATH", help="JSON payload")
+    measure.add_argument("--output", metavar="PATH", help="write JSON here instead of stdout")
 
     export = subparsers.add_parser(
         "export-catalog", help="write the read-only consumer resolution catalog"
@@ -119,6 +128,27 @@ def _validate(root: Path, as_json: bool) -> int:
         print(f"validation failed: {len(report.issues)} error(s)", file=sys.stderr)
         _print_issues(report.issues)
     return 0 if report.ok else 1
+
+
+def _measure(tool: str, input_path: Path, output: str | None) -> int:
+    try:
+        payload = json.loads(input_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            print("error: measurement payload must be a JSON object", file=sys.stderr)
+            return 1
+        report = run_tool(tool, payload)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if output:
+        target = Path(output)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        print(f"wrote {target}")
+    else:
+        print(text, end="")
+    return 0
 
 
 def _export_catalog(root: Path, output: str | None) -> int:
@@ -709,6 +739,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _explain(root, arguments.skill_id, arguments.version, arguments.json)
     if arguments.command == "compatibility":
         return _compatibility(root, arguments.skill, arguments.binding, arguments.json)
+    if arguments.command == "measure":
+        return _measure(arguments.tool, Path(arguments.input), arguments.output)
     if arguments.command == "export-catalog":
         return _export_catalog(root, arguments.output)
     if arguments.command == "test-mock":

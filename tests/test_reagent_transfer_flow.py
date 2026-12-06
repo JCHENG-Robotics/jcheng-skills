@@ -116,12 +116,12 @@ def run_flow(consumer: SkillConsumer, scenario: str = "normal") -> dict:
     retention = _call(
         consumer,
         "verification.verify_retention",
-        "0.1.0",
+        "0.2.0",
         {
-            "object_present_after_lift": enum(
-                "unknown" if scenario == "retention_unknown" else "yes"
+            "retention_state": enum(
+                "UNKNOWN" if scenario == "retention_unknown" else "HELD"
             ),
-            "slip_detected": boolean(False),
+            "slip_assessed": boolean(True),
             "observation_source": enum("inhand_vision"),
         },
     )

@@ -122,11 +122,15 @@ preconditions:
     checked_by: operator
     required: true
 postconditions:
-  - id: grasp_established
-    description: A closed grasp on the declared object is physically established.
+  - id: grasp_closed
+    description: The commanded close travel is consistent with the declared object width.
     physical: true
     verification: verification_skill
     verify_skill: verification.verify_grasp
+  - id: grasp_established
+    description: The object is physically retained in the gripper without slip.
+    physical: true
+    verification: operator
 authority:
   execution: jcheng-system
   motion_authority: none
@@ -151,7 +155,7 @@ failure_taxonomy:
     retry: never
   - code: grasp_not_verified
     category: physical
-    description: The separate grasp verification did not confirm the close travel.
+    description: The close travel was not consistent with the object, or the operator did not confirm retention.
     retry: manual_only
 recovery_policy:
   auto_retry: never
@@ -161,9 +165,11 @@ recovery_policy:
     - reobserve
     - operator_recovery
 verification_policy:
-  mode: verification_skill
+  # A close-travel check is supporting evidence only; the physical retention
+  # claim needs an operator or a future retention observer. The policy is
+  # operator until verification.verify_retention has a real observer.
+  mode: operator
   required_for_success: true
-  verify_skill: verification.verify_grasp
 providers:
   implemented:
     - mock.geometric

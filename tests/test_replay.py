@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
@@ -203,3 +204,16 @@ def test_replay_show_and_list(capsys) -> None:
     payload = json.loads(capsys.readouterr().out)
     assert payload["record_sha256"].startswith("sha256:")
     assert payload["record"]["record_id"] == "rec.grasp.close581-20261201"
+
+
+def test_a_record_of_a_replay_is_rejected(catalog) -> None:
+    record = _record("rec.grasp.close581-20261201.yaml")
+    skill, binding, profile, entry, provider = _bundle(catalog, record)
+    chained = copy.deepcopy(record)
+    chained["recorded"]["evidence_class"] = "replay"
+    invocation = replay.reconstruct_invocation(chained, "test.replay-chain")
+    invocation["replay"] = {"record": chained, "record_sha256": replay.record_hash(chained)}
+    result = module_for(provider).run(skill, binding, profile, entry, invocation, provider)
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "replay_record_invalid"
+    assert "not an independent observation" in result["failure"]["message"]

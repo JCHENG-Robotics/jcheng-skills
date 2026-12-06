@@ -10,7 +10,7 @@ from jcheng_skills.provider_modules import module_for
 from jcheng_skills.results import validate_result
 from jcheng_skills.schema import validate_document
 
-from conftest import ROOT, enum, invocation, load_invocation, pose, scalar
+from conftest import ROOT, boolean, enum, invocation, load_invocation, pose, scalar
 
 
 def _run(catalog, skill_id: str, binding_id: str, document: dict) -> dict:
@@ -245,3 +245,180 @@ def test_traditional_result_is_never_mock(catalog) -> None:
     assert result["evidence"]["class"] == "offline"
     assert result["evidence"]["simulated"] is False
     assert result["status"] != "simulated_success"
+
+
+def _yaw_pose(x: float, y: float, z: float, yaw: float) -> dict:
+    return {
+        "x": x,
+        "y": y,
+        "z": z,
+        "qw": math.cos(yaw / 2.0),
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": math.sin(yaw / 2.0),
+    }
+
+
+def _pose_list(points: list[dict]) -> dict:
+    return {"type": "pose_list", "unit": "m", "frame": "cell", "value": points}
+
+
+def test_insert_short_axis_contact_is_predicted(catalog) -> None:
+    inputs = _insert_inputs()
+    inputs["pre_insert"] = pose(0.15, 0.0012, 0.10)
+    result = _run(
+        catalog,
+        "precision.insert",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.insert", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "failed"
+    assert result["failure"]["code"] == "insertion_clearance"
+    assert abs(result["outputs"]["residual_y_m"]) > result["outputs"]["clearance_y_m"]
+
+
+def test_insert_yaw_corner_sweep_is_predicted(catalog) -> None:
+    inputs = _insert_inputs()
+    inputs["pre_insert"] = {
+        "type": "pose",
+        "unit": "m",
+        "frame": "cell",
+        "value": _yaw_pose(0.15, 0.0, 0.10, 0.1),
+    }
+    result = _run(
+        catalog,
+        "precision.insert",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.insert", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "failed"
+    assert result["failure"]["code"] == "insertion_clearance"
+    assert result["outputs"]["corner_sweep_m"] > result["outputs"]["clearance_m"]
+
+
+def test_align_degenerate_points_are_rejected(catalog) -> None:
+    collinear = [
+        {"x": 0.15, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.16, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.17, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.18, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.165, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+    ]
+    inputs = {
+        "tray_points": _pose_list(collinear),
+        "slot_points": _pose_list(collinear),
+        "position_tolerance_m": scalar(0.002),
+        "yaw_tolerance_rad": scalar(0.01, "rad"),
+        "point_source": enum("operator_annotation"),
+    }
+    result = _run(
+        catalog,
+        "precision.align",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.align", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "degenerate_point_set"
+
+
+def test_align_tilted_shape_is_rejected_when_plane_tolerance_is_set(catalog) -> None:
+    inputs = _align_inputs()
+    inputs["tray_points"]["value"][1]["z"] = 0.11
+    inputs["plane_tolerance_m"] = scalar(0.002)
+    result = _run(
+        catalog,
+        "precision.align",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.align", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "point_plane_mismatch"
+
+
+def test_align_plane_tolerance_is_optional(catalog) -> None:
+    inputs = _align_inputs()
+    inputs["tray_points"]["value"][1]["z"] = 0.11
+    result = _run(
+        catalog,
+        "precision.align",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.align", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] in {"succeeded", "failed"}
+    if result["failure"] is not None:
+        assert result["failure"]["code"] != "point_plane_mismatch"
+
+
+def _retention_inputs(state: str, slip_assessed: bool = True, source: str = "inhand_vision") -> dict:
+    return {
+        "retention_state": enum(state),
+        "slip_assessed": boolean(slip_assessed),
+        "observation_source": enum(source),
+    }
+
+
+def test_retention_states_map_to_the_skill_vocabulary(catalog) -> None:
+    cases = {
+        "HELD": ("succeeded", "retained", None),
+        "SLIPPING": ("failed", "not_retained", "slip_detected"),
+        "NOT_HELD": ("failed", "not_retained", "retention_not_verified"),
+        "OCCLUDED": ("unknown", "unknown", "measurement_missing"),
+        "UNKNOWN": ("unknown", "unknown", "measurement_missing"),
+    }
+    for state, (status, retention, code) in cases.items():
+        result = _run(
+            catalog,
+            "verification.verify_retention",
+            "binding.mock.piper6",
+            _inv(catalog, "verification.verify_retention", "binding.mock.piper6", _retention_inputs(state)),
+        )
+        assert result["status"] == status, (state, result)
+        assert result["outputs"]["retention"] == retention
+        assert result["outputs"]["retention_state"] == state
+        assert result["outputs"]["slip_detected"] is (state == "SLIPPING")
+        if code is not None:
+            assert result["failure"]["code"] == code
+
+
+def test_retention_invalid_is_rejected(catalog) -> None:
+    result = _run(
+        catalog,
+        "verification.verify_retention",
+        "binding.mock.piper6",
+        _inv(catalog, "verification.verify_retention", "binding.mock.piper6", _retention_inputs("INVALID")),
+    )
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "measurement_untrusted"
+
+
+def test_retention_unknown_source_is_rejected(catalog) -> None:
+    result = _run(
+        catalog,
+        "verification.verify_retention",
+        "binding.mock.piper6",
+        _inv(
+            catalog,
+            "verification.verify_retention",
+            "binding.mock.piper6",
+            _retention_inputs("HELD", source="unknown"),
+        ),
+    )
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "provenance_unknown"
+
+
+def test_retention_held_without_slip_assessment_is_explicit(catalog) -> None:
+    result = _run(
+        catalog,
+        "verification.verify_retention",
+        "binding.mock.piper6",
+        _inv(
+            catalog,
+            "verification.verify_retention",
+            "binding.mock.piper6",
+            _retention_inputs("HELD", slip_assessed=False),
+        ),
+    )
+    assert result["status"] == "succeeded"
+    assert result["outputs"]["slip_assessed"] is False
+    assert "slip was not assessed" in result["reason"]

@@ -108,14 +108,14 @@ def test_unknown_provider_result_stays_unknown() -> None:
         "verification.verify_retention",
         "binding.mock.piper6",
         {
-            "object_present_after_lift": enum("unknown"),
-            "slip_detected": boolean(False),
+            "retention_state": enum("UNKNOWN"),
+            "slip_assessed": boolean(False),
             "observation_source": enum("inhand_vision"),
         },
-        version="0.1.0",
+        version="0.2.0",
     )
     result = consumer.invoke_skill(
-        "verification.verify_retention", "0.1.0", "binding.mock.piper6", document
+        "verification.verify_retention", "0.2.0", "binding.mock.piper6", document
     )
     assert result["status"] == "unknown"
     assert result["manual_recovery_required"] is True

@@ -15,7 +15,7 @@
 | History | external references only | 12 hash-pinned replay records with a manifest, provenance and regression report |
 | Applications | none | a transport-neutral consumer port and a local reference flow; no production adapter |
 | Schemas | 8 | 11: adds replay record, manifest and report |
-| Tests | 138 | 200+ across unit, contract, replay, consumer, flow and cross-embodiment |
+| Tests | 138 | 219 across unit, contract, replay, consumer, flow and cross-embodiment |
 
 The repository remains `Experimental`. No skill is `Verified`; no hardware
 session was run and none is authorized by this document.
@@ -32,7 +32,7 @@ session was run and none is authorized by this document.
 | `precision.insert` | 0.2.0 | experimental | mock, traditional | inserted to depth; verified by `verification.verify_insertion` |
 | `verification.verify_insertion` | 0.2.0 | experimental | mock, traditional | seating verdict recorded |
 | `verification.verify_grasp` | 0.1.0 | experimental | mock, traditional | close travel consistent with the object |
-| `verification.verify_retention` | 0.1.0 | experimental | mock | object observed retained; definition only until an observer exists |
+| `verification.verify_retention` | 0.2.0 | experimental | mock, traditional | observer state mapped to retained/not-retained/unknown; no real in-hand sequence |
 | `recovery.retreat` | 0.1.0 | experimental | mock | bounded retreat pose requested; no latch/lease change |
 
 Every skill keeps `authority: none`, `holds_lease: false`,
@@ -44,7 +44,7 @@ schema const and a statement about the system layer, not a lease request.
 | Provider | Kind | Evidence | Supports |
 |---|---|---|---|
 | `mock.geometric` | mock | L1 | all 10 |
-| `traditional.geometric` | traditional offline | L2 | `align`, `insert`, `verify_insertion`, `verify_grasp` |
+| `traditional.geometric` | traditional offline | L2 | `align`, `insert`, `verify_insertion`, `verify_grasp`, `verify_retention` (feature-level, synthetic) |
 | `replay.recorded` | replay | L4 | all 10 (records exist for 6 skill IDs) |
 | learned / hybrid | not admitted | — | declaration only |
 
@@ -61,6 +61,7 @@ it does not pretend the insertion happened. A replay result has status
 | The side-contour classifier reproduces seated 68 px, rim 44/24 px and empty 0 px | L2/L4 | 4 replay records; `tests/test_replay.py` |
 | The close-travel classifier reproduces 58.1 mm good and 54.1/47.1 mm bad | L2/L4 | 3 replay records; `tests/test_traditional.py` |
 | The geometric insert admission refuses to claim a physical insertion | L1/L2 | `tests/test_traditional.py`, reference flow |
+| The retention observer state maps to retained/not-retained/unknown without turning occlusion into absence | L1/L2 | `tests/test_traditional.py`, `tests/test_retention_observer.py` (perception PR #87) |
 | A replay result is never a new execution or a success | L1 | `tests/test_replay.py` |
 | The consumer fails closed on unknown, timeout, cancellation and stale observation | L1 | `tests/test_consumer.py`, `tests/test_reagent_transfer_flow.py` |
 | The same definitions bind to 5-DoF and 6-DoF mock profiles unchanged | L1 | `tests/test_cross_embodiment.py` |

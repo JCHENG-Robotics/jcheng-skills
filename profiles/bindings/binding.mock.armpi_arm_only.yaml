@@ -10,7 +10,7 @@ frames:
 simulated: true
 verification: Unverified
 evidence:
-  - tests/test_compatibility.py
+  - tests/test_cross_embodiment.py
 notes: >-
   Arm-only fixture. It selects the arm role without the gripper so capability
   matching can reject grasp and insert skills; it is not a second device and

@@ -1,6 +1,6 @@
 schema_version: jcheng.skill.invocation.v1
 invocation_id: verify.retention.retained
-skill: {id: verification.verify_retention, version: 0.1.0}
+skill: {id: verification.verify_retention, version: 0.2.0}
 binding: binding.mock.piper6
 observation:
   source: jcheng-perception in-hand observation
@@ -8,14 +8,14 @@ observation:
   age_ms: 40
   valid: true
 inputs:
-  object_present_after_lift:
+  retention_state:
     type: enum
     unit: enum
-    value: "yes"
-  slip_detected:
+    value: HELD
+  slip_assessed:
     type: boolean
     unit: boolean
-    value: false
+    value: true
   observation_source:
     type: enum
     unit: enum

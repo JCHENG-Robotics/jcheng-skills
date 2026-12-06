@@ -1,0 +1,20 @@
+== validate ==
+validated 10 skill(s), 3 provider(s), 3 binding(s), 0 errors
+
+== replay manifest ==
+replay manifest is current (12 records)
+
+== replay regression ==
+dataset gen1.replay.20261206 provider traditional.geometric: pass (8 match, 0 regression, 0 improved, 4 incomparable, 0 integrity)
+MATCH              rec.align.five-point-20261205: recorded=failed current=failed — the current offline provider reproduces the recorded classification
+MATCH              rec.grasp.close471-20261201: recorded=failed current=failed — the current offline provider reproduces the recorded classification
+MATCH              rec.grasp.close541-20261201: recorded=failed current=failed — the current offline provider reproduces the recorded classification
+MATCH              rec.grasp.close581-20261201: recorded=succeeded current=succeeded — the current offline provider reproduces the recorded classification
+MATCH              rec.insertion.side-empty-20261205: recorded=failed current=failed — the current offline provider reproduces the recorded classification
+MATCH              rec.insertion.side-rim24-20261205: recorded=failed current=failed — the current offline provider reproduces the recorded classification
+MATCH              rec.insertion.side-rim44-20261205: recorded=failed current=failed — the current offline provider reproduces the recorded classification
+MATCH              rec.insertion.side-seated-20261205: recorded=succeeded current=succeeded — the current offline provider reproduces the recorded classification
+INCOMPARABLE       rec.pick.good-grasp-20261201: recorded=succeeded current=not_run — traditional.geometric does not implement manipulation.pick
+INCOMPARABLE       rec.place.seated-20261201: recorded=succeeded current=not_run — traditional.geometric does not implement manipulation.place
+INCOMPARABLE       rec.place.tray-failed-20261201: recorded=failed current=not_run — traditional.geometric does not implement manipulation.place
+INCOMPARABLE       rec.transport.good-20261201: recorded=succeeded current=not_run — traditional.geometric does not implement manipulation.transport

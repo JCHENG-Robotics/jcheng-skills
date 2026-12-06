@@ -52,7 +52,7 @@ records:
   source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
 - record_id: rec.insertion.side-empty-20261205
   path: replay/records/rec.insertion.side-empty-20261205.yaml
-  sha256: sha256:0566d5181b3dd3aa5fe5cceb529b32562cc0486d22a0cde681dcd5ffdca8ff76
+  sha256: sha256:ae33b53ad3af61a3c7020a74bb92641f46a1e76b34a976f13a2cd3b420f3804d
   skill:
     id: verification.verify_insertion
     version: 0.2.0
@@ -64,7 +64,7 @@ records:
   source_path: docs/LABELME_TRAY_POSE.md
 - record_id: rec.insertion.side-rim24-20261205
   path: replay/records/rec.insertion.side-rim24-20261205.yaml
-  sha256: sha256:ba4a1d3ccb90e0eb7e6cd0bb0d8174cac323800ef21a16737baf367abfeb3cbd
+  sha256: sha256:1078540f3d2eee9aeb660572eadb09b91defd52ff6347dc4de14af46ebefd3ca
   skill:
     id: verification.verify_insertion
     version: 0.2.0
@@ -76,7 +76,7 @@ records:
   source_path: docs/LABELME_TRAY_POSE.md
 - record_id: rec.insertion.side-rim44-20261205
   path: replay/records/rec.insertion.side-rim44-20261205.yaml
-  sha256: sha256:9be3d7d14842c07dae4c37d90c5b91daf7e526c4e5561e904f34795215444f91
+  sha256: sha256:c043ca9989211e44954872f7d5e5dee542edae847369822c520c44495b0db298
   skill:
     id: verification.verify_insertion
     version: 0.2.0
@@ -88,7 +88,7 @@ records:
   source_path: docs/LABELME_TRAY_POSE.md
 - record_id: rec.insertion.side-seated-20261205
   path: replay/records/rec.insertion.side-seated-20261205.yaml
-  sha256: sha256:b1044a964c6ef014a8df89623cf779fbe93570a4c06e87cbdfd842b0ca67f507
+  sha256: sha256:ceeef49c0881680bae59670efeb6dbfb288513d73bb3af282b2b3f21e986fa21
   skill:
     id: verification.verify_insertion
     version: 0.2.0

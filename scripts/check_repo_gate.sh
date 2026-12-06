@@ -33,6 +33,7 @@ pyproject.toml
 .github/CODEOWNERS
 .github/workflows/ci.yml
 docs/ARCHITECTURE.md
+docs/GENERATION_1_INDEPENDENT_AUDIT.md
 docs/ARCHITECTURE_AUDIT_20261205.md
 docs/ADMISSION_PLAN.md
 docs/SKILL_MODEL.md
@@ -92,6 +93,7 @@ src/jcheng_skills/cli.py
 src/jcheng_skills/consumer.py
 src/jcheng_skills/errors.py
 src/jcheng_skills/evidence.py
+src/jcheng_skills/geometry.py
 src/jcheng_skills/hashing.py
 src/jcheng_skills/loader.py
 src/jcheng_skills/model.py

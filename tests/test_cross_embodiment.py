@@ -69,6 +69,7 @@ def test_provider_support_differs_by_kind(catalog) -> None:
         "precision.insert",
         "verification.verify_insertion",
         "verification.verify_grasp",
+        "verification.verify_retention",
     }
     assert set(replay["supported_skills"]) == ALL_SKILLS
     for skill, _ in catalog.skills.values():

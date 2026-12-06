@@ -1,14 +1,15 @@
 schema_version: jcheng.skill.definition.v1
 id: verification.verify_retention
-version: 0.1.0
+version: 0.2.0
 title: Verify retention
 category: verification
 description: >-
   Classify whether a held object is still reliably retained during transport
-  from a supplied observation. The v0.1.0 definition is Experimental and
-  mock-only: the ecosystem has no verified lift-slip or
-  in-hand observation, so a real observation source must be admitted before
-  this skill can claim a physical verdict.
+  from the jcheng-perception retention observer state. The skill is a
+  measurement consumer: it does not acquire images, does not treat a gripper
+  close as a held object, and does not claim a physical retention rate. The
+  observer is offline and feature-level; a real in-hand sequence is still
+  required before a hardware claim.
 lifecycle: experimental
 verification: Unverified
 provenance:
@@ -22,18 +23,23 @@ provenance:
       note: Retention is a physical observation, not a property of a transport command.
     - kind: lab_evidence
       reference: jcheng-system@c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994:docs/PIPER-MAINLINE-STATUS.md
-      note: The mainline review records that a lift-slip check or a post-lift visual re-measure is still required; no retention observer exists.
+      note: The mainline review records that a lift-slip check or a post-lift visual re-measure is still required.
+    - kind: internal_design
+      reference: jcheng-perception PR #87 (docs/RETENTION_OBSERVABILITY.md on feat/retention-observer-20261206)
+      note: The offline observer defines HELD/NOT_HELD/SLIPPING/OCCLUDED/UNKNOWN/INVALID; it is synthetic-tested only.
 intent:
   statement: >-
-    Convert a supplied in-hand observation into a retained, not-retained or
-    unknown verdict for a held object.
+    Map a supplied retention-observer state into a retained, not-retained or
+    unknown verdict, preserving whether slip was assessed and the observation
+    provenance.
   includes:
-    - validate the observation source and values
-    - report whether the object was observed present after the lift
-    - report whether slip was observed
+    - validate the observer state and the observation source
+    - map HELD to retained, NOT_HELD/SLIPPING to not_retained, and OCCLUDED/UNKNOWN to unknown
+    - carry slip_assessed and the observer state into the result
   excludes:
     - acquiring the in-hand observation
-    - estimating slip magnitude or force
+    - treating a gripper close command as a held object
+    - estimating force or a physical slip rate
     - correcting the grasp or re-grasping
     - claiming task success
 required_capabilities: []
@@ -45,21 +51,21 @@ observation:
   required: true
   max_age_ms: 500
   sources:
-    - jcheng-perception in-hand observation
+    - jcheng-perception retention observer
     - operator measurement
-  description: The in-hand observation must be fresh and explicitly sourced.
+  description: The retention observation must be fresh and explicitly sourced.
 inputs:
-  - name: object_present_after_lift
+  - name: retention_state
     type: enum
     unit: enum
     required: true
-    values: ["yes", "no", "unknown"]
-    description: Whether the object was observed in the gripper after the lift.
-  - name: slip_detected
+    values: [HELD, NOT_HELD, SLIPPING, OCCLUDED, UNKNOWN, INVALID]
+    description: The jcheng-perception retention observer state.
+  - name: slip_assessed
     type: boolean
     unit: boolean
     required: true
-    description: Whether the observation detected relative motion between object and jaws.
+    description: Whether the observer had enough relative-motion samples to assess slip.
   - name: observation_source
     type: enum
     unit: enum
@@ -72,10 +78,19 @@ outputs:
     unit: enum
     values: [retained, not_retained, unknown]
     description: The classified retention state.
+  - name: retention_state
+    type: enum
+    unit: enum
+    values: [HELD, NOT_HELD, SLIPPING, OCCLUDED, UNKNOWN, INVALID]
+    description: The observer state carried into the result.
   - name: slip_detected
     type: boolean
     unit: boolean
-    description: The slip flag the provider used.
+    description: True only when the observer reported SLIPPING.
+  - name: slip_assessed
+    type: boolean
+    unit: boolean
+    description: Whether the observer had enough samples to assess slip.
   - name: observation_source
     type: enum
     unit: enum
@@ -92,9 +107,9 @@ preconditions:
     required: true
 postconditions:
   - id: retention_observed
-    description: The object was observed retained in the gripper during the move.
+    description: The object was observed retained in the gripper during the move; slip is assessed only when the observer says so.
     physical: true
-    verification: operator
+    verification: provider
 authority:
   execution: jcheng-system
   motion_authority: none
@@ -111,15 +126,19 @@ cancellation:
 failure_taxonomy:
   - code: retention_not_verified
     category: physical
-    description: The object was not observed retained after the lift.
+    description: The observer reported NOT_HELD.
     retry: manual_only
   - code: slip_detected
     category: physical
-    description: Relative motion between the object and the jaws was observed.
+    description: The observer reported SLIPPING (relative motion beyond the caller threshold).
     retry: manual_only
   - code: measurement_missing
     category: precondition
-    description: The in-hand observation is absent or unknown.
+    description: The observer reported OCCLUDED or UNKNOWN; the object was not observable.
+    retry: manual_only
+  - code: measurement_untrusted
+    category: precondition
+    description: The observer reported INVALID or the source is unusable.
     retry: manual_only
   - code: provenance_unknown
     category: precondition
@@ -133,13 +152,13 @@ recovery_policy:
     - reobserve
     - operator_recovery
 verification_policy:
-  mode: operator
+  mode: provider
   required_for_success: true
 providers:
   implemented:
     - mock.geometric
+    - traditional.geometric
   planned_kinds:
-    - traditional
     - learned
     - hybrid
 evidence:
@@ -150,7 +169,7 @@ evidence:
     ref: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
     path: docs/PIPER-MAINLINE-STATUS.md
     date: 2026-12-03
-    claim: A lift-slip check or a post-lift visual re-measure is required; no retention observer exists.
+    claim: A lift-slip check or a post-lift visual re-measure is required; no retention observer existed at that date.
     supports_claim: false
   - id: ext.place_slip_20261201
     scope: external_reference

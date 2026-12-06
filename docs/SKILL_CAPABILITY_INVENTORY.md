@@ -157,7 +157,7 @@ Status vocabulary used below is the directive's set: `Declarative`,
 | Capability ID | `verification.verify_retention` (0.1.0) |
 | Source | `jcheng-system` `docs/PIPER-MAINLINE-STATUS.md` at `c35fc1f`; evidence `20261201_tray_retry_pick_place` |
 | Source commit | `c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994` |
-| Implementation status | **Blocked** for a real observation; **Mock verified** and **Declarative** only. The ecosystem has no verified lift-slip or in-hand observer. |
+| Implementation status | **Offline verified** for the feature-level observer (synthetic tests); **Blocked** for a real in-hand observation. The skills traditional provider consumes the observer state; there is no labelled PiPER in-hand sequence. |
 | Dependencies | A future in-hand observation or vision retention observer; `jcheng-perception` ownership |
 | Inputs | `object_present_after_lift` (`yes`/`no`/`unknown`), `slip_detected`, `observation_source` |
 | Outputs | `retention` (`retained`/`not_retained`/`unknown`), `slip_detected`, `observation_source` |

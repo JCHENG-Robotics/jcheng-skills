@@ -122,7 +122,7 @@ postconditions:
   - id: object_at_goal
     description: The held object is physically at the goal pose.
     physical: true
-    verification: provider
+    verification: operator
   - id: object_held_at_goal
     description: The object is still retained at the goal without slip.
     physical: true
@@ -167,7 +167,10 @@ recovery_policy:
     - place_at_measured_pose
     - operator_recovery
 verification_policy:
-  mode: provider
+  # Arrival and retention are physical claims; the mock provider cannot verify
+  # them. The policy is operator until a retention observer and an arrival
+  # measurement are admitted.
+  mode: operator
   required_for_success: true
 providers:
   implemented:

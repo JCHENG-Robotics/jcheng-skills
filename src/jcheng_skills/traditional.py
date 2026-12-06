@@ -24,6 +24,7 @@ from __future__ import annotations
 import math
 from typing import Any, Callable
 
+from . import geometry
 from .errors import InvocationError
 from .providers import _distance, _failure, _inside, _workspace
 from .results import build_result
@@ -31,77 +32,6 @@ from .validation import prepare_invocation
 
 Failure = dict[str, str] | None
 HandlerResult = tuple[str, str, Failure, dict[str, Any], str]
-
-Point = tuple[float, float]
-
-
-def _planar(pose: dict) -> Point:
-    return float(pose["x"]), float(pose["y"])
-
-
-def _order(points: list[Point]) -> list[Point]:
-    """Four corners sorted counter-clockwise about the centre, centre last."""
-
-    corners, centre = points[:4], points[4]
-    ordered = sorted(
-        corners,
-        key=lambda point: math.atan2(point[1] - centre[1], point[0] - centre[0]),
-    )
-    return ordered + [centre]
-
-
-def _rigid_fit(moving: list[Point], target: list[Point]) -> tuple[float, float, float, list[float]]:
-    """Least-squares planar rotation+translation.
-
-    Returns ``(dx, dy, yaw_rad, residuals)``. The rotation is solved from the
-    cross-covariance, which is the 2-D Procrustes solution and matches the
-    reference SVD implementation for a proper rotation.
-    """
-
-    count = len(moving)
-    mcx = sum(point[0] for point in moving) / count
-    mcy = sum(point[1] for point in moving) / count
-    tcx = sum(point[0] for point in target) / count
-    tcy = sum(point[1] for point in target) / count
-    cross = 0.0
-    dot = 0.0
-    for (mx, my), (tx, ty) in zip(moving, target):
-        mx -= mcx
-        my -= mcy
-        tx -= tcx
-        ty -= tcy
-        cross += mx * ty - my * tx
-        dot += mx * tx + my * ty
-    yaw = math.atan2(cross, dot)
-    cosine, sine = math.cos(yaw), math.sin(yaw)
-    dx = tcx - (cosine * mcx - sine * mcy)
-    dy = tcy - (sine * mcx + cosine * mcy)
-    residuals = []
-    for (mx, my), (tx, ty) in zip(moving, target):
-        moved_x = cosine * mx - sine * my + dx
-        moved_y = sine * mx + cosine * my + dy
-        residuals.append(math.hypot(moved_x - tx, moved_y - ty))
-    return dx, dy, yaw, residuals
-
-
-def _correspond(tray: list[Point], slot: list[Point], strategy: str) -> tuple[list[Point], list[Point]]:
-    if strategy == "index":
-        return tray, slot
-    best: tuple[float, list[Point]] | None = None
-    for shift in range(4):
-        rotated = slot[shift:4] + slot[:shift] + slot[4:]
-        cost = sum(
-            math.hypot(tray[index][0] - rotated[index][0], tray[index][1] - rotated[index][1])
-            for index in range(5)
-        )
-        if best is None or cost < best[0]:
-            best = (cost, rotated)
-    assert best is not None
-    return tray, best[1]
-
-
-def _angle_error(yaw: float) -> float:
-    return abs((yaw + math.pi) % (2 * math.pi) - math.pi)
 
 
 def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
@@ -111,25 +41,43 @@ def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
             "the shape provenance is unknown; an unattributed annotation cannot support a verdict",
             stage="precondition",
         )
-    tray = [_planar(pose) for pose in values["tray_points"]]
-    slot = [_planar(pose) for pose in values["slot_points"]]
-    if len(tray) != 5 or len(slot) != 5:
+    if len(values["tray_points"]) != 5 or len(values["slot_points"]) != 5:
         raise InvocationError(
             "point_count_mismatch",
             "both shapes must contain exactly four corners and one centre",
             stage="validation",
         )
-    tray_ordered, slot_ordered = _correspond(_order(tray), _order(slot), values.get("correspondence", "nearest_cyclic"))
-    dx, dy, yaw, residuals = _rigid_fit(tray_ordered, slot_ordered)
+    plane_tolerance = values.get("plane_tolerance_m")
+    tray_degenerate, tray_tilted = geometry.shape_guard(values["tray_points"], plane_tolerance)
+    slot_degenerate, slot_tilted = geometry.shape_guard(values["slot_points"], plane_tolerance)
+    if tray_degenerate or slot_degenerate:
+        raise InvocationError(
+            "degenerate_point_set",
+            "a shape has duplicate, collinear or zero-extent points; the rigid fit is not identifiable",
+            stage="validation",
+        )
+    if tray_tilted or slot_tilted:
+        raise InvocationError(
+            "point_plane_mismatch",
+            f"a shape's z spread exceeds the declared plane tolerance {plane_tolerance} m",
+            stage="validation",
+        )
+    tray = [geometry.planar(pose) for pose in values["tray_points"]]
+    slot = [geometry.planar(pose) for pose in values["slot_points"]]
+    tray_ordered, slot_ordered = geometry.correspond(
+        geometry.order(tray), geometry.order(slot), values.get("correspondence", "nearest_cyclic")
+    )
+    dx, dy, yaw, residuals = geometry.rigid_fit(tray_ordered, slot_ordered)
     residual_max = max(residuals)
     residual_rms = math.sqrt(sum(value * value for value in residuals) / len(residuals))
     tolerance = float(values["position_tolerance_m"])
     yaw_tolerance = float(values["yaw_tolerance_rad"])
-    aligned = residual_max <= tolerance and _angle_error(yaw) <= yaw_tolerance
+    yaw_error = geometry.angle_difference(yaw, 0.0)
+    aligned = residual_max <= tolerance and yaw_error <= yaw_tolerance
     outputs = {
         "dx_m": dx,
         "dy_m": dy,
-        "yaw_error_rad": _angle_error(yaw),
+        "yaw_error_rad": yaw_error,
         "residual_max_m": residual_max,
         "residual_rms_m": residual_rms,
         "residuals_m": residuals,
@@ -143,7 +91,7 @@ def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
             _failure(
                 "alignment_residual_exceeded",
                 "verification",
-                f"residual {residual_max:.6f} m / yaw {_angle_error(yaw):.6f} rad exceeds the declared tolerance",
+                f"residual {residual_max:.6f} m / yaw {yaw_error:.6f} rad exceeds the declared tolerance",
             ),
             outputs,
             "Five-point rigid fit computed a residual outside the declared tolerance; no motion was commanded.",
@@ -182,38 +130,48 @@ def _insert(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerR
             f"requested depth {depth} m exceeds the declared maximum {maximum_depth} m",
             stage="validation",
         )
-    clearance = min(
-        (float(values["slot_length_m"]) - float(values["object_length_m"])) / 2.0,
-        (float(values["slot_width_m"]) - float(values["object_width_m"])) / 2.0,
+    plan = geometry.insert_admission(
+        pre_insert,
+        slot,
+        float(values["slot_length_m"]),
+        float(values["slot_width_m"]),
+        float(values["object_length_m"]),
+        float(values["object_width_m"]),
     )
-    residual = math.hypot(float(pre_insert["x"]) - float(slot["x"]), float(pre_insert["y"]) - float(slot["y"]))
-    margin = clearance - residual
-    outputs = {
-        "admitted": clearance > 0.0 and residual < clearance,
-        "clearance_m": clearance,
-        "residual_m": residual,
-        "residual_margin_m": margin,
-        "predicted_contact": "unknown" if clearance <= 0.0 else ("side" if residual > clearance / 2.0 else "none"),
-        "depth_m": depth,
-    }
-    if clearance <= 0.0:
+    if plan["clearance_x_m"] <= 0.0 or plan["clearance_y_m"] <= 0.0:
         raise InvocationError(
             "insertion_geometry_invalid",
             f"declared object {values['object_length_m']}x{values['object_width_m']} m does not fit "
             f"slot {values['slot_length_m']}x{values['slot_width_m']} m",
             stage="validation",
         )
-    if not outputs["admitted"]:
+    outputs = {
+        "admitted": plan["admitted"],
+        "clearance_m": plan["clearance_m"],
+        "clearance_x_m": plan["clearance_x_m"],
+        "clearance_y_m": plan["clearance_y_m"],
+        "residual_m": plan["residual_m"],
+        "residual_x_m": plan["residual_x_m"],
+        "residual_y_m": plan["residual_y_m"],
+        "residual_margin_m": plan["residual_margin_m"],
+        "yaw_error_rad": plan["yaw_error_rad"],
+        "corner_sweep_m": plan["corner_sweep_m"],
+        "predicted_contact": plan["predicted_contact"],
+        "depth_m": depth,
+    }
+    if not plan["admitted"]:
         return (
             "completed",
             "not_verified",
             _failure(
                 "insertion_clearance",
                 "verification",
-                f"planar residual {residual:.6f} m consumes the {clearance:.6f} m clearance; contact is predicted",
+                f"residual x={plan['residual_x_m']:.6f} m / y={plan['residual_y_m']:.6f} m, "
+                f"yaw sweep {plan['corner_sweep_m']:.6f} m consumes the clearance "
+                f"({plan['clearance_x_m']:.6f}, {plan['clearance_y_m']:.6f}) m; contact is predicted",
             ),
             outputs,
-            "Geometric admission predicts lateral contact before the requested depth; no motion was commanded.",
+            "Geometric admission predicts lateral or corner contact before the requested depth; no motion was commanded.",
         )
     return (
         "completed",
@@ -389,11 +347,70 @@ def _verify_grasp(skill: dict, binding: dict, profile: dict, values: dict) -> Ha
     )
 
 
+def _verify_retention(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    source = values["observation_source"]
+    if source == "unknown":
+        raise InvocationError(
+            "provenance_unknown",
+            "the retention observation source is unknown; the verdict cannot be attributed",
+            stage="precondition",
+        )
+    state = values["retention_state"]
+    if state == "INVALID":
+        raise InvocationError(
+            "measurement_untrusted",
+            "the retention observer reported INVALID; the window is not usable",
+            stage="precondition",
+        )
+    slip_assessed = bool(values["slip_assessed"])
+    slip_detected = state == "SLIPPING"
+    if state == "HELD":
+        retention, physical, failure = "retained", "verified", None
+        reason = (
+            "The retention observer reported HELD; "
+            + ("slip was assessed." if slip_assessed else "slip was not assessed (fewer than 3 relative-motion samples).")
+        )
+    elif state == "SLIPPING":
+        retention, physical, failure = (
+            "not_retained",
+            "not_verified",
+            _failure("slip_detected", "verification", "the retention observer reported SLIPPING"),
+        )
+        reason = "The observer detected a monotonic relative shift beyond the caller threshold."
+    elif state == "NOT_HELD":
+        retention, physical, failure = (
+            "not_retained",
+            "not_verified",
+            _failure("retention_not_verified", "verification", "the retention observer reported NOT_HELD"),
+        )
+        reason = "The observer confirmed the object was absent, not merely occluded."
+    else:
+        retention, physical, failure = (
+            "unknown",
+            "unknown",
+            _failure(
+                "measurement_missing",
+                "verification",
+                f"the retention observer reported {state}; the object was not observable",
+            ),
+        )
+        reason = "The object was occluded or the window was insufficient; this is not an absence."
+    outputs = {
+        "retention": retention,
+        "retention_state": state,
+        "slip_detected": slip_detected,
+        "slip_assessed": slip_assessed,
+        "observation_source": source,
+    }
+    return "completed", physical, failure, outputs, reason
+
+
 HANDLERS: dict[str, Callable[[dict, dict, dict, dict], HandlerResult]] = {
     "precision.align": _align,
     "precision.insert": _insert,
     "verification.verify_insertion": _verify_insertion,
     "verification.verify_grasp": _verify_grasp,
+    "verification.verify_retention": _verify_retention,
 }
 
 

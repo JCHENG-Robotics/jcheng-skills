@@ -11,6 +11,13 @@ and no production runtime.
 
 ### Added
 
+- Generation-2 independent audit `docs/GENERATION_1_INDEPENDENT_AUDIT.md`,
+  with Critical/High/Medium/Low findings and a fix map.
+- `geometry.py`: one pure planar-geometry module for the mock and traditional
+  providers (ordering, rigid fit, shape guards, slot admission).
+- Shape guards for `precision.align` (`degenerate_point_set`,
+  `point_plane_mismatch` with an optional `plane_tolerance_m`) and per-axis,
+  yaw-aware admission for `precision.insert`.
 - Generation-1 skill catalog: `manipulation.move_to_pose`,
   `manipulation.place`, `verification.verify_grasp` and
   `verification.verify_retention`, alongside the six v0.1.0 skills.
@@ -36,9 +43,23 @@ and no production runtime.
 
 ### Changed
 
-- `manipulation.pick` and `manipulation.transport` move to 0.2.0: pick's
-  physical grasp is verified by `verification.verify_grasp`; transport requires
-  a declared retention source and references `verification.verify_retention`.
+- `verification.verify_retention` moves to 0.2.0 and gains a
+  `traditional.geometric` provider: it consumes the `jcheng-perception`
+  observer state (`HELD`/`NOT_HELD`/`SLIPPING`/`OCCLUDED`/`UNKNOWN`/`INVALID`)
+  and maps it to `retained`/`not_retained`/`unknown`. Occlusion is not absence;
+  a gripper close is not a held object; the observer is feature-level and
+  synthetic-tested only, with no real in-hand sequence.
+- `manipulation.pick` separates `grasp_closed` (close travel, verified by
+  `verify_grasp`) from `grasp_established` (retention, operator-verified until
+  an observer exists); its policy is operator. `manipulation.transport` also
+  uses the operator policy; provider success no longer bypasses the retention
+  postcondition.
+- `precision.insert` reports per-axis clearance/residual, yaw error and corner
+  sweep; the admission is no longer a centroid-only comparison.
+- `precision.align` accepts an optional within-shape `plane_tolerance_m`.
+- `manipulation.pick` and `manipulation.transport` move to 0.2.0: transport
+  requires a declared retention source and references
+  `verification.verify_retention`.
 - `precision.align` moves to 0.2.0: five points per shape, provenance and
   correspondence, translation/yaw/residual outputs.
 - `precision.insert` moves to 0.2.0: clearance is derived from slot/object
@@ -54,6 +75,15 @@ and no production runtime.
 
 ### Fixed
 
+- `precision.align` rejects collinear/duplicate/zero-extent shapes and, when
+  requested, a shape whose z spread exceeds the plane tolerance.
+- `precision.insert` rejects a short-axis residual or a yaw corner sweep that
+  consumes the clearance, even when the centroid distance looks acceptable.
+- A replay record whose origin is itself a replay is rejected as not an
+  independent observation.
+- The arm-only binding evidence points at the real compatibility test.
+- The side-contour record notes state the 54/15 threshold derivation.
+- Non-finite scalars and pose-list components are covered by rejection tests.
 - The five-point alignment reference values are reproduced to floating-point
   tolerance, including the 2026-12-05 operator-annotation record.
 - A tampered replay record is rejected against the manifest, not just against

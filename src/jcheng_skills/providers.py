@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from typing import Any, Callable
 
+from . import geometry
 from .errors import InvocationError
 from .results import build_result
 from .validation import prepare_invocation
@@ -39,20 +40,6 @@ def _inside(pose: dict, workspace: dict[str, tuple[float, float]]) -> bool:
 
 def _distance(a: dict, b: dict) -> float:
     return math.sqrt(sum((a[axis] - b[axis]) ** 2 for axis in ("x", "y", "z")))
-
-
-def _planar_distance(a: dict, b: dict) -> float:
-    return math.hypot(a["x"] - b["x"], a["y"] - b["y"])
-
-
-def _yaw(pose: dict) -> float:
-    w, x, y, z = pose["qw"], pose["qx"], pose["qy"], pose["qz"]
-    return math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
-
-
-def _angle_difference(a: float, b: float) -> float:
-    difference = (a - b + math.pi) % (2 * math.pi) - math.pi
-    return abs(difference)
 
 
 def _midpoint(a: dict, b: dict) -> dict:
@@ -160,6 +147,21 @@ def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
             "both shapes must contain exactly four corners and one centre",
             stage="validation",
         )
+    plane_tolerance = values.get("plane_tolerance_m")
+    tray_degenerate, tray_tilted = geometry.shape_guard(tray, plane_tolerance)
+    slot_degenerate, slot_tilted = geometry.shape_guard(slot, plane_tolerance)
+    if tray_degenerate or slot_degenerate:
+        raise InvocationError(
+            "degenerate_point_set",
+            "a shape has duplicate, collinear or zero-extent points; the rigid fit is not identifiable",
+            stage="validation",
+        )
+    if tray_tilted or slot_tilted:
+        raise InvocationError(
+            "point_plane_mismatch",
+            f"a shape's z spread exceeds the declared plane tolerance {plane_tolerance} m",
+            stage="validation",
+        )
     tray_centre = (
         sum(point["x"] for point in tray) / 5.0,
         sum(point["y"] for point in tray) / 5.0,
@@ -174,7 +176,7 @@ def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
     slot_yaw = math.atan2(
         slot[0]["y"] - slot_centre[1], slot[0]["x"] - slot_centre[0]
     )
-    yaw_error = _angle_difference(tray_yaw, slot_yaw)
+    yaw_error = geometry.angle_difference(tray_yaw, slot_yaw)
     residuals = [
         math.hypot(tray_point["x"] - slot_point["x"], tray_point["y"] - slot_point["y"])
         for tray_point, slot_point in zip(tray, slot)
@@ -221,38 +223,48 @@ def _insert(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerR
             f"requested depth {depth} m exceeds the declared maximum {maximum_depth} m",
             stage="validation",
         )
-    clearance = min(
-        (float(values["slot_length_m"]) - float(values["object_length_m"])) / 2.0,
-        (float(values["slot_width_m"]) - float(values["object_width_m"])) / 2.0,
+    plan = geometry.insert_admission(
+        pre_insert,
+        slot,
+        float(values["slot_length_m"]),
+        float(values["slot_width_m"]),
+        float(values["object_length_m"]),
+        float(values["object_width_m"]),
     )
-    if clearance <= 0.0:
+    if plan["clearance_x_m"] <= 0.0 or plan["clearance_y_m"] <= 0.0:
         raise InvocationError(
             "insertion_geometry_invalid",
             f"declared object {values['object_length_m']}x{values['object_width_m']} m does not fit "
             f"slot {values['slot_length_m']}x{values['slot_width_m']} m",
             stage="validation",
         )
-    residual = _planar_distance(pre_insert, slot)
-    margin = clearance - residual
     outputs = {
-        "admitted": residual < clearance,
-        "clearance_m": clearance,
-        "residual_m": residual,
-        "residual_margin_m": margin,
-        "predicted_contact": "side" if residual > clearance / 2.0 else "none",
+        "admitted": plan["admitted"],
+        "clearance_m": plan["clearance_m"],
+        "clearance_x_m": plan["clearance_x_m"],
+        "clearance_y_m": plan["clearance_y_m"],
+        "residual_m": plan["residual_m"],
+        "residual_x_m": plan["residual_x_m"],
+        "residual_y_m": plan["residual_y_m"],
+        "residual_margin_m": plan["residual_margin_m"],
+        "yaw_error_rad": plan["yaw_error_rad"],
+        "corner_sweep_m": plan["corner_sweep_m"],
+        "predicted_contact": plan["predicted_contact"],
         "depth_m": depth,
     }
-    if residual >= clearance:
+    if not plan["admitted"]:
         return (
             "completed",
             "not_verified",
             _failure(
                 "insertion_clearance",
                 "verification",
-                f"lateral residual {residual:.6f} m consumes the {clearance:.6f} m clearance; a jam is predicted",
+                f"residual x={plan['residual_x_m']:.6f} m / y={plan['residual_y_m']:.6f} m, "
+                f"yaw sweep {plan['corner_sweep_m']:.6f} m consumes the clearance "
+                f"({plan['clearance_x_m']:.6f}, {plan['clearance_y_m']:.6f}) m; a jam is predicted",
             ),
             outputs,
-            "Mock insertion predicts contact before the depth is reached.",
+            "Mock insertion predicts lateral or corner contact before the depth is reached.",
         )
     return "completed", "simulated", None, outputs, "Mock insertion is inside the derived clearance."
 
@@ -406,33 +418,48 @@ def _verify_retention(skill: dict, binding: dict, profile: dict, values: dict) -
     if values["observation_source"] == "unknown":
         raise InvocationError(
             "provenance_unknown",
-            "the in-hand observation source is unknown; the verdict cannot be attributed",
+            "the retention observation source is unknown; the verdict cannot be attributed",
             stage="precondition",
         )
-    present = values["object_present_after_lift"]
-    slip = bool(values["slip_detected"])
-    if present == "unknown":
+    state = values["retention_state"]
+    if state == "INVALID":
+        raise InvocationError(
+            "measurement_untrusted",
+            "the retention observer reported INVALID; the window is not usable",
+            stage="precondition",
+        )
+    slip_assessed = bool(values["slip_assessed"])
+    slip_detected = state == "SLIPPING"
+    if state == "HELD":
+        retention, physical, failure = "retained", "simulated", None
+        reason = "Mock retention verdict: HELD; " + (
+            "slip was assessed." if slip_assessed else "slip was not assessed."
+        )
+    elif state == "SLIPPING":
+        retention, physical, failure = "not_retained", "not_verified", _failure(
+            "slip_detected", "verification", "the observer reported SLIPPING"
+        )
+        reason = "Mock retention verdict: SLIPPING."
+    elif state == "NOT_HELD":
+        retention, physical, failure = "not_retained", "not_verified", _failure(
+            "retention_not_verified", "verification", "the observer reported NOT_HELD"
+        )
+        reason = "Mock retention verdict: NOT_HELD."
+    else:
         retention, physical, failure = "unknown", "unknown", _failure(
             "measurement_missing",
             "verification",
-            "the object was not observed after the lift",
+            f"the observer reported {state}; the object was not observable",
         )
-    elif present == "no" or slip:
-        retention, physical, failure = "not_retained", "not_verified", _failure(
-            "slip_detected" if slip else "retention_not_verified",
-            "verification",
-            "slip was observed" if slip else "the object was not observed in the gripper",
-        )
-    else:
-        retention, physical, failure = "retained", "simulated", None
+        reason = f"Mock retention verdict: {state}."
     outputs = {
         "retention": retention,
-        "slip_detected": slip,
+        "retention_state": state,
+        "slip_detected": slip_detected,
+        "slip_assessed": slip_assessed,
         "observation_source": values["observation_source"],
     }
-    if failure is None:
-        return "completed", physical, None, outputs, "Mock retention verdict is a simulated retained result."
-    return "completed", physical, failure, outputs, f"Mock retention verdict: {retention}."
+    return "completed", physical, failure, outputs, reason
 
 
 def _retreat(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:

@@ -85,7 +85,7 @@ only proves that the contract is not hard-coded to one vendor or joint count.
 | Provider | ArmPi 5-DoF | PiPER 6-DoF | Arm-only | AR5/K27 |
 |---|---|---|---|---|
 | `mock.geometric` | all 10 | all 10 | 6 declared | none |
-| `traditional.geometric` | align, insert, verify_insertion, verify_grasp | align, insert, verify_insertion, verify_grasp | align, verify_insertion, verify_grasp | none |
+| `traditional.geometric` | align, insert, verify_insertion, verify_grasp, verify_retention (feature-level) | align, insert, verify_insertion, verify_grasp, verify_retention (feature-level) | align, verify_insertion, verify_grasp, verify_retention (feature-level) | none |
 | `replay.recorded` | no ArmPi records | all records | no arm-only records | none |
 | `learned` / `hybrid` | not admitted | not admitted | not admitted | not admitted |
 

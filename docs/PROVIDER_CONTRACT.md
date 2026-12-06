@@ -108,6 +108,7 @@ ecosystem and uses only the standard library:
 | `precision.insert` | Per-side clearance from slot/object sizes, planar residual and depth bound | `rejected` on a bound/geometry failure; `failed` on predicted contact; `unknown` (`physical_outcome_not_observed`) on admission, because no motion occurred |
 | `verification.verify_insertion` | Depth error or side-contour bands | `seated` → `succeeded`; `partial_insertion`/`rim_blocked`/`empty` → `failed`; unclassified → `unknown` |
 | `verification.verify_grasp` | Close-width error against the caller's band | `succeeded`/`failed` |
+| `verification.verify_retention` | Retention-observer state mapping (HELD/NOT_HELD/SLIPPING/OCCLUDED/UNKNOWN/INVALID) | `succeeded`/`failed`/`unknown`; `INVALID` rejected |
 
 The five-point fit matches the reference implementation to floating-point
 tolerance on the historical 2026-12-05 frame. The side-contour bands come from

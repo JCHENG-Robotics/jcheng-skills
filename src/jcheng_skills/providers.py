@@ -93,7 +93,7 @@ def _transport(skill: dict, binding: dict, profile: dict, values: dict) -> Handl
         profile,
         (("start", start), ("goal", goal), ("midpoint", _midpoint(start, goal))),
     )
-    retention_source = values["retention_source"]
+    retention_source = values.get("retention_source", "operator")
     if retention_source == "unknown":
         raise InvocationError(
             "retention_not_verified",
@@ -103,8 +103,9 @@ def _transport(skill: dict, binding: dict, profile: dict, values: dict) -> Handl
     outputs = {
         "midpoint": _midpoint(start, goal),
         "path_length_m": _distance(start, goal),
-        "retention_source": retention_source,
     }
+    if any(item["name"] == "retention_source" for item in skill["outputs"]):
+        outputs["retention_source"] = retention_source
     return "completed", "simulated", None, outputs, "Mock transport path is inside the fixture envelope."
 
 
@@ -133,6 +134,8 @@ def _place(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
 
 
 def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    if skill["version"] == "0.1.0":
+        return _align_v1(values)
     if values["point_source"] == "unknown":
         raise InvocationError(
             "provenance_unknown",
@@ -212,6 +215,8 @@ def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
 
 
 def _insert(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    if skill["version"] == "0.1.0":
+        return _insert_v1(skill, profile, values)
     pre_insert = values["pre_insert"]
     slot = values["slot"]
     _require_workspace(profile, (("pre-insert", pre_insert), ("slot", slot)))
@@ -270,6 +275,8 @@ def _insert(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerR
 
 
 def _verify_insertion(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    if skill["version"] == "0.1.0":
+        return _verify_insertion_v1(values)
     if values["measurement_source"] == "unknown":
         raise InvocationError(
             "provenance_unknown",
@@ -359,6 +366,14 @@ def _verify_insertion(skill: dict, binding: dict, profile: dict, values: dict) -
             "insertion_slot_empty",
             "verification",
             f"contour drop {drop:g} px is at or below the empty bound {empty_max:g} px",
+        )
+    elif values.get("band_calibration", "labelled") == "uncalibrated":
+        verdict = "unknown"
+        physical = "unknown"
+        failure = _failure(
+            "insertion_unclassified",
+            "verification",
+            f"contour drop {drop:g} px is between the empty and seated bounds; the band is uncalibrated",
         )
     else:
         verdict = "rim_blocked"
@@ -478,6 +493,98 @@ def _retreat(skill: dict, binding: dict, profile: dict, values: dict) -> Handler
         )
     outputs = {"retreat_pose": target, "distance_m": distance}
     return "completed", "simulated", None, outputs, "Mock retreat pose is inside the fixture envelope."
+
+
+def _align_v1(values: dict) -> HandlerResult:
+    """The archived 0.1.0 pose-pair alignment fixture."""
+
+    current = values["current"]
+    target = values["target"]
+    residual = _distance(current, target)
+    yaw_error = geometry.angle_difference(geometry.yaw(current), geometry.yaw(target))
+    aligned = residual <= float(values["position_tolerance_m"]) and yaw_error <= float(
+        values["yaw_tolerance_rad"]
+    )
+    outputs = {"residual_m": residual, "yaw_error_rad": yaw_error, "aligned": aligned}
+    if not aligned:
+        return (
+            "completed",
+            "not_verified",
+            _failure(
+                "alignment_residual_exceeded",
+                "verification",
+                f"residual {residual:.6f} m / yaw {yaw_error:.6f} rad exceeds the declared tolerance",
+            ),
+            outputs,
+            "Archived 0.1.0 mock alignment computed a residual outside tolerance.",
+        )
+    return "completed", "simulated", None, outputs, "Archived 0.1.0 mock alignment is inside tolerance."
+
+
+def _insert_v1(skill: dict, profile: dict, values: dict) -> HandlerResult:
+    """The archived 0.1.0 caller-supplied clearance/residual fixture."""
+
+    pre_insert = values["pre_insert"]
+    slot = values["slot"]
+    _require_workspace(profile, (("pre-insert", pre_insert), ("slot", slot)))
+    depth = float(values["insertion_depth_m"])
+    maximum_depth = float(values["max_depth_m"])
+    clearance = float(values["clearance_m"])
+    residual = float(values["residual_m"])
+    outputs = {
+        "residual_margin_m": clearance - residual,
+        "depth_m": depth,
+        "predicted_contact": "side" if residual > clearance / 2.0 else "none",
+    }
+    if depth > maximum_depth:
+        return (
+            "completed",
+            "not_verified",
+            _failure(
+                "insertion_depth_exceeded",
+                "verification",
+                f"requested depth {depth} m exceeds the declared maximum {maximum_depth} m",
+            ),
+            outputs,
+            "Archived 0.1.0 mock insertion refused a depth beyond the declared bound.",
+        )
+    if residual >= clearance:
+        return (
+            "completed",
+            "not_verified",
+            _failure(
+                "insertion_clearance",
+                "verification",
+                f"lateral residual {residual} m consumes the {clearance} m clearance; a jam is predicted",
+            ),
+            outputs,
+            "Archived 0.1.0 mock insertion predicts contact before the depth is reached.",
+        )
+    return "completed", "simulated", None, outputs, "Archived 0.1.0 mock insertion is inside the declared clearance."
+
+
+def _verify_insertion_v1(values: dict) -> HandlerResult:
+    """The archived 0.1.0 depth-only insertion verdict."""
+
+    measured = float(values["measured_depth_m"])
+    expected = float(values["expected_depth_m"])
+    tolerance = float(values["tolerance_m"])
+    error = abs(measured - expected)
+    seated = error <= tolerance
+    outputs = {"verdict": "seated" if seated else "not_seated", "error_m": error}
+    if not seated:
+        return (
+            "completed",
+            "not_verified",
+            _failure(
+                "insertion_not_verified",
+                "verification",
+                f"measured depth {measured} m is {error} m from expected {expected} m",
+            ),
+            outputs,
+            "Archived 0.1.0 mock verification did not confirm the insertion.",
+        )
+    return "completed", "simulated", None, outputs, "Archived 0.1.0 mock verification confirms a simulated insertion."
 
 
 HANDLERS: dict[str, Callable[[dict, dict, dict, dict], HandlerResult]] = {

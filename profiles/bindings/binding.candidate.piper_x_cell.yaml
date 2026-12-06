@@ -1,0 +1,35 @@
+schema_version: jcheng.skill.embodiment_binding.candidate.v1
+id: binding.candidate.piper_x_cell
+admission: not_admitted
+blocked_by: >-
+  embodiment-binding.v1 requires simulated: true; a real unit needs a v2
+  binding schema and a reviewed registry entry.
+embodiment_ref: JCR-ARM-002
+embodiment_profile: candidate.embodiment.piper_x_cell
+roles:
+  - arm
+  - gripper
+frames:
+  - skill_frame: cell
+    embodiment_frame: cell
+simulated: false
+verification: Partially verified
+evidence:
+  - jcheng-system@cb3b471:configs/robots/piper_x/profile.yaml
+  - jcheng-system@e39d4dc:configs/robots/piper_x/kinematics.yaml
+  - jcheng-perception@9807464:config/cell_piper_x.yaml
+  - jcheng-perception@adb0bb3:evidence/calibration_20261130_cell_frame/README.md
+  - jcheng-system@5e583ed:deploy/piper-cell/README.md
+unknown_facts:
+  - arm.workspace_plane
+  - arm.joint_extremes
+  - gripper.command_to_mm
+  - tool.jaw_axis_and_tilt
+  - place.seating_metrology
+  - stop.latency
+notes: >-
+  Candidate binding for the single PiPER X arm in the fixed cell. It selects the
+  arm and gripper roles and maps the skill cell frame to the measured cell
+  frame. It is not registered, not loadable by the catalog and not a hardware
+  admission. The 150 mm TCP, joint extremes, gripper command scale and stop
+  latency remain unverified.

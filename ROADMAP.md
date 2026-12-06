@@ -12,7 +12,7 @@
 | Architecture audit and boundary decision | Complete (L0) | [docs/ARCHITECTURE_AUDIT_20261205.md](docs/ARCHITECTURE_AUDIT_20261205.md), [ADR-0001](docs/adr/0001-skills-layer-and-authority.md) |
 | Repository admission (`.github` #60, `jcheng-ops` #54, `jcheng-skills` #1) | Complete — merged 2026-12-05 | GitHub PR records |
 | Skill registry, eleven schemas, loader, matcher, CLI | Complete (L0/L1) | [evidence/20261206_gen1_offline/gate.txt](evidence/20261206_gen1_offline/gate.txt) |
-| Ten reference skills, mock, traditional and replay providers | Complete (L1/L2/L4) | [docs/GENERATION_1.md](docs/GENERATION_1.md) |
+| Ten active skills, five archived 0.1.0 versions, mock/traditional/replay providers | Complete (L1/L2/L4) | [docs/GENERATION_1.md](docs/GENERATION_1.md), [docs/MIGRATION_0_1_TO_0_2.md](docs/MIGRATION_0_1_TO_0_2.md) |
 | Twelve hash-pinned replay records and a regression report | Complete (L4) | [docs/REPLAY_PROVIDER.md](docs/REPLAY_PROVIDER.md) |
 | Applications consumer port and reference flow | Complete locally (L1); production adapter blocked | [docs/APPLICATIONS_INTEGRATION.md](docs/APPLICATIONS_INTEGRATION.md) |
 | Cross-embodiment matrix (mock/offline/replay) | Complete (L1/L2/L4) | [docs/CROSS_EMBODIMENT_MATRIX.md](docs/CROSS_EMBODIMENT_MATRIX.md) |
@@ -41,8 +41,9 @@
    any version is tagged.
 2. **Interfaces proposal.** Before a production applications adapter parses the
    invocation/result schemas, propose the contract to `jcheng-interfaces`.
-3. **Retention observer.** `verification.verify_retention` is definition-only;
-   a perception-owned observation is the next physical gap.
+3. **Retention observer.** The feature-level observer exists (perception #87) and
+   the skills provider consumes it; a labelled PiPER in-hand capture is the next
+   physical gap.
 4. **Contact insert safety review.** `precision.insert` remains geometric
    admission; a real contact controller needs a system-layer review and a
    physical stop path.

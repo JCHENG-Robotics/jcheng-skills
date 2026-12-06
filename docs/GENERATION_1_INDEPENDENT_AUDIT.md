@@ -13,6 +13,25 @@
 > merge order is #2 → #3 → #4; after #2 lands, retarget or update through the
 > approved process. The diff before #2 merges includes the Generation-1 stack.
 
+## 0. SGC Generation-1 convergence status (2026-12-06)
+
+The audited stack was merged before SGC: skills #2 → #3 → #4, benchmark #13,
+interfaces #38 (proposal only), perception #87. SGC is based on merged
+`main` `f97f1b7`; research #40 remains open.
+
+| Finding | SGC status | Evidence |
+|---|---|---|
+| H-04 single-version catalog | **Fixed** | `Catalog.skill_versions` keyed by `(id, version)`; archived 0.1.0 definitions; exact resolution; `tests/test_multiversion.py` |
+| H-06 0.1→0.2 migration | **Fixed for resolution/migration** | `docs/MIGRATION_0_1_TO_0_2.md`, archived definitions, 10 tests; the v1 result-schema mutation remains a contract note |
+| H-03 side middle band | **Fixed** | optional `band_calibration`; `uncalibrated` returns `unknown`, not `rim_blocked`; test in `tests/test_traditional.py` |
+| H-07 algorithm ownership | **Resolved offline** | `docs/ALGORITHM_OWNERSHIP.md` + 3 reference vectors from perception `9fb3910`; `tests/test_algorithm_conformance.py` at 1e-12 |
+| C-03 / C-04 / C-05 / H-08 / H-10 | **Open, contract-level** | interfaces #38 proposal defines `claim_scope`, per-postcondition results, `ObservationReference`, historical scope and run evidence consistency; not accepted/tagged. The skills runtime cannot adopt it unilaterally; the review dossier and §8.1 are in interfaces PR #40 |
+| H-05 correlated benchmark samples | **Fixed at the benchmark level** | benchmark PR #15 adds `sample_unit: trial`, macro per-trial aggregation and a 3-group report; the result stays `inconclusive` because no threshold is registered. The 8 rows are still 3 independent groups |
+| Real PiPER X binding candidate | **Documented, not admitted** | `docs/PIPER_X_BINDING_CANDIDATE.md`, `docs/PIPER_X_PROFILE_CANDIDATE.md`; v1 schemas are mock-only (`simulated: const true`), so the candidate is outside the registry |
+| Hardware validation protocol | **Written, not executed** | `docs/HARDWARE_VALIDATION_PROTOCOL.md`; all ten skills are `No` in the admission matrix because the real binding is not admitted |
+| Replay expansion | **Attempted, Inconclusive** | `docs/REPLAY_CORPUS_EXPANSION.md`; six candidate sources audited, none hash-pinnable without inventing an outcome, corpus stays at 12 |
+| Applications consumer adapter | **Candidate, not wired** | applications PR #35; 12 contract tests; no CLI/supervised/tree import |
+
 ## 1. Audit method
 
 1. Re-read the three Generation-1 PRs from GitHub: state, head SHA, base SHA,

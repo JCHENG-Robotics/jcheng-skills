@@ -11,6 +11,29 @@ and no production runtime.
 
 ### Added
 
+- PiPER X fixed-cell binding/profile **candidate**
+  (`docs/PIPER_X_BINDING_CANDIDATE.md`,
+  `docs/PIPER_X_PROFILE_CANDIDATE.md`, `profiles/*/candidate.piper_x_cell.yaml`)
+  with per-fact verification, provenance and `unknown_facts`. Not admitted: the
+  v1 mock schemas fix `simulated: true`; `tests/test_piper_candidate.py` pins
+  the admission blocker and the unknowns.
+- Hardware validation protocol and safety admission matrix
+  (`docs/HARDWARE_VALIDATION_PROTOCOL.md`): per-skill steps, preconditions,
+  abort conditions and an evidence record. Not executed; all ten skills are
+  `No` today because the real binding is not admitted.
+- Replay-corpus expansion audit (`docs/REPLAY_CORPUS_EXPANSION.md`): six real
+  candidate sources, none hash-pinnable without inventing an outcome; the
+  corpus stays at 12. Inconclusive, with owners and unblock actions.
+- Generation-1 `(skill_id, version)` multi-version catalog: archived 0.1.0
+  definitions under `skills/archive/0.1.0/`, exact resolution and a dedicated
+  migration record (`docs/MIGRATION_0_1_TO_0_2.md`). The active definition is
+  still the highest version; the archived versions are not re-certified.
+- Algorithm-ownership record (`docs/ALGORITHM_OWNERSHIP.md`) and a
+  three-vector conformance fixture produced by the perception five-point
+  reference at `9fb3910`; `tests/test_algorithm_conformance.py` compares at
+  `1e-12`.
+- `verification.verify_insertion` optional `band_calibration`; an uncalibrated
+  middle band returns `unknown` instead of `rim_blocked`.
 - Generation-2 independent audit `docs/GENERATION_1_INDEPENDENT_AUDIT.md`,
   with Critical/High/Medium/Low findings and a fix map.
 - `geometry.py`: one pure planar-geometry module for the mock and traditional

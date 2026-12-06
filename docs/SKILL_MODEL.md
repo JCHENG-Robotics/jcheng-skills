@@ -7,7 +7,7 @@
 
 | Concept | What it is | Where it lives | What it is not |
 |---|---|---|---|
-| **Skill definition** | The semantics of one single-skill action: intent, inputs, outputs, units, frames, preconditions, physical postcondition, failure taxonomy, recovery and verification policy | `skills/<category>/<name>.yaml` | Not a task, not a recipe, not a trajectory |
+| **Skill definition** | The semantics of one single-skill action: intent, inputs, outputs, units, frames, preconditions, physical postcondition, failure taxonomy, recovery and verification policy | `skills/<category>/<name>.yaml` or `skills/archive/<version>/<category>/<name>.yaml` | Not a task, not a recipe, not a trajectory |
 | **Skill provider** | An implementation strategy for one or more definitions | `registry/providers.yaml` plus a Python runner | Not a motion authority; holds no lease |
 | **Skill binding** | The adaptation of a skill set to one embodiment profile: selected roles and frame mapping | `profiles/bindings/` and `registry/bindings.yaml` | Not a device fact; not a deployment |
 | **Skill invocation** | One call with typed, unit-bearing inputs and an observation | `schemas/skill-invocation.v1` | Not a task step; not a lease request |
@@ -84,8 +84,8 @@ empty category is not a placeholder and creates no files.
 `precision.align` consumes measured or annotated five-point shapes, not images;
 it is not `precision.visual_align` yet. `precision.insert` predicts geometric
 clearance; it is not `precision.contact_aware_insert` and does not model
-contact. `verification.verify_retention` is definition-only until an in-hand
-observer exists.
+contact. `verification.verify_retention` consumes the perception retention-observer state;
+the observer is feature-level and has no real in-hand sequence yet.
 
 A planned ID enters the registry only when it has a definition, a provider, at
 least one binding, tests and an evidence mapping. Filling the catalog with
@@ -136,6 +136,10 @@ provider can never produce `succeeded`; a successful result requires a local
 verified physical outcome from a non-mock evidence class. The traditional
 provider produces `succeeded` only for a supplied measurement it actually
 computed; it returns `unknown` for a physical action it did not observe.
+
+## 6.1 Archive and exact version resolution
+
+A skill ID may be registered more than once with different versions. `skills/<category>/<name>.yaml` is the active (highest) version; `skills/archive/<version>/<category>/<name>.yaml` is a preserved historical version. `Catalog.skill(skill_id, version)` resolves exactly and never falls back; `Catalog.skill(skill_id)` returns the active version. The archived 0.1.0 definitions are for historical replay and migration, not a second certification. See [MIGRATION_0_1_TO_0_2.md](MIGRATION_0_1_TO_0_2.md).
 
 ## 7. `SkillIntent` is not this model
 

@@ -13,6 +13,12 @@ bindings:
       - {id: verification.verify_grasp, version: 0.1.0}
       - {id: verification.verify_retention, version: 0.2.0}
       - {id: recovery.retreat, version: 0.1.0}
+      # Archived 0.1.0 versions, for exact historical resolution.
+      - {id: manipulation.pick, version: 0.1.0}
+      - {id: manipulation.transport, version: 0.1.0}
+      - {id: precision.align, version: 0.1.0}
+      - {id: precision.insert, version: 0.1.0}
+      - {id: verification.verify_insertion, version: 0.1.0}
   - id: binding.mock.piper6
     path: profiles/bindings/binding.mock.piper6.yaml
     skills:
@@ -26,6 +32,12 @@ bindings:
       - {id: verification.verify_grasp, version: 0.1.0}
       - {id: verification.verify_retention, version: 0.2.0}
       - {id: recovery.retreat, version: 0.1.0}
+      # Archived 0.1.0 versions, for exact historical resolution.
+      - {id: manipulation.pick, version: 0.1.0}
+      - {id: manipulation.transport, version: 0.1.0}
+      - {id: precision.align, version: 0.1.0}
+      - {id: precision.insert, version: 0.1.0}
+      - {id: verification.verify_insertion, version: 0.1.0}
   - id: binding.mock.armpi_arm_only
     path: profiles/bindings/binding.mock.armpi_arm_only.yaml
     skills:
@@ -35,3 +47,6 @@ bindings:
       - {id: verification.verify_grasp, version: 0.1.0}
       - {id: verification.verify_retention, version: 0.2.0}
       - {id: recovery.retreat, version: 0.1.0}
+      # Archived 0.1.0 versions, for exact historical resolution.
+      - {id: precision.align, version: 0.1.0}
+      - {id: verification.verify_insertion, version: 0.1.0}

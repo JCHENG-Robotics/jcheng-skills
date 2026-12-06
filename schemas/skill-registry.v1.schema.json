@@ -18,7 +18,7 @@
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
           "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
-          "path": {"type": "string", "pattern": "^skills/[a-z]+/[a-z][a-z0-9_]*\\.yaml$"},
+          "path": {"type": "string", "pattern": "^skills/(archive/[0-9]+\\.[0-9]+\\.[0-9]+/)?[a-z]+/[a-z][a-z0-9_]*\\.yaml$"},
           "category": {"enum": ["perception", "manipulation", "precision", "mobile", "recovery", "verification"]},
           "lifecycle": {"enum": ["candidate", "experimental", "verified", "deprecated"]},
           "verification": {"enum": ["Unverified", "Partially verified", "Verified", "Inconclusive"]}

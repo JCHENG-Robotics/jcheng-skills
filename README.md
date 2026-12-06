@@ -42,6 +42,7 @@ execute.
 |---|---|
 | Skill registry | Stable skill IDs, versions, categories, lifecycle and verification state |
 | Skill definition | Intent, capabilities, measures, frames, observation, inputs, outputs, preconditions, postconditions, authority, timeouts, cancellation, failure taxonomy, recovery and verification policy |
+| Versioned catalog | Active definitions plus archived 0.1.0 versions, exact `(id, version)` resolution and a migration record |
 | Provider registry | Explicit providers, their kind, simulated flag, supported skills and authority |
 | Embodiment profile | Repository-local mock shape: roles, capabilities, fixture measures and workspace |
 | Embodiment binding | Role selection and semantic-to-embodiment frame mapping for one robot shape |
@@ -65,7 +66,7 @@ source-of-truth and hashing rules are in
 jcheng-skills/
 ├── capability.yaml            # canonical v1 manifest: offline, no hardware
 ├── registry/                  # explicit skill, provider and binding registries
-├── skills/                    # ten reference skill definitions
+├── skills/                    # ten active definitions + five archived 0.1.0 definitions
 ├── profiles/
 │   ├── embodiments/           # two mock shapes: 5-DoF and 6-DoF
 │   └── bindings/              # three bindings, including an arm-only fixture
@@ -151,6 +152,8 @@ No `LICENSE` file ships until the organization license review closes; see
 
 - [Generation-1](docs/GENERATION_1.md)
 - [Generation-1 independent audit](docs/GENERATION_1_INDEPENDENT_AUDIT.md)
+- [Algorithm ownership](docs/ALGORITHM_OWNERSHIP.md)
+- [Migration 0.1 → 0.2](docs/MIGRATION_0_1_TO_0_2.md)
 - [Capability inventory](docs/SKILL_CAPABILITY_INVENTORY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Architecture audit](docs/ARCHITECTURE_AUDIT_20261205.md)
@@ -158,7 +161,11 @@ No `LICENSE` file ships until the organization license review closes; see
 - [Skill model](docs/SKILL_MODEL.md)
 - [Provider contract](docs/PROVIDER_CONTRACT.md)
 - [Replay provider](docs/REPLAY_PROVIDER.md)
+- [Replay corpus expansion](docs/REPLAY_CORPUS_EXPANSION.md)
 - [Validation protocol](docs/SKILL_VALIDATION_PROTOCOL.md)
+- [Hardware validation protocol](docs/HARDWARE_VALIDATION_PROTOCOL.md)
+- [PiPER X binding candidate](docs/PIPER_X_BINDING_CANDIDATE.md)
+- [PiPER X profile candidate](docs/PIPER_X_PROFILE_CANDIDATE.md)
 - [Applications integration](docs/APPLICATIONS_INTEGRATION.md)
 - [Cross-embodiment](docs/CROSS_EMBODIMENT.md)
 - [Cross-embodiment matrix](docs/CROSS_EMBODIMENT_MATRIX.md)

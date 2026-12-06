@@ -23,11 +23,16 @@ def test_resolve_happy_path() -> None:
     assert resolved.provider["id"] == "mock.geometric"
 
 
-def test_resolve_rejects_a_version_mismatch() -> None:
+def test_resolve_exact_archived_version() -> None:
     consumer = SkillConsumer(ROOT)
-    with pytest.raises(SkillResolutionError) as error:
-        consumer.resolve("precision.align", "0.1.0", "binding.mock.armpi5")
-    assert "version" in str(error.value)
+    resolved = consumer.resolve("precision.align", "0.1.0", "binding.mock.armpi5")
+    assert resolved.skill["version"] == "0.1.0"
+
+
+def test_resolve_rejects_an_unknown_version() -> None:
+    consumer = SkillConsumer(ROOT)
+    with pytest.raises(SkillResolutionError):
+        consumer.resolve("precision.align", "9.9.9", "binding.mock.armpi5")
 
 
 def test_resolve_rejects_a_binding_that_does_not_declare_the_skill() -> None:

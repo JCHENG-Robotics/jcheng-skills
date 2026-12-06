@@ -65,14 +65,17 @@ class SkillConsumer:
         """Resolve one skill version, binding and provider; fail closed."""
 
         catalog = self.catalog()
-        loaded = catalog.skills.get(skill_id)
-        if loaded is None:
-            raise SkillResolutionError(self.root, f"unknown skill {skill_id!r}")
-        skill = loaded[0]
+        try:
+            skill = catalog.skill(skill_id, version)
+        except SkillError as error:
+            raise SkillResolutionError(
+                self.root,
+                f"skill {skill_id}@{version} is not loaded",
+            ) from error
         if skill["version"] != version:
             raise SkillResolutionError(
                 self.root,
-                f"{skill_id} version {version!r} is not loaded (have {skill['version']!r})",
+                f"{skill_id} version {version!r} resolved to {skill['version']!r}",
             )
         binding_loaded = catalog.bindings.get(binding_id)
         if binding_loaded is None:

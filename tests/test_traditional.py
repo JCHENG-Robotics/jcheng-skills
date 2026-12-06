@@ -422,3 +422,27 @@ def test_retention_held_without_slip_assessment_is_explicit(catalog) -> None:
     assert result["status"] == "succeeded"
     assert result["outputs"]["slip_assessed"] is False
     assert "slip was not assessed" in result["reason"]
+
+
+def test_verify_insertion_uncalibrated_band_is_unknown(catalog) -> None:
+    result = _run(
+        catalog,
+        "verification.verify_insertion",
+        "binding.mock.piper6",
+        _inv(
+            catalog,
+            "verification.verify_insertion",
+            "binding.mock.piper6",
+            {
+                "verification_mode": enum("side_contour"),
+                "measurement_source": enum("side_view"),
+                "contour_drop_px": scalar(44.0, "count"),
+                "seated_min_drop_px": scalar(54.0, "count"),
+                "empty_max_drop_px": scalar(15.0, "count"),
+                "band_calibration": enum("uncalibrated"),
+            },
+        ),
+    )
+    assert result["status"] == "unknown"
+    assert result["outputs"]["verdict"] == "unknown"
+    assert result["failure"]["code"] == "insertion_unclassified"

@@ -127,24 +127,42 @@ def test_ci_runs_the_repository_gate() -> None:
 
 def test_registry_lists_exactly_the_reference_skills() -> None:
     registry = yaml.safe_load((ROOT / "registry" / "skills.yaml").read_text(encoding="utf-8"))
-    assert [entry["id"] for entry in registry["skills"]] == [
-        "manipulation.pick",
-        "manipulation.transport",
-        "manipulation.move_to_pose",
-        "manipulation.place",
-        "precision.align",
-        "precision.insert",
-        "verification.verify_insertion",
-        "verification.verify_grasp",
-        "verification.verify_retention",
-        "recovery.retreat",
+    active = [
+        (entry["id"], entry["version"])
+        for entry in registry["skills"]
+        if not entry["path"].startswith("skills/archive/")
     ]
+    assert active == [
+        ("manipulation.pick", "0.2.0"),
+        ("manipulation.transport", "0.2.0"),
+        ("manipulation.move_to_pose", "0.1.0"),
+        ("manipulation.place", "0.1.0"),
+        ("precision.align", "0.2.0"),
+        ("precision.insert", "0.2.0"),
+        ("verification.verify_insertion", "0.2.0"),
+        ("verification.verify_grasp", "0.1.0"),
+        ("verification.verify_retention", "0.2.0"),
+        ("recovery.retreat", "0.1.0"),
+    ]
+    archived = [
+        (entry["id"], entry["version"])
+        for entry in registry["skills"]
+        if entry["path"].startswith("skills/archive/")
+    ]
+    assert archived == [
+        ("manipulation.pick", "0.1.0"),
+        ("manipulation.transport", "0.1.0"),
+        ("precision.align", "0.1.0"),
+        ("precision.insert", "0.1.0"),
+        ("verification.verify_insertion", "0.1.0"),
+    ]
+    assert len(registry["skills"]) == 15
     assert {entry["version"] for entry in registry["skills"]} == {"0.1.0", "0.2.0"}
     assert {entry["verification"] for entry in registry["skills"]} == {"Unverified"}
 
 
 def test_no_placeholder_skill_categories() -> None:
-    shipped = {path.name for path in (ROOT / "skills").iterdir() if path.is_dir()}
+    shipped = {path.name for path in (ROOT / "skills").iterdir() if path.is_dir() and path.name != "archive"}
     assert shipped == {"manipulation", "precision", "recovery", "verification"}
     assert not (ROOT / "skills" / "perception").exists()
     assert not (ROOT / "skills" / "mobile").exists()

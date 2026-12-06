@@ -125,6 +125,7 @@ Schema 通过不是安全认证、设备兼容性结论或任务验收结果。�
 ## 相关文档
 
 - [Generation-1](docs/GENERATION_1.md)
+- [Generation-1 独立审计](docs/GENERATION_1_INDEPENDENT_AUDIT.md)
 - [能力清单](docs/SKILL_CAPABILITY_INVENTORY.md)
 - [架构](docs/ARCHITECTURE.md)
 - [架构审计](docs/ARCHITECTURE_AUDIT_20261205.md)

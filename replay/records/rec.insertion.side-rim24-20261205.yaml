@@ -55,4 +55,6 @@ provenance:
   local_source_path: servo_session/runs_20261205/sideA.png
   local_source_sha256: sha256:a4fe634beed27bdb9ad15eabed9c346f955396690e136e174d23550ce589a8bf
   capture: python3 scripts/side_slot_check.py --image sideA.png --reference servo_session/runs_20261205/side_ref.json
-  note: Drop is the script's coverage() output against the empty-slot reference; px_per_mm 2.6484.
+  note: 'Drop is the script''s coverage() output against the empty-slot reference; px_per_mm 2.6484. Thresholds: seated_min_drop_px
+    54 = round(0.8 x 68) from side_slot_check --min-drop-frac 0.8; empty_max_drop_px 15 = --cover-tol-px default. Both are
+    session calibration, not universal constants.'

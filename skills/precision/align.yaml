@@ -111,6 +111,16 @@ inputs:
     required: false
     values: [nearest_cyclic, index]
     description: Corner correspondence strategy; nearest_cyclic is the default.
+  - name: plane_tolerance_m
+    type: scalar
+    unit: m
+    required: false
+    minimum: 0.0001
+    maximum: 0.01
+    description: >-
+      Optional within-shape z-spread bound. Omitted means the planar projection
+      is accepted without a coplanarity check; supplied means a shape whose z
+      spread exceeds it is rejected.
 outputs:
   - name: dx_m
     type: scalar
@@ -194,6 +204,14 @@ failure_taxonomy:
   - code: correspondence_failed
     category: input
     description: The corner correspondence could not be established.
+    retry: never
+  - code: degenerate_point_set
+    category: input
+    description: A shape has duplicate, collinear or zero-extent points; the rigid fit is not identifiable.
+    retry: never
+  - code: point_plane_mismatch
+    category: input
+    description: A shape's z spread exceeds the declared plane tolerance.
     retry: never
   - code: provenance_unknown
     category: precondition

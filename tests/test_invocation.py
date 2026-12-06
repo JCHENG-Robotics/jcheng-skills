@@ -162,3 +162,51 @@ def test_pose_list_element_type_is_enforced(catalog) -> None:
     with pytest.raises(InvocationError) as error:
         prepare_invocation(skill, binding, profile, entry, document, provider)
     assert error.value.code == "input_value"
+
+
+def test_non_finite_scalar_is_rejected(catalog) -> None:
+    skill = catalog.skill("manipulation.pick")
+    binding = catalog.binding("binding.mock.armpi5")
+    profile = catalog.profiles[binding["embodiment_profile"]][0]
+    entry = catalog.binding_entries["binding.mock.armpi5"]
+    provider = catalog.provider_for(skill)
+    document = invocation(
+        "manipulation.pick",
+        "binding.mock.armpi5",
+        {"target": pose(), "grasp_width_m": {"type": "scalar", "unit": "m", "value": float("nan")}},
+        version=skill["version"],
+    )
+    with pytest.raises(InvocationError) as error:
+        prepare_invocation(skill, binding, profile, entry, document, provider)
+    assert error.value.code == "input_value"
+
+
+def test_non_finite_pose_list_component_is_rejected(catalog) -> None:
+    skill = catalog.skill("precision.align")
+    binding = catalog.binding("binding.mock.armpi5")
+    profile = catalog.profiles[binding["embodiment_profile"]][0]
+    entry = catalog.binding_entries["binding.mock.armpi5"]
+    provider = catalog.provider_for(skill)
+    points = [
+        {"x": 0.15, "y": -0.04, "z": 0.1, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.25, "y": -0.04, "z": 0.1, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.25, "y": 0.04, "z": 0.1, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": float("inf"), "y": 0.04, "z": 0.1, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.2, "y": 0.0, "z": 0.1, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+    ]
+    document = invocation(
+        "precision.align",
+        "binding.mock.armpi5",
+        {
+            "tray_points": {"type": "pose_list", "unit": "m", "frame": "cell", "value": points},
+            "slot_points": {"type": "pose_list", "unit": "m", "frame": "cell", "value": points},
+            "position_tolerance_m": scalar(0.002),
+            "yaw_tolerance_rad": scalar(0.01, "rad"),
+            "point_source": enum("operator_annotation"),
+        },
+        version=skill["version"],
+    )
+    with pytest.raises(InvocationError) as error:
+        prepare_invocation(skill, binding, profile, entry, document, provider)
+    assert error.value.code == "input_value"
+

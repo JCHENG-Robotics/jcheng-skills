@@ -150,6 +150,7 @@ No `LICENSE` file ships until the organization license review closes; see
 ## Related
 
 - [Generation-1](docs/GENERATION_1.md)
+- [Generation-1 independent audit](docs/GENERATION_1_INDEPENDENT_AUDIT.md)
 - [Capability inventory](docs/SKILL_CAPABILITY_INVENTORY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Architecture audit](docs/ARCHITECTURE_AUDIT_20261205.md)

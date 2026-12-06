@@ -152,6 +152,14 @@ def run(
             "replay_record_invalid",
             f"recorded status {recorded['status']!r} does not match its execution/physical classification {expected!r}",
         )
+    if recorded["evidence_class"] == "replay":
+        return _rejected(
+            skill,
+            binding,
+            invocation,
+            "replay_record_invalid",
+            "a record whose origin is itself a replay is not an independent observation",
+        )
     provenance = record["provenance"]
     replay_block = {
         "record_id": record["record_id"],

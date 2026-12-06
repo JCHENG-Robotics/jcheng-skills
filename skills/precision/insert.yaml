@@ -135,19 +135,45 @@ outputs:
   - name: admitted
     type: boolean
     unit: boolean
-    description: True when the planar residual is strictly inside the derived clearance and the depth is bounded.
+    description: >-
+      True when the per-axis residual and the yaw corner sweep are strictly
+      inside the derived clearances and the depth is bounded.
   - name: clearance_m
     type: scalar
     unit: m
     description: Minimum per-side clearance derived from the slot and object sizes.
+  - name: clearance_x_m
+    type: scalar
+    unit: m
+    description: Per-side clearance along the slot major axis.
+  - name: clearance_y_m
+    type: scalar
+    unit: m
+    description: Per-side clearance along the slot minor axis.
   - name: residual_m
     type: scalar
     unit: m
-    description: Planar distance between the pre-insert and slot positions.
+    description: Worst-axis residual in the slot frame; the pre-insert offset resolved along the slot axes.
+  - name: residual_x_m
+    type: scalar
+    unit: m
+    description: Signed pre-insert offset along the slot major axis.
+  - name: residual_y_m
+    type: scalar
+    unit: m
+    description: Signed pre-insert offset along the slot minor axis.
   - name: residual_margin_m
     type: scalar
     unit: m
-    description: Clearance minus residual; non-positive predicts contact.
+    description: Worst per-axis margin after the yaw corner sweep; non-positive predicts contact.
+  - name: yaw_error_rad
+    type: scalar
+    unit: rad
+    description: Absolute yaw difference between the pre-insert pose and the slot.
+  - name: corner_sweep_m
+    type: scalar
+    unit: m
+    description: Extra half-extent charged for the object rotation at the pre-insert yaw.
   - name: predicted_contact
     type: enum
     unit: enum
@@ -196,7 +222,7 @@ cancellation:
 failure_taxonomy:
   - code: insertion_clearance
     category: physical
-    description: The residual consumes the derived clearance; a jam is predicted.
+    description: The per-axis residual or the yaw corner sweep consumes the derived clearance; contact is predicted.
     retry: manual_only
   - code: insertion_depth_exceeded
     category: physical

@@ -245,3 +245,105 @@ def test_traditional_result_is_never_mock(catalog) -> None:
     assert result["evidence"]["class"] == "offline"
     assert result["evidence"]["simulated"] is False
     assert result["status"] != "simulated_success"
+
+
+def _yaw_pose(x: float, y: float, z: float, yaw: float) -> dict:
+    return {
+        "x": x,
+        "y": y,
+        "z": z,
+        "qw": math.cos(yaw / 2.0),
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": math.sin(yaw / 2.0),
+    }
+
+
+def _pose_list(points: list[dict]) -> dict:
+    return {"type": "pose_list", "unit": "m", "frame": "cell", "value": points}
+
+
+def test_insert_short_axis_contact_is_predicted(catalog) -> None:
+    inputs = _insert_inputs()
+    inputs["pre_insert"] = pose(0.15, 0.0012, 0.10)
+    result = _run(
+        catalog,
+        "precision.insert",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.insert", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "failed"
+    assert result["failure"]["code"] == "insertion_clearance"
+    assert abs(result["outputs"]["residual_y_m"]) > result["outputs"]["clearance_y_m"]
+
+
+def test_insert_yaw_corner_sweep_is_predicted(catalog) -> None:
+    inputs = _insert_inputs()
+    inputs["pre_insert"] = {
+        "type": "pose",
+        "unit": "m",
+        "frame": "cell",
+        "value": _yaw_pose(0.15, 0.0, 0.10, 0.1),
+    }
+    result = _run(
+        catalog,
+        "precision.insert",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.insert", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "failed"
+    assert result["failure"]["code"] == "insertion_clearance"
+    assert result["outputs"]["corner_sweep_m"] > result["outputs"]["clearance_m"]
+
+
+def test_align_degenerate_points_are_rejected(catalog) -> None:
+    collinear = [
+        {"x": 0.15, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.16, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.17, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.18, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+        {"x": 0.165, "y": 0.0, "z": 0.10, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0},
+    ]
+    inputs = {
+        "tray_points": _pose_list(collinear),
+        "slot_points": _pose_list(collinear),
+        "position_tolerance_m": scalar(0.002),
+        "yaw_tolerance_rad": scalar(0.01, "rad"),
+        "point_source": enum("operator_annotation"),
+    }
+    result = _run(
+        catalog,
+        "precision.align",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.align", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "degenerate_point_set"
+
+
+def test_align_tilted_shape_is_rejected_when_plane_tolerance_is_set(catalog) -> None:
+    inputs = _align_inputs()
+    inputs["tray_points"]["value"][1]["z"] = 0.11
+    inputs["plane_tolerance_m"] = scalar(0.002)
+    result = _run(
+        catalog,
+        "precision.align",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.align", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] == "rejected"
+    assert result["failure"]["code"] == "point_plane_mismatch"
+
+
+def test_align_plane_tolerance_is_optional(catalog) -> None:
+    inputs = _align_inputs()
+    inputs["tray_points"]["value"][1]["z"] = 0.11
+    result = _run(
+        catalog,
+        "precision.align",
+        "binding.mock.piper6",
+        _inv(catalog, "precision.align", "binding.mock.piper6", inputs),
+    )
+    assert result["status"] in {"succeeded", "failed"}
+    if result["failure"] is not None:
+        assert result["failure"]["code"] != "point_plane_mismatch"

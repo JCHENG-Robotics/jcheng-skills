@@ -58,6 +58,7 @@ docs/PIPER_X_PROFILE_CANDIDATE.md
 docs/PIPER_X_MISSING_MEASUREMENTS.md
 docs/proposals/embodiment-profile-v2.md
 docs/proposals/embodiment-profile.v2.schema.json
+docs/proposals/embodiment-binding.v2.schema.json
 docs/REPLAY_CORPUS_EXPANSION.md
 docs/APPLICATIONS_INTEGRATION.md
 docs/LAB_REFERENCE.md

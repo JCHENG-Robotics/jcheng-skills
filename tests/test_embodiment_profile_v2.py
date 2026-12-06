@@ -11,6 +11,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "docs" / "proposals" / "embodiment-profile.v2.schema.json"
 PROFILE = ROOT / "profiles" / "embodiments" / "candidate.piper_x_cell.yaml"
+BINDING = ROOT / "profiles" / "bindings" / "binding.candidate.piper_x_cell.yaml"
+BINDING_SCHEMA = ROOT / "docs" / "proposals" / "embodiment-binding.v2.schema.json"
 REGISTRY = ROOT / "registry" / "bindings.yaml"
 
 
@@ -39,6 +41,19 @@ def test_candidate_keeps_measured_vendor_derived_and_unknown_apart() -> None:
     assert profile["frames"]["cell_to_base"]["status"] == "measured"
     assert profile["frames"]["cell_to_base"]["verification"] == "Partially verified"
     assert profile["frames"]["wrist_handeye"]["calibration_id"].startswith("calib_")
+
+
+def test_binding_validates_and_stays_not_admitted() -> None:
+    schema = json.loads(BINDING_SCHEMA.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(schema)
+    binding = yaml.safe_load(BINDING.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator(schema).validate(binding)
+    assert binding["admission"] == "not_admitted"
+    assert binding["simulated"] is False
+    assert binding["embodiment_profile"] == "candidate.embodiment.piper_x_cell"
+    assert binding["frames"] == [
+        {"skill_frame": "cell", "embodiment_frame": "cell"}
+    ]
 
 
 def test_candidate_stays_not_admitted_and_unregistered() -> None:

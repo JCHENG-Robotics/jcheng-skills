@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/docs/proposals/embodiment-binding.v2.schema.json",
+  "title": "JCHENG embodiment binding v2 (proposal)",
+  "description": "Draft binding for a real unit. It selects roles and frames but does not define device facts; admission is explicit and can be withheld.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "admission",
+    "embodiment_ref",
+    "embodiment_profile",
+    "roles",
+    "frames",
+    "simulated",
+    "verification",
+    "evidence",
+    "unknown_facts",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.embodiment_binding.v2"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "admission": {"enum": ["not_admitted", "admitted"]},
+    "blocked_by": {"type": "string", "minLength": 20},
+    "embodiment_ref": {"type": "string", "pattern": "^JCR-(ARM|MOB|MMR|EE|VIS|TEL|EDGE|STA|CTL|SIM)-[0-9]{3}$"},
+    "embodiment_profile": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "roles": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {"enum": ["arm", "gripper", "base"]}
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill_frame", "embodiment_frame"],
+        "properties": {
+          "skill_frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "embodiment_frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        }
+      }
+    },
+    "simulated": {"type": "boolean"},
+    "verification": {"enum": ["Unverified", "Partially verified", "Verified", "Inconclusive"]},
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "unknown_facts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"}
+    },
+    "notes": {"type": "string", "minLength": 20}
+  }
+}

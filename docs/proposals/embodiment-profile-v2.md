@@ -32,10 +32,12 @@ Add a repo-local **v2** profile and binding schema for real units:
 - `admission` is `not_admitted` or `admitted`; a `not_admitted` profile may be
   committed as a candidate but cannot be loaded by the catalog.
 
-The draft schema is
-[`embodiment-profile.v2.schema.json`](embodiment-profile.v2.schema.json). The
-candidate it validates is
-`profiles/embodiments/candidate.piper_x_cell.yaml`.
+The draft schemas are
+[`embodiment-profile.v2.schema.json`](embodiment-profile.v2.schema.json) and
+[`embodiment-binding.v2.schema.json`](embodiment-binding.v2.schema.json). The
+candidates they validate are
+`profiles/embodiments/candidate.piper_x_cell.yaml` and
+`profiles/bindings/binding.candidate.piper_x_cell.yaml`.
 
 ## 3. Admission rule
 

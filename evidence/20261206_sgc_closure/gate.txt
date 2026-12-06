@@ -233,11 +233,11 @@ INCOMPARABLE       rec.place.seated-20261201: recorded=succeeded current=not_run
 INCOMPARABLE       rec.place.tray-failed-20261201: recorded=failed current=not_run — traditional.geometric does not implement manipulation.place
 INCOMPARABLE       rec.transport.good-20261201: recorded=succeeded current=not_run — traditional.geometric does not implement manipulation.transport
 == tests
-........................................................................ [ 29%]
-........................................................................ [ 58%]
-........................................................................ [ 87%]
-................................                                         [100%]
-248 passed in 17.97s
+........................................................................ [ 28%]
+........................................................................ [ 57%]
+........................................................................ [ 86%]
+.................................                                        [100%]
+249 passed in 18.96s
 == documentation links
 ............                                                             [100%]
 12 passed in 0.03s

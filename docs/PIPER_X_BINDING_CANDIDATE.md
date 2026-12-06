@@ -28,8 +28,9 @@ The profile is documented in
 encode a mock fixture: `simulated` is `const true`, the profile verification is
 `const Unverified`, and the provenance kind is `mock_fixture`. A real binding
 must not be forced through that shape; doing so would either falsify
-`simulated` or lose the per-fact verification and unknown facts. The candidate
-therefore stays outside the registry until a v2 schema is reviewed.
+`simulated` or lose the per-fact verification and unknown facts. The v2 draft
+proposal is `docs/proposals/embodiment-profile-v2.md`; it is not reviewed or
+admitted, and the candidate stays outside the registry.
 
 ## 3. Applicability today
 
@@ -55,7 +56,9 @@ an admitted binding; neither exists.
 
 1. Review and accept a v2 profile/binding schema with per-fact verification,
    provenance and `unknown_facts`.
-2. Add the candidate to `registry/bindings.yaml` with the skills it may serve
+2. Clear the blocking rows in
+   [`PIPER_X_MISSING_MEASUREMENTS.md`](PIPER_X_MISSING_MEASUREMENTS.md), then
+   add the candidate to `registry/bindings.yaml` with the skills it may serve
    and the exact versions.
 3. Run the hardware validation protocol per skill, starting with the
    measurement-only skills, and record L5 evidence.

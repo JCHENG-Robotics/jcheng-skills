@@ -1,0 +1,12 @@
+{
+  "trial_id": "align-YYYYMMDD-a-t01",
+  "session_id": "align-YYYYMMDD-a",
+  "object": "128x86 tray",
+  "pose": {"x_mm": 0, "y_mm": 0, "yaw_deg": 0},
+  "lighting": "ceiling",
+  "occlusion": "none",
+  "capture_kind": "static",
+  "frames": [
+    {"path": "frame-001.png", "sha256": "sha256:...", "source_stamp": 0.0, "received_stamp": 0.0, "generation": 1}
+  ]
+}

@@ -1,9 +1,10 @@
-schema_version: jcheng.skill.embodiment_binding.candidate.v1
+schema_version: jcheng.skill.embodiment_binding.v2
 id: binding.candidate.piper_x_cell
 admission: not_admitted
 blocked_by: >-
-  embodiment-binding.v1 requires simulated: true; a real unit needs a v2
-  binding schema and a reviewed registry entry.
+  embodiment-binding.v2 is a draft proposal, not reviewed or admitted. The
+  binding cannot be loaded until the v2 schema is accepted and the blocking
+  measurements are cleared.
 embodiment_ref: JCR-ARM-002
 embodiment_profile: candidate.embodiment.piper_x_cell
 roles:

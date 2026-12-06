@@ -17,6 +17,33 @@ and no production runtime.
   with per-fact verification, provenance and `unknown_facts`. Not admitted: the
   v1 mock schemas fix `simulated: true`; `tests/test_piper_candidate.py` pins
   the admission blocker and the unknowns.
+- Chinese laboratory runbook (`LAB_SKILL_EXPERIMENT_RUNBOOK.zh-CN.md`):
+  A/B/C/D experiment classes, exact evaluation commands, data layout, labels,
+  evidence paths, success/stop conditions and authorization gates.
+- First physical evidence campaign (`campaign/`, 2026-12-06): per-skill
+  templates, session/trial/label formats, pre-registered evaluation configs and
+  four plans for align, insertion, grasp and retention. No data captured.
+- Evidence review cards (`docs/EVIDENCE_REVIEW_CARDS.md`): the five unresolved
+  physical-evidence questions, what history can still answer, and what new
+  static/supervised data must be collected.
+- Offline measurement toolkit (`jcheng_skills measure`, 2026-12-06): ten
+  analyzers for TCP, camera, cell frame, workspace, gripper fit, stop latency,
+  pose arrival, seating, retention dataset validation and evidence hashing.
+  All consume JSON; none opens a device, camera, DDS or network path.
+- Observation dataset protocol, first physical validation candidates (align,
+  verify_insertion, verify_grasp, verify_retention) and the A/B/C/D experiment
+  readiness package. Protocols only; no capture and no motion.
+- Historical evidence forensics (`docs/HISTORICAL_EVIDENCE_FORENSICS.md`):
+  the 57.8/54.1 conflict, the missing 56.3 bundle, 6/7 failure regression,
+  four incomparable records, the depth/calibration conflicts and the
+  command-completed/physical-failed case, each with source and SHA-256.
+- SGC findings register (`docs/SGC_FINDINGS_REGISTER.md`): Critical/High
+  status with evidence, including the distinction between FIX IMPLEMENTED,
+  VERIFIED, MERGED, CLOSED and BLOCKED.
+- Physical evidence plan (`docs/PHYSICAL_EVIDENCE_PLAN.md`): the System
+  #156 contact-tolerant code is separated from a real contact validation; the
+  no-motion tasks (calibration, gripper sweep, retention capture) are ordered
+  before any motion, with the evidence each postcondition needs.
 - Hardware validation protocol and safety admission matrix
   (`docs/HARDWARE_VALIDATION_PROTOCOL.md`): per-skill steps, preconditions,
   abort conditions and an evidence record. Not executed; all ten skills are
@@ -66,6 +93,16 @@ and no production runtime.
 
 ### Changed
 
+- Replay result producer contract (2026-12-06): a replayed result now reports
+  `physical: not_assessed` instead of copying the recorded physical, and its
+  replay block carries the canonical `record_sha256` plus the manifest
+  `dataset_sha256`. The recorded physical stays in `recorded_physical`. This
+  closes the Research #42 producer gaps. The new hashes are **optional** in the
+  v1 schemas, so an existing v1 document still validates; the consumer contract
+  requires them for a replay. `docs/REPLAY_PROVIDER.md` is updated.
+- `export-catalog` (2026-12-06): a read-only 38-entry resolution view for the
+  applications consumer candidate, with exact versions, binding hashes,
+  provider identity, claim scope and required postconditions.
 - `verification.verify_retention` moves to 0.2.0 and gains a
   `traditional.geometric` provider: it consumes the `jcheng-perception`
   observer state (`HELD`/`NOT_HELD`/`SLIPPING`/`OCCLUDED`/`UNKNOWN`/`INVALID`)

@@ -1,10 +1,11 @@
 # Applications integration — M4 consumer contract
 
-> Status: **design complete, local mock consumer implemented, production
-> adapter blocked**. As of 2026-12-06 the skills schemas are repository-local;
-> a production adapter in `jcheng-applications` must wait for a reviewed
-> `jcheng-interfaces` proposal. The local `SkillConsumer` and the reference
-> flow are contract tests, not a deployed integration.
+> Status: **design complete, local mock consumer implemented, read-only export
+> available, production adapter blocked**. As of 2026-12-06 the skills schemas
+> are repository-local; a production adapter in `jcheng-applications` must wait
+> for a reviewed `jcheng-interfaces` proposal. The local `SkillConsumer`, the
+> reference flow and the `export-catalog` view are contract/integration tests,
+> not a deployed integration.
 
 ## 1. Ownership
 
@@ -45,6 +46,20 @@ result = consumer.invoke_skill("precision.align", "0.2.0", "binding.mock.piper6"
 | Timeout | `deadline_s` is an absolute monotonic deadline. A provider that returns after it is downgraded to `unknown` with failure `timeout`. |
 | Cancellation | A cancellation observed before or after the call returns a `cancelled` result. No retry. |
 | Unknown | An `unknown` result stays `unknown`, with `manual_recovery_required: true` and `auto_retry: false`. The applications runner must fail closed. |
+
+## 2.1 Read-only catalog export
+
+`jcheng_skills export-catalog --root . --output catalog.json` writes the
+resolution view a consumer candidate needs:
+
+- every `(skill.id, skill.version, binding.id)` pair (38 in Generation-1);
+- the canonical binding hash, profile id/version, provider id/version/kind and
+  evidence class;
+- the claim scope and the required postcondition IDs.
+
+It contains no replay record and no mutable state; the replay record stays in
+the hash-pinned manifest and is supplied by the consumer. The export is a
+repo-local integration aid, not an accepted cross-repository contract.
 
 ## 3. Result classification applications must honour
 

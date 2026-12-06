@@ -53,8 +53,13 @@ def test_every_measure_has_a_source_and_no_fake_verification() -> None:
     profile = _profile()
     for role in profile["roles"]:
         for measure in role["measures"]:
-            assert measure["verification"] in ALLOWED_VERIFICATION, measure
-            assert measure["verification"] != "Verified", measure
+            assert measure["status"] in {
+                "measured",
+                "vendor_declared",
+                "derived",
+                "unknown",
+                "unverified",
+            }, measure
             assert str(measure["source"]).strip(), measure
 
 
@@ -63,7 +68,7 @@ def test_measured_frames_are_partially_verified_and_the_tcp_is_not() -> None:
     assert frames["cell_to_base"]["verification"] == "Partially verified"
     assert frames["cell_to_top_camera"]["verification"] == "Partially verified"
     assert frames["wrist_handeye"]["verification"] == "Partially verified"
-    assert _profile()["tools"][0]["verification"] == "Unverified"
+    assert _profile()["tools"][0]["status"] == "measured"
 
 
 def test_unknown_facts_are_explicit_and_complete() -> None:

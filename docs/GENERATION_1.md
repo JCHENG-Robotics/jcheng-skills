@@ -45,7 +45,7 @@ schema const and a statement about the system layer, not a lease request.
 |---|---|---|---|
 | `mock.geometric` | mock | L1 | all 10 |
 | `traditional.geometric` | traditional offline | L2 | `align`, `insert`, `verify_insertion`, `verify_grasp` |
-| `replay.recorded` | replay | L4 | all 10 (records exist for 5 skill IDs) |
+| `replay.recorded` | replay | L4 | all 10 (records exist for 6 skill IDs) |
 | learned / hybrid | not admitted | — | declaration only |
 
 A traditional provider never executes motion. `precision.insert` returns

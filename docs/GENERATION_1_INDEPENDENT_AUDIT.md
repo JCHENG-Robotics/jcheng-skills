@@ -8,6 +8,11 @@
 > `adcf70d`. The Generation-2 fixes in this branch are based on `b75ef8c`, not
 > on merged `main`.
 
+> **Delivery note:** this branch is based on the Generation-1 PR #2
+> (`b75ef8c`) and is retargeted to `main` so the repository gate runs. The
+> merge order is #2 → #3 → #4; after #2 lands, retarget or update through the
+> approved process. The diff before #2 merges includes the Generation-1 stack.
+
 ## 1. Audit method
 
 1. Re-read the three Generation-1 PRs from GitHub: state, head SHA, base SHA,

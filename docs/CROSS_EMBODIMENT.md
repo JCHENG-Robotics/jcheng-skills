@@ -1,14 +1,15 @@
 # Cross-embodiment compatibility
 
-> Status: **v0.1.0** as of 2026-12-05. Mock validation only. No real
-> cross-robot transfer has been performed.
+> Status: **v0.2.0** as of 2026-12-06. Mock and offline validation only. No
+> real cross-robot transfer has been performed. The per-skill matrix is
+> [CROSS_EMBODIMENT_MATRIX.md](CROSS_EMBODIMENT_MATRIX.md).
 
 ## 1. Four compatibility levels
 
 The word "compatible" is too coarse. This repository reports four separate
 levels and never collapses them:
 
-| Level | Question | Evidence | v0.1.0 result |
+| Level | Question | Evidence | v0.2.0 result |
 |---|---|---|---|
 | Software contract | Do the definition, invocation and result documents validate? | L0 schema and registry tests | Verified |
 | Capability declaration | Does the binding provide the required roles, capabilities, measures, units and frames? | L1 capability matcher | Verified for declared pairs |
@@ -55,17 +56,20 @@ declared limit or a measurement. The profiles are self-labelled
 
 ## 4. What the mock proves
 
-The same six declarations bind to both shapes without editing the definition:
+The same ten declarations bind to both shapes without editing the definition:
 
-- `manipulation.pick` and `manipulation.transport` require at least four arm
-  joints, 0.25 m reach and a gripper; both shapes satisfy them.
-- `precision.align`, `precision.insert`, `verification.verify_insertion` and
+- `manipulation.pick`, `manipulation.transport`, `manipulation.place` and
+  `precision.insert` require at least four arm joints, 0.25 m reach and a
+  gripper; both shapes satisfy them.
+- `manipulation.move_to_pose`, `precision.align`, `verification.verify_insertion`,
+  `verification.verify_grasp`, `verification.verify_retention` and
   `recovery.retreat` declare their own role and measure requirements; both
   shapes satisfy them.
 - A 30 mm grasp width succeeds on both. An 86 mm width succeeds on the 6-DoF
   shape and is rejected on the 5-DoF shape by its smaller fixture aperture.
-- An arm-only binding selects the arm role without a gripper and is rejected for
-  `manipulation.pick` and `precision.insert` by the capability matcher.
+- An arm-only binding selects the arm role without a gripper; the four
+  gripper-requiring skills are not declared and resolution rejects them rather
+  than silently downgrading the action.
 
 This demonstrates that the declarations are free of a hard-coded joint count,
 vendor, joint index, camera index, TCP offset, control rate or safety threshold.
@@ -98,6 +102,7 @@ profile.
 
 ## Related
 
+- [Per-skill compatibility matrix](CROSS_EMBODIMENT_MATRIX.md)
 - [Skill model](SKILL_MODEL.md)
 - [Laboratory reference](LAB_REFERENCE.md)
 - [Safety boundaries](SAFETY_BOUNDARIES.md)

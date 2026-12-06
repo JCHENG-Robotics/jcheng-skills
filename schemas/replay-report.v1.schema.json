@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/replay-report.v1.schema.json",
+  "title": "JCHENG skill replay report v1",
+  "description": "Deterministic comparison of recorded outcomes with the current offline provider. Insufficient or incomparable samples are inconclusive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_id", "provider", "result", "counts", "records"],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.replay_report.v1"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "provider": {"type": "string", "minLength": 1},
+    "result": {"enum": ["pass", "fail", "inconclusive"]},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records", "match", "regression", "improved", "incomparable", "integrity_failure"],
+      "properties": {
+        "records": {"type": "integer", "minimum": 0},
+        "match": {"type": "integer", "minimum": 0},
+        "regression": {"type": "integer", "minimum": 0},
+        "improved": {"type": "integer", "minimum": 0},
+        "incomparable": {"type": "integer", "minimum": 0},
+        "integrity_failure": {"type": "integer", "minimum": 0}
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "path",
+          "record_sha256",
+          "status",
+          "recorded_status",
+          "current_status",
+          "note"
+        ],
+        "properties": {
+          "record_id": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1},
+          "record_sha256": {"type": "string", "minLength": 1},
+          "status": {"enum": ["match", "regression", "improved", "incomparable", "integrity_failure"]},
+          "recorded_status": {"type": "string", "minLength": 1},
+          "current_status": {"type": "string", "minLength": 1},
+          "recorded_failure_code": {"type": ["string", "null"]},
+          "current_failure_code": {"type": ["string", "null"]},
+          "note": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

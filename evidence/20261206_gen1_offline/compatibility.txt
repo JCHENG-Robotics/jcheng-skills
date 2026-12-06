@@ -1,0 +1,52 @@
+PASS	manipulation.move_to_pose@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.move_to_pose@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.move_to_pose@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.pick@0.2.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.pick@0.2.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.place@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.place@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.transport@0.2.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	manipulation.transport@0.2.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.align@0.2.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.align@0.2.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.align@0.2.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.insert@0.2.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	precision.insert@0.2.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	recovery.retreat@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	recovery.retreat@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	recovery.retreat@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_grasp@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_grasp@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_grasp@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_insertion@0.2.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_insertion@0.2.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_insertion@0.2.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_retention@0.1.0	binding.mock.armpi5	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_retention@0.1.0	binding.mock.armpi_arm_only	JCR-MMR-001	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim
+PASS	verification.verify_retention@0.1.0	binding.mock.piper6	JCR-MMR-003	simulated=true
+  [info] binding.simulated: mock binding: a pass is a fixture check, not a device or hardware claim

@@ -17,6 +17,9 @@
 | `schemas/embodiment-profile.v1.schema.json` | `skill/embodiment-profile.v1` | 1.0.0 | `repo-local` | `jcheng-skills` | none; planned `jcheng-simulation` | simulation loads a mock embodiment profile |
 | `schemas/skill-invocation.v1.schema.json` | `skill/skill-invocation.v1` | 1.0.0 | `repo-local` | `jcheng-skills` | none; planned `jcheng-applications` | an invocation crosses a repository boundary |
 | `schemas/skill-result.v1.schema.json` | `skill/skill-result.v1` | 1.0.0 | `repo-local` | `jcheng-skills` | none; planned `jcheng-applications`, `jcheng-benchmark` | a result is consumed by a recipe or a suite |
+| `schemas/replay-record.v1.schema.json` | `skill/replay-record.v1` | 1.0.0 | `repo-local` | `jcheng-skills` | none; planned `jcheng-benchmark` | a recorded invocation/outcome pair is exchanged |
+| `schemas/replay-manifest.v1.schema.json` | `skill/replay-manifest.v1` | 1.0.0 | `repo-local` | `jcheng-skills` | none; planned `jcheng-benchmark` | a replay dataset is shared |
+| `schemas/replay-report.v1.schema.json` | `skill/replay-report.v1` | 1.0.0 | `repo-local` | `jcheng-skills` | none; planned `jcheng-benchmark` | a regression report is consumed by a suite |
 
 ## Rules
 

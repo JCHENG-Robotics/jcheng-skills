@@ -1,0 +1,193 @@
+schema_version: jcheng.skill.definition.v1
+id: manipulation.place
+version: 0.1.0
+title: Place
+category: manipulation
+description: >-
+  Release a held object at a declared target pose and report the release event.
+  The skill distinguishes a completed release command from a physically seated
+  placement: the provider may report only what it observed, and an open gripper
+  is never placement success by itself.
+lifecycle: experimental
+verification: Unverified
+provenance:
+  author: JCHENG Robotics
+  created: 2026-12-06
+  updated: 2026-12-06
+  source_kind: design
+  sources:
+    - kind: internal_design
+      reference: docs/SKILL_MODEL.md
+      note: Placement is an atomic release action; task success stays in scenarios.
+    - kind: lab_evidence
+      reference: jcheng-system@3a23816a49d8852740d7be1b80fbca63cd69709b:deploy/piper-cell/evidence/20261201_pick_place/README.md
+      note: One supervised place seated the box; the same page records the stop and TCP limitations.
+    - kind: lab_evidence
+      reference: jcheng-system@1a960f113d9d032241a244e41c2d67ab76402610:deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+      note: A later supervised place did not seat the tray; a completed release is not a seated tray.
+intent:
+  statement: >-
+    Open the end effector at a declared target pose, optionally retreat, and
+    report the release state and whether a physical placement was assessed.
+  includes:
+    - validate the target pose against the binding envelope
+    - report the release command and its state
+    - carry the physical placement assessment separately from the command
+  excludes:
+    - choosing or correcting the target pose
+    - claiming that a released object is seated, upright or undamaged
+    - contact-aware insertion, force control or slip correction
+    - task success and retry policy
+required_capabilities:
+  - id: arm.position_control
+    role: arm
+    description: Position-controlled arm able to reach the place pose.
+  - id: end_effector.position_control
+    role: gripper
+    description: End effector able to release the held object.
+required_measures:
+  - key: arm.dof
+    role: arm
+    unit: count
+    minimum: 4
+    description: Four independently commanded joints are the declared minimum.
+  - key: arm.reach_m
+    role: arm
+    unit: m
+    minimum: 0.25
+    description: Planning allowance, not a measured device capability.
+  - key: gripper.aperture_max_m
+    role: gripper
+    unit: m
+    minimum: 0.02
+    description: Must be able to release the declared object.
+frames:
+  - name: cell
+    description: Task cell frame supplied by the binding.
+observation:
+  required: true
+  max_age_ms: 500
+  sources:
+    - jcheng-perception scene_state
+    - operator measurement
+  description: The target pose and any placement observation must be fresh and sourced.
+inputs:
+  - name: target
+    type: pose
+    unit: m
+    frame: cell
+    required: true
+    description: Release pose in the task cell frame.
+  - name: object_height_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.0
+    maximum: 0.3
+    description: Object height used to keep the release above the support plane.
+  - name: release_mode
+    type: enum
+    unit: enum
+    required: true
+    values: [open, open_and_retreat]
+    description: Open the jaws, optionally followed by a declared retreat.
+outputs:
+  - name: target
+    type: pose
+    unit: m
+    frame: cell
+    description: The release pose the provider used.
+  - name: release_state
+    type: enum
+    unit: enum
+    values: [open, closed, unknown]
+    description: Commanded jaw state; not proof that the object was released or seated.
+  - name: placement_state
+    type: enum
+    unit: enum
+    values: [not_assessed, observed_released, observed_not_released, unknown]
+    description: What was observed about the object after release, if anything.
+preconditions:
+  - id: observation_fresh
+    description: A valid observation younger than the declared bound exists.
+    checked_by: observation
+    required: true
+  - id: binding_supports_place
+    description: The binding selects an arm and a gripper with the required capabilities.
+    checked_by: binding
+    required: true
+  - id: object_held
+    description: The operator or a retention verification confirms the object is still held.
+    checked_by: operator
+    required: true
+  - id: operator_authorization
+    description: Every real motion needs separate, per-session operator authorization.
+    checked_by: operator
+    required: true
+postconditions:
+  - id: object_released_at_target
+    description: The held object was released at the target pose and remains at rest there.
+    physical: true
+    verification: operator
+authority:
+  execution: jcheng-system
+  motion_authority: none
+  holds_lease: false
+  lease: required_for_motion
+  stop: jcheng-system
+timeouts:
+  max_duration_s: 60
+  on_timeout: unknown
+cancellation:
+  supported: true
+  on_cancel: unknown
+  description: Cancellation stops the request; whether the object is held or released is unknown until observed.
+failure_taxonomy:
+  - code: target_out_of_workspace
+    category: capability
+    description: The release pose lies outside the binding's declared envelope.
+    retry: never
+  - code: release_failed
+    category: execution
+    description: The end effector did not report an open state.
+    retry: manual_only
+  - code: placement_not_verified
+    category: physical
+    description: The object was not observed at rest at the target after release.
+    retry: manual_only
+recovery_policy:
+  auto_retry: never
+  unknown: manual_only
+  allowed_actions:
+    - retreat
+    - reobserve
+    - operator_recovery
+verification_policy:
+  mode: operator
+  required_for_success: true
+providers:
+  implemented:
+    - mock.geometric
+  planned_kinds:
+    - traditional
+    - learned
+    - hybrid
+evidence:
+  - id: ext.place_seated_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: 3a23816a49d8852740d7be1b80fbca63cd69709b
+    path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+    date: 2026-12-01
+    claim: One supervised place seated the box; a single trial, not repeatability.
+    supports_claim: false
+  - id: ext.place_failed_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: 1a960f113d9d032241a244e41c2d67ab76402610
+    path: deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+    date: 2026-12-01
+    claim: A supervised place reported COMPLETED but did not seat the tray; the failure stays failed.
+    supports_claim: false

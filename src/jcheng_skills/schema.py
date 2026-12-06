@@ -26,6 +26,9 @@ SCHEMA_FILES: dict[str, str] = {
     "embodiment_profile": "embodiment-profile.v1.schema.json",
     "skill_invocation": "skill-invocation.v1.schema.json",
     "skill_result": "skill-result.v1.schema.json",
+    "replay_record": "replay-record.v1.schema.json",
+    "replay_manifest": "replay-manifest.v1.schema.json",
+    "replay_report": "replay-report.v1.schema.json",
 }
 
 

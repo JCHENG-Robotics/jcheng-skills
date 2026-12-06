@@ -30,14 +30,18 @@ VENDOR_TOKENS = (
 )
 
 
-def test_six_skill_files_exist() -> None:
-    assert len(SKILL_FILES) == 6
+def test_ten_skill_files_exist() -> None:
+    assert len(SKILL_FILES) == 10
     assert {path.stem for path in SKILL_FILES} == {
         "pick",
         "transport",
+        "move_to_pose",
+        "place",
         "align",
         "insert",
         "verify_insertion",
+        "verify_grasp",
+        "verify_retention",
         "retreat",
     }
 
@@ -144,20 +148,37 @@ def test_verify_skill_references_are_registered(catalog) -> None:
             assert skill_id in catalog.skills, (skill["id"], skill_id)
 
 
-def test_no_place_or_task_skill_is_claimed(catalog) -> None:
-    assert "manipulation.place" not in catalog.skills
+def test_place_is_claimed_but_release_and_task_result_are_not(catalog) -> None:
+    assert "manipulation.place" in catalog.skills
     assert "manipulation.release" not in catalog.skills
     assert "verification.verify_task_result" not in catalog.skills
 
 
-def test_shipped_provider_is_mock_only(catalog) -> None:
+def test_provider_kinds_are_the_admitted_three(catalog) -> None:
+    mock = catalog.providers["mock.geometric"]
+    assert mock["kind"] == "mock"
+    assert mock["simulated"] is True
+    assert mock["requires_hardware"] is False
+    assert mock["evidence_level"] == "L1"
+    traditional = catalog.providers["traditional.geometric"]
+    assert traditional["kind"] == "traditional"
+    assert traditional["simulated"] is False
+    assert traditional["requires_hardware"] is False
+    assert traditional["evidence_level"] == "L2"
+    replay = catalog.providers["replay.recorded"]
+    assert replay["kind"] == "replay"
+    assert replay["simulated"] is False
+    assert replay["requires_hardware"] is False
+    assert replay["evidence_level"] == "L4"
+    assert {provider["kind"] for provider in catalog.providers.values()} == {
+        "mock",
+        "traditional",
+        "replay",
+    }
     for skill, _ in catalog.skills.values():
-        assert skill["providers"]["implemented"] == ["mock.geometric"]
-    provider = catalog.providers["mock.geometric"]
-    assert provider["kind"] == "mock"
-    assert provider["simulated"] is True
-    assert provider["requires_hardware"] is False
-    assert provider["evidence_level"] == "L1"
+        assert skill["providers"]["implemented"], skill["id"]
+        for provider_id in skill["providers"]["implemented"]:
+            assert skill["id"] in catalog.providers[provider_id]["supported_skills"]
 
 
 def test_failure_taxonomy_is_unique_and_retry_is_never_automatic(catalog) -> None:

@@ -1,37 +1,45 @@
 schema_version: jcheng.skill.definition.v1
 id: precision.align
-version: 0.1.0
+version: 0.2.0
 title: Align
 category: precision
 description: >-
-  Measure the planar position and yaw error between a current pose and a target
-  pose and report whether the error is inside a declared tolerance. The skill
-  evaluates alignment; it does not command the correction.
+  Fit a rigid planar correction between a five-point tray shape (four corners
+  plus centre) and the corresponding slot shape, then report the translation,
+  yaw correction and per-point residuals against caller tolerances. The skill
+  evaluates alignment; it does not command the correction and does not acquire
+  either shape from an image.
 lifecycle: experimental
 verification: Unverified
 provenance:
   author: JCHENG Robotics
   created: 2026-12-05
-  updated: 2026-12-05
+  updated: 2026-12-06
   source_kind: design
   sources:
     - kind: internal_design
       reference: docs/SKILL_MODEL.md
       note: Precision-skill semantics and the verification boundary.
     - kind: lab_evidence
-      reference: jcheng-perception@786b0a717e6cc5f1d456113d40b1c8261421ac61:docs/LABELME_TRAY_POSE.md
-      note: Five-point alignment measured 0.9 mm / 1.9 mm offline against a hand annotation.
+      reference: jcheng-perception@9fb39102d4f090c25fc69b31d409a3b893adb8f7:docs/LABELME_TRAY_POSE.md
+      note: Five-point alignment measured 0.9 mm / 1.9 mm on a hand-seated frame against the operator's slot annotation.
+    - kind: lab_evidence
+      reference: jcheng-perception@9fb39102d4f090c25fc69b31d409a3b893adb8f7:scripts/five_point_align.py
+      note: The reference implementation sorts both quads by angle and uses a least-squares rigid fit with per-point residuals.
 intent:
   statement: >-
-    Compute the rigid planar residual between a current pose and a target pose
-    and report the residual and a boolean verdict against caller tolerances.
+    Compute the rigid planar correction and per-point residuals between a
+    measured tray shape and a target slot shape, and report whether both the
+    residual and the yaw correction are inside the caller's tolerances.
   includes:
-    - compute planar position error
-    - compute yaw error
-    - compare both to declared tolerances
+    - order both five-point shapes and establish corner correspondence
+    - fit the least-squares rigid planar transform
+    - compute translation, yaw correction and per-point residuals
+    - compare the maximum residual and yaw correction to the tolerances
   excludes:
     - moving the arm to reduce the error
-    - estimating either pose from an image
+    - estimating either shape from an image
+    - claiming that a human annotation is an automatic detection
     - claiming a task-level placement result
     - choosing the tolerance for the task
 required_capabilities:
@@ -57,48 +65,88 @@ observation:
   max_age_ms: 500
   sources:
     - jcheng-perception scene_state
+    - operator annotation
     - operator measurement
-  description: Both poses must come from the same fresh observation.
+  description: Both shapes must come from the same fresh observation or annotation session.
 inputs:
-  - name: current
-    type: pose
+  - name: tray_points
+    type: pose_list
     unit: m
     frame: cell
     required: true
-    description: Measured current pose.
-  - name: target
-    type: pose
+    min_items: 5
+    max_items: 5
+    description: Four tray corners plus centre, in any cyclic order; the provider orders them.
+  - name: slot_points
+    type: pose_list
     unit: m
     frame: cell
     required: true
-    description: Declared target pose.
+    min_items: 5
+    max_items: 5
+    description: Four slot corners plus centre, in the same convention as the tray shape.
   - name: position_tolerance_m
     type: scalar
     unit: m
     required: true
     minimum: 0.000001
     maximum: 0.1
-    description: Allowed planar position residual.
+    description: Allowed maximum per-point residual after the rigid fit.
   - name: yaw_tolerance_rad
     type: scalar
     unit: rad
     required: true
     minimum: 0.000001
     maximum: 1.0
-    description: Allowed absolute yaw error.
+    description: Allowed absolute yaw correction.
+  - name: point_source
+    type: enum
+    unit: enum
+    required: true
+    values: [automatic, operator_annotation, mixed, unknown]
+    description: Provenance of the shapes; an operator annotation is not an automatic detection.
+  - name: correspondence
+    type: enum
+    unit: enum
+    required: false
+    values: [nearest_cyclic, index]
+    description: Corner correspondence strategy; nearest_cyclic is the default.
 outputs:
-  - name: residual_m
+  - name: dx_m
     type: scalar
     unit: m
-    description: Planar distance between the two positions.
+    description: Rigid translation on the cell x axis.
+  - name: dy_m
+    type: scalar
+    unit: m
+    description: Rigid translation on the cell y axis.
   - name: yaw_error_rad
     type: scalar
     unit: rad
-    description: Absolute yaw difference.
+    description: Absolute yaw correction from the rigid fit.
+  - name: residual_max_m
+    type: scalar
+    unit: m
+    description: Largest per-point residual after the fit.
+  - name: residual_rms_m
+    type: scalar
+    unit: m
+    description: Root-mean-square per-point residual.
+  - name: residuals_m
+    type: scalar_list
+    unit: m
+    min_items: 5
+    max_items: 5
+    description: Per-point residuals in the order of the ordered tray shape.
   - name: aligned
     type: boolean
     unit: boolean
-    description: True only when both residuals are inside their tolerances.
+    description: True only when the maximum residual and yaw correction are inside tolerance.
+  - name: point_source
+    type: enum
+    unit: enum
+    values: [automatic, operator_annotation, mixed, unknown]
+    description: The provenance carried into the result.
 preconditions:
   - id: observation_fresh
     description: A valid observation younger than the declared bound exists.
@@ -108,13 +156,17 @@ preconditions:
     description: The binding selects an arm with the required measures.
     checked_by: binding
     required: true
+  - id: source_declared
+    description: The caller declares the shape provenance and it is not unknown.
+    checked_by: invocation
+    required: true
   - id: operator_authorization
     description: A real measurement session needs operator authorization.
     checked_by: operator
     required: true
 postconditions:
   - id: alignment_measured
-    description: The residual is computed and reported with its verdict.
+    description: The rigid correction and its residuals are computed and reported.
     physical: true
     verification: provider
 authority:
@@ -133,12 +185,20 @@ cancellation:
 failure_taxonomy:
   - code: alignment_residual_exceeded
     category: physical
-    description: The measured residual is outside the declared tolerance.
+    description: The measured residual or yaw correction is outside the declared tolerance.
     retry: manual_only
-  - code: target_out_of_workspace
-    category: capability
-    description: A pose lies outside the mock envelope.
+  - code: point_count_mismatch
+    category: input
+    description: A shape does not contain exactly five points.
     retry: never
+  - code: correspondence_failed
+    category: input
+    description: The corner correspondence could not be established.
+    retry: never
+  - code: provenance_unknown
+    category: precondition
+    description: The shape provenance is unknown, so the verdict cannot be attributed.
+    retry: manual_only
 recovery_policy:
   auto_retry: never
   unknown: manual_only
@@ -151,16 +211,26 @@ verification_policy:
 providers:
   implemented:
     - mock.geometric
+    - traditional.geometric
   planned_kinds:
-    - traditional
+    - learned
     - hybrid
 evidence:
   - id: ext.align_20261205
     scope: external_reference
     level: L4
     repo: jcheng-perception
-    ref: 786b0a717e6cc5f1d456113d40b1c8261421ac61
+    ref: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
     path: docs/LABELME_TRAY_POSE.md
     date: 2026-12-05
-    claim: Five-point alignment is verified offline on recorded frames; not on this mock implementation.
+    claim: Five-point alignment measured 0.9 mm / 1.9 mm on a hand-seated frame; the annotation is the reference, not an automatic detection.
+    supports_claim: false
+  - id: ext.align_script_20261205
+    scope: external_reference
+    level: L2
+    repo: jcheng-perception
+    ref: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+    path: scripts/five_point_align.py
+    date: 2026-12-05
+    claim: The reference rigid-fit implementation is verified offline against labelme annotations.
     supports_claim: false

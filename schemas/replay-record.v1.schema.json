@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/replay-record.v1.schema.json",
+  "title": "JCHENG skill replay record v1",
+  "description": "One historical skill invocation and its recorded outcome, with provenance and hashes. A replay record is never a new hardware experiment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "recorded_at",
+    "dataset_id",
+    "skill",
+    "binding",
+    "observation",
+    "inputs",
+    "recorded",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.replay_record.v1"},
+    "record_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{2,63}$"},
+    "recorded_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "binding": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "stamp_s", "age_ms", "valid"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "stamp_s": {"type": "number", "minimum": 0},
+        "age_ms": {"type": "integer", "minimum": 0},
+        "valid": {"type": "boolean"}
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "unit", "value"],
+        "properties": {
+          "type": {"enum": ["pose", "pose_list", "scalar", "scalar_list", "boolean", "enum", "text"]},
+          "unit": {"enum": ["m", "rad", "m/s", "rad/s", "s", "kg", "N", "ratio", "count", "boolean", "enum", "text"]},
+          "frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "value": {}
+        }
+      }
+    },
+    "recorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution", "physical", "status", "failure", "outputs", "evidence_class", "note"],
+      "properties": {
+        "execution": {"enum": ["not_attempted", "completed", "failed", "unknown"]},
+        "physical": {"enum": ["not_assessed", "verified", "not_verified", "unknown", "simulated"]},
+        "status": {"enum": ["succeeded", "failed", "unknown", "rejected", "cancelled", "simulated_success"]},
+        "failure": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "stage", "message"],
+              "properties": {
+                "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "stage": {"enum": ["validation", "precondition", "capability", "execution", "verification", "timeout", "cancel"]},
+                "message": {"type": "string", "minLength": 1}
+              }
+            }
+          ]
+        },
+        "outputs": {"type": "object"},
+        "evidence_class": {"enum": ["mock", "offline", "replay", "hardware"]},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_repo", "source_commit", "source_path", "note"],
+      "properties": {
+        "source_repo": {"type": "string", "minLength": 1},
+        "source_commit": {"type": "string", "minLength": 7},
+        "source_path": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "local_source_path": {"type": "string", "minLength": 1},
+        "local_source_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "capture": {"type": "string", "minLength": 1},
+        "note": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -53,11 +53,28 @@ def enum(value: str) -> dict:
     return {"type": "enum", "unit": "enum", "value": value}
 
 
+def boolean(value: bool) -> dict:
+    return {"type": "boolean", "unit": "boolean", "value": value}
+
+
+def pose_list(points: list[tuple[float, float, float]]) -> dict:
+    return {
+        "type": "pose_list",
+        "unit": "m",
+        "frame": "cell",
+        "value": [
+            {"x": x, "y": y, "z": z, "qw": 1.0, "qx": 0.0, "qy": 0.0, "qz": 0.0}
+            for x, y, z in points
+        ],
+    }
+
+
 def invocation(
     skill: str,
     binding: str,
     inputs: dict,
     *,
+    version: str = "0.1.0",
     age_ms: int = 40,
     valid: bool = True,
     invocation_id: str = "test.invocation",
@@ -65,7 +82,7 @@ def invocation(
     return {
         "schema_version": "jcheng.skill.invocation.v1",
         "invocation_id": invocation_id,
-        "skill": {"id": skill, "version": "0.1.0"},
+        "skill": {"id": skill, "version": version},
         "binding": binding,
         "observation": {
             "source": "test fixture",

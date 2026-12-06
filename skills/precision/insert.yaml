@@ -1,44 +1,47 @@
 schema_version: jcheng.skill.definition.v1
 id: precision.insert
-version: 0.1.0
+version: 0.2.0
 title: Insert
 category: precision
 description: >-
-  Drive a held object from a pre-insert pose toward a slot with a declared
-  lateral clearance and maximum depth. The offline provider predicts whether the
-  declared residual consumes the clearance; it does not model contact physics
-  and does not claim a seated insertion.
+  Perform the geometric admission for a held object entering a slot: compare the
+  planar residual with the per-side clearance derived from the declared slot and
+  object sizes, and bound the requested depth. The offline provider predicts
+  contact and admits or rejects the plan; it does not model contact physics,
+  command motion or claim a seated insertion.
 lifecycle: experimental
 verification: Unverified
 provenance:
   author: JCHENG Robotics
   created: 2026-12-05
-  updated: 2026-12-05
+  updated: 2026-12-06
   source_kind: design
   sources:
     - kind: internal_design
       reference: docs/SKILL_MODEL.md
       note: Precision/contact boundary and the unverified contact branch.
     - kind: lab_evidence
-      reference: jcheng-perception@786b0a717e6cc5f1d456113d40b1c8261421ac61:docs/LABELME_TRAY_POSE.md
-      note: A 1 mm insertion needs contact or self-centring; insert_servo was not run on hardware.
+      reference: jcheng-perception@9fb39102d4f090c25fc69b31d409a3b893adb8f7:docs/SLOT_TARGET.md
+      note: The slot footprint and yaw are measured at the pocket floor; the placement gate extrudes the footprint upward.
     - kind: lab_evidence
-      reference: jcheng-system@1001fb6d09a05159f0223b17093f376dee8707f0:docs/PIPER-MAINLINE-STATUS.md
-      note: Place is open-loop; the contact-tolerant branch is an open pull request.
+      reference: jcheng-system@c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994:docs/PIPER-MAINLINE-STATUS.md
+      note: Place is open-loop; the contact-tolerant branch is an open pull request and was not merged at this date.
 intent:
   statement: >-
-    Attempt an insertion at a declared depth and report whether the declared
-    lateral residual leaves geometric clearance, without asserting a seated
-    physical result.
+    Compute the per-side clearance and the planar residual for a pre-insert pose
+    above a slot, bound the requested depth, and report whether the plan is
+    geometrically admitted or predicts contact.
   includes:
     - check the pre-insert and slot poses against the binding envelope
-    - compare the residual with the declared clearance
+    - derive per-side clearance from the declared slot and object sizes
+    - compute the planar residual between the pre-insert and slot poses
     - bound the requested depth
-    - report a predicted contact side and residual margin
+    - report admission, residual margin and a predicted contact side
   excludes:
     - modelling real contact forces or jamming
     - declaring the object seated
     - searching for the slot by vision
+    - commanding the descent or any motion
     - retrying automatically after an unknown outcome
 required_capabilities:
   - id: arm.position_control
@@ -72,7 +75,7 @@ observation:
   sources:
     - jcheng-perception scene_state
     - operator measurement
-  description: Both poses and the residual must come from one fresh observation.
+  description: Both poses and the declared sizes must come from one fresh observation or a registered geometry fact.
 inputs:
   - name: pre_insert
     type: pose
@@ -85,7 +88,35 @@ inputs:
     unit: m
     frame: cell
     required: true
-    description: Declared slot pose.
+    description: Declared slot pose at the pocket floor.
+  - name: slot_length_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.001
+    maximum: 0.5
+    description: Slot length along its major axis.
+  - name: slot_width_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.001
+    maximum: 0.5
+    description: Slot width along its minor axis.
+  - name: object_length_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.001
+    maximum: 0.5
+    description: Held object length along the slot major axis.
+  - name: object_width_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.001
+    maximum: 0.5
+    description: Held object width along the slot minor axis.
   - name: insertion_depth_m
     type: scalar
     unit: m
@@ -100,34 +131,32 @@ inputs:
     minimum: 0.000001
     maximum: 0.2
     description: Declared maximum depth for this slot.
+outputs:
+  - name: admitted
+    type: boolean
+    unit: boolean
+    description: True when the planar residual is strictly inside the derived clearance and the depth is bounded.
   - name: clearance_m
     type: scalar
     unit: m
-    required: true
-    minimum: 0.000001
-    maximum: 0.05
-    description: Lateral clearance per side.
+    description: Minimum per-side clearance derived from the slot and object sizes.
   - name: residual_m
     type: scalar
     unit: m
-    required: true
-    minimum: 0.0
-    maximum: 0.1
-    description: Measured lateral residual before descent.
-outputs:
+    description: Planar distance between the pre-insert and slot positions.
   - name: residual_margin_m
     type: scalar
     unit: m
-    description: Clearance minus residual; negative or zero predicts contact.
+    description: Clearance minus residual; non-positive predicts contact.
+  - name: predicted_contact
+    type: enum
+    unit: enum
+    values: [none, side, unknown]
+    description: Geometric prediction only; not a measured contact.
   - name: depth_m
     type: scalar
     unit: m
     description: Requested insertion depth.
-  - name: predicted_contact
-    type: enum
-    unit: enum
-    values: [none, side]
-    description: Geometric prediction only; not a measured contact.
 preconditions:
   - id: observation_fresh
     description: A valid observation younger than the declared bound exists.
@@ -167,15 +196,23 @@ cancellation:
 failure_taxonomy:
   - code: insertion_clearance
     category: physical
-    description: The residual consumes the declared clearance; a jam is predicted.
+    description: The residual consumes the derived clearance; a jam is predicted.
     retry: manual_only
   - code: insertion_depth_exceeded
     category: physical
     description: The requested depth exceeds the declared maximum.
     retry: never
+  - code: insertion_geometry_invalid
+    category: input
+    description: The declared object does not fit the declared slot.
+    retry: never
   - code: insertion_not_verified
     category: physical
     description: The follow-up verification did not confirm the insertion.
+    retry: manual_only
+  - code: physical_outcome_not_observed
+    category: unknown
+    description: The offline admission completed but no motion or physical outcome was observed.
     retry: manual_only
   - code: target_out_of_workspace
     category: capability
@@ -195,25 +232,34 @@ verification_policy:
 providers:
   implemented:
     - mock.geometric
+    - traditional.geometric
   planned_kinds:
-    - traditional
     - hybrid
 evidence:
-  - id: ext.insert_servo_20261205
+  - id: ext.slot_target_20261205
     scope: external_reference
     level: L4
     repo: jcheng-perception
-    ref: 786b0a717e6cc5f1d456113d40b1c8261421ac61
-    path: docs/LABELME_TRAY_POSE.md
+    ref: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+    path: docs/SLOT_TARGET.md
     date: 2026-12-05
-    claim: Pre-insert servo is verified offline only and was not run on hardware.
+    claim: The slot footprint was measured from a seated tray; the pocket is about 1 mm larger per side.
     supports_claim: false
   - id: ext.contact_open_pr_20261205
     scope: external_reference
     level: L0
     repo: jcheng-system
-    ref: 1001fb6d09a05159f0223b17093f376dee8707f0
+    ref: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
     path: docs/PIPER-MAINLINE-STATUS.md
-    date: 2026-12-05
-    claim: Place is open-loop and the contact-tolerant UNKNOWN branch is an open pull request, not merged.
+    date: 2026-12-03
+    claim: Place is open-loop; the contact-tolerant UNKNOWN branch is an open pull request, not merged.
+    supports_claim: false
+  - id: ext.place_failed_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: 1a960f113d9d032241a244e41c2d67ab76402610
+    path: deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+    date: 2026-12-01
+    claim: A completed place did not seat the tray; geometric admission is not a physical insertion.
     supports_claim: false

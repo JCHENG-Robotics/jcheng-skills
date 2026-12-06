@@ -1,6 +1,6 @@
 # Dependencies
 
-> Status: **v0.1.0** as of 2026-12-05. Offline and ROS-free.
+> Status: **v0.2.0** as of 2026-12-06. Offline and ROS-free.
 
 ## 1. Runtime dependencies
 
@@ -29,17 +29,20 @@ gate works from a source checkout with `PYTHONPATH=src` and needs no build.
 
 | Repository | Revision read | Use | Runtime dependency? |
 |---|---|---|---|
-| `jcheng-interfaces` | `origin/main` `5209d7b`, tag `v0.8.0`, hash `sha256:bbaf1edc…` | Contract pin in `capability.yaml` | No |
-| `jcheng-system` | `origin/main` `1001fb6` | Authority reference and laboratory evidence links | No |
-| `jcheng-perception` | `origin/main` `786b0a7` | Merged tray/pose/five-point/side-view evidence links | No |
-| `jcheng-devices` | `origin/main` `3916c92` (v0.2.0) | JCR naming standard and identity references | No |
-| `jcheng-scenarios` | `origin/main` `370b5a5` | `reagent_transfer` reference task | No |
-| `jcheng-applications` | `origin/main` `b3f1bca` | Future consumer; not imported | No |
-| `jcheng-benchmark` | workspace checkout | Future measurement owner; not imported | No |
+| `jcheng-interfaces` | tag `v0.8.0`, hash `sha256:bbaf1edc…`; `origin/main` read at `494a1eb` | Contract pin in `capability.yaml` | No |
+| `jcheng-system` | `origin/main` `c35fc1f`; evidence at `3a23816`, `1a960f1` | Authority reference and laboratory evidence links | No |
+| `jcheng-perception` | `origin/main` `9fb3910` | Five-point, side-view and tray/pose evidence links | No |
+| `jcheng-devices` | `origin/main` `e9be887` | JCR naming standard and identity references | No |
+| `jcheng-scenarios` | `origin/main` `aa2d211` | `reagent_transfer` reference task | No |
+| `jcheng-applications` | `origin/main` `4d474f9` | Consumer contract reference; not imported | No |
+| `jcheng-learning` | `origin/main` `963aa47` | HXM/HXE and `SkillIntent` reference; not imported | No |
+| `jcheng-benchmark` | `origin/main` `f71d9ac` | Future measurement owner; not imported | No |
+| `jcheng-research` | `origin/main` `3bb92e5` | HXM report reference | No |
 
 The interfaces pin is a declaration, not a consumed message. This repository
 does not import `jcheng_contracts`, `SkillIntent` or any generated binding. No
-external evidence file is fetched at runtime or in CI.
+external evidence file, replay source or dataset is fetched at runtime or in
+CI; the replay records are small committed documents with hashes.
 
 ## 4. Dependency direction
 

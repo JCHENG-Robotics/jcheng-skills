@@ -1,32 +1,56 @@
 schema_version: jcheng.skill.registry.v1
 skills:
   - id: manipulation.pick
-    version: 0.1.0
+    version: 0.2.0
     path: skills/manipulation/pick.yaml
     category: manipulation
     lifecycle: experimental
     verification: Unverified
   - id: manipulation.transport
-    version: 0.1.0
+    version: 0.2.0
     path: skills/manipulation/transport.yaml
     category: manipulation
     lifecycle: experimental
     verification: Unverified
-  - id: precision.align
+  - id: manipulation.move_to_pose
     version: 0.1.0
+    path: skills/manipulation/move_to_pose.yaml
+    category: manipulation
+    lifecycle: experimental
+    verification: Unverified
+  - id: manipulation.place
+    version: 0.1.0
+    path: skills/manipulation/place.yaml
+    category: manipulation
+    lifecycle: experimental
+    verification: Unverified
+  - id: precision.align
+    version: 0.2.0
     path: skills/precision/align.yaml
     category: precision
     lifecycle: experimental
     verification: Unverified
   - id: precision.insert
-    version: 0.1.0
+    version: 0.2.0
     path: skills/precision/insert.yaml
     category: precision
     lifecycle: experimental
     verification: Unverified
   - id: verification.verify_insertion
-    version: 0.1.0
+    version: 0.2.0
     path: skills/verification/verify_insertion.yaml
+    category: verification
+    lifecycle: experimental
+    verification: Unverified
+  - id: verification.verify_grasp
+    version: 0.1.0
+    path: skills/verification/verify_grasp.yaml
+    category: verification
+    lifecycle: experimental
+    verification: Unverified
+  - id: verification.verify_retention
+    version: 0.1.0
+    path: skills/verification/verify_retention.yaml
     category: verification
     lifecycle: experimental
     verification: Unverified

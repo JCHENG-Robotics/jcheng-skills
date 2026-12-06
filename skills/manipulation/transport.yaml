@@ -1,6 +1,6 @@
 schema_version: jcheng.skill.definition.v1
 id: manipulation.transport
-version: 0.1.0
+version: 0.2.0
 title: Transport
 category: manipulation
 description: >-
@@ -80,6 +80,12 @@ inputs:
     frame: cell
     required: true
     description: Requested destination pose.
+  - name: retention_source
+    type: enum
+    unit: enum
+    required: true
+    values: [operator, verification_skill, unknown]
+    description: How the held-object precondition was established; unknown is rejected.
 outputs:
   - name: midpoint
     type: pose
@@ -90,13 +96,18 @@ outputs:
     type: scalar
     unit: m
     description: Straight-line length of the requested segment.
+  - name: retention_source
+    type: enum
+    unit: enum
+    values: [operator, verification_skill, unknown]
+    description: The provenance of the held-object precondition.
 preconditions:
   - id: observation_fresh
     description: A valid observation younger than the declared bound exists.
     checked_by: observation
     required: true
   - id: grasp_present
-    description: The caller asserts that the object is already held.
+    description: The caller asserts that the object is already held and names the retention source.
     checked_by: invocation
     required: true
   - id: binding_supports_transport
@@ -112,6 +123,11 @@ postconditions:
     description: The held object is physically at the goal pose.
     physical: true
     verification: provider
+  - id: object_held_at_goal
+    description: The object is still retained at the goal without slip.
+    physical: true
+    verification: verification_skill
+    verify_skill: verification.verify_retention
 authority:
   execution: jcheng-system
   motion_authority: none
@@ -137,6 +153,10 @@ failure_taxonomy:
   - code: path_blocked
     category: physical
     description: The requested segment is obstructed.
+    retry: manual_only
+  - code: retention_not_verified
+    category: precondition
+    description: The held-object precondition has no declared source.
     retry: manual_only
 recovery_policy:
   auto_retry: never

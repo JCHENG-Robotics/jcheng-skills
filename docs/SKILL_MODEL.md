@@ -1,6 +1,6 @@
 # Skill model
 
-> Status: **v0.1.0** as of 2026-12-05. Repository-local model; not a
+> Status: **v0.2.0** as of 2026-12-06. Repository-local model; not a
 > `jcheng-interfaces` contract.
 
 ## 1. Six distinct concepts
@@ -72,18 +72,20 @@ verify this implementation.
 The category vocabulary is fixed. A category may be empty in a release; an
 empty category is not a placeholder and creates no files.
 
-| Category | Planned IDs (not shipped unless listed) | Shipped in v0.1.0 |
+| Category | Planned IDs (not shipped unless listed) | Shipped in v0.2.0 |
 |---|---|---|
 | Perception | `perception.detect_object`, `perception.estimate_pose`, `perception.track_target`, `perception.active_observation` | None |
-| Manipulation | `manipulation.pick`, `manipulation.lift`, `manipulation.transport`, `manipulation.place`, `manipulation.release`, `manipulation.regrasp` | `pick`, `transport` |
+| Manipulation | `manipulation.pick`, `manipulation.lift`, `manipulation.transport`, `manipulation.move_to_pose`, `manipulation.place`, `manipulation.release`, `manipulation.regrasp` | `pick`, `transport`, `move_to_pose`, `place` |
 | Precision | `precision.visual_align`, `precision.five_point_alignment`, `precision.soft_seat`, `precision.contact_aware_insert`, `precision.align`, `precision.insert` | `align`, `insert` |
 | Mobile | `mobile.navigate_to`, `mobile.approach_station`, `mobile.dock`, `mobile.align_base` | None |
 | Recovery | `recovery.reobserve`, `recovery.retreat`, `recovery.replan`, `recovery.recover_grasp` | `retreat` |
-| Verification | `verification.verify_grasp`, `verification.verify_placement`, `verification.verify_insertion`, `verification.verify_task_result` | `verify_insertion` |
+| Verification | `verification.verify_grasp`, `verification.verify_retention`, `verification.verify_placement`, `verification.verify_insertion`, `verification.verify_task_result` | `verify_insertion`, `verify_grasp`, `verify_retention` |
 
-`precision.align` consumes measured poses, not images; it is not
-`precision.visual_align` yet. `precision.insert` predicts geometric clearance;
-it is not `precision.contact_aware_insert` and does not model contact.
+`precision.align` consumes measured or annotated five-point shapes, not images;
+it is not `precision.visual_align` yet. `precision.insert` predicts geometric
+clearance; it is not `precision.contact_aware_insert` and does not model
+contact. `verification.verify_retention` is definition-only until an in-hand
+observer exists.
 
 A planned ID enters the registry only when it has a definition, a provider, at
 least one binding, tests and an evidence mapping. Filling the catalog with
@@ -91,7 +93,7 @@ definitions that have no semantics, provider or test is not allowed.
 
 ## 5. Atomic skills and composition
 
-v0.1.0 ships atomic skills only. The definition schema has no step list,
+v0.2.0 ships atomic skills only. The definition schema has no step list,
 branch, guard, retry loop, task success condition or evaluation threshold.
 Those are deliberately absent:
 
@@ -125,9 +127,15 @@ The status is derived:
 | `failed` | any non-verified | `failed` |
 | `unknown` | any | `unknown` |
 
+A replay is a separate status: `replayed` with execution `not_attempted`, a
+`replay` provenance block and evidence class `replay`. It is never `succeeded`
+and never a new execution.
+
 `auto_retry` is always false. `unknown` requires manual recovery. A mock
 provider can never produce `succeeded`; a successful result requires a local
-verified physical outcome from a non-mock evidence class.
+verified physical outcome from a non-mock evidence class. The traditional
+provider produces `succeeded` only for a supplied measurement it actually
+computed; it returns `unknown` for a physical action it did not observe.
 
 ## 7. `SkillIntent` is not this model
 
@@ -145,12 +153,15 @@ proposal first.
 
 1. One skill, one physical postcondition, one primary intent.
 2. SI units in the contract; literal unit matching at invocation time.
-3. Semantic frame names only (`cell` in v0.1.0); a binding maps them.
+3. Semantic frame names only (`cell` in v0.2.0); a binding maps them.
 4. No vendor name, joint count, joint index, camera index, TCP offset, control
    rate or safety threshold in a skill definition.
-5. No fabricated measurement, threshold or success rate.
-6. Evidence states its true scope; a failed or incomplete trial stays failed.
-7. A change to semantics bumps the skill version and the registry entry.
+5. No fabricated measurement, threshold or success rate; device-specific bands
+   (close travel, contour drop) are caller-supplied calibration inputs.
+6. A list input or output declares `min_items`/`max_items`; `pose_list` points
+   use the same pose and frame rules as a single pose.
+7. Evidence states its true scope; a failed or incomplete trial stays failed.
+8. A change to semantics bumps the skill version and the registry entry.
 
 ## Related
 

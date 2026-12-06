@@ -1,0 +1,51 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.grasp.close471-20261201
+recorded_at: '2026-12-01T05:30:00+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: verification.verify_grasp
+  version: 0.1.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-system gripper feedback (0x2A8)
+  stamp_s: 1796103000
+  age_ms: 80
+  valid: true
+inputs:
+  closed_width_m:
+    type: scalar
+    unit: m
+    value: 0.0471
+  expected_closed_width_m:
+    type: scalar
+    unit: m
+    value: 0.05825
+  tolerance_m:
+    type: scalar
+    unit: m
+    value: 0.00125
+  measurement_source:
+    type: enum
+    unit: enum
+    value: gripper_feedback
+recorded:
+  execution: completed
+  physical: not_verified
+  status: failed
+  failure:
+    code: grasp_not_verified
+    stage: verification
+    message: close travel 47.1 mm is 11.15 mm from the expected 58.25 mm
+  outputs:
+    closed_width_m: 0.0471
+    expected_closed_width_m: 0.05825
+    width_error_m: 0.01115
+    verdict: failed
+    measurement_source: gripper_feedback
+  evidence_class: hardware
+  note: An earlier attempt closed at 47.1 mm and jammed; the close gate now refuses to lift.
+provenance:
+  source_repo: jcheng-system
+  source_commit: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
+  source_path: CHANGELOG.md
+  note: Expected width is the 57.0-59.5 mm gate midpoint 58.25 mm; tolerance 1.25 mm.

@@ -28,9 +28,28 @@ CORE_FAILURE_CODES: dict[str, tuple[str, str]] = {
     "execution_unknown": ("execution", "the execution layer reported an unknown outcome"),
     "timeout": ("timeout", "the invocation exceeded its timeout"),
     "cancelled_by_operator": ("cancel", "the invocation was cancelled"),
+    "measurement_missing": ("precondition", "a required measurement is missing"),
+    "provenance_unknown": ("precondition", "the measurement provenance is unknown"),
+    "unsupported_verification_mode": ("validation", "the verification mode is not implemented"),
+    "physical_outcome_not_observed": (
+        "verification",
+        "the offline assessment completed but no physical outcome was observed",
+    ),
+    "replay_record_invalid": ("validation", "the replay record is malformed"),
+    "replay_integrity": ("validation", "the replay record or its dataset failed the hash check"),
+    "replay_record_missing": ("validation", "the replay record is missing"),
+    "replay_target_mismatch": ("validation", "the replay record targets another skill or binding"),
 }
 
-STATUS_VALUES = ("succeeded", "failed", "unknown", "rejected", "cancelled", "simulated_success")
+STATUS_VALUES = (
+    "succeeded",
+    "failed",
+    "unknown",
+    "rejected",
+    "cancelled",
+    "simulated_success",
+    "replayed",
+)
 EXECUTION_VALUES = ("not_attempted", "completed", "failed", "unknown")
 PHYSICAL_VALUES = ("not_assessed", "verified", "not_verified", "unknown", "simulated")
 
@@ -74,17 +93,29 @@ def build_result(
     outputs: dict[str, Any],
     reason: str,
     simulated: bool = True,
+    evidence_class: str | None = None,
+    replay: dict[str, Any] | None = None,
 ) -> dict:
     """Build a result document and fail closed on an inconsistent combination."""
 
     if execution not in EXECUTION_VALUES or physical not in PHYSICAL_VALUES:
         raise ValueError(f"invalid execution/physical pair {execution!r}/{physical!r}")
-    status = "cancelled" if failure and failure.get("stage") == "cancel" else status_for(
-        execution, physical, simulated
-    )
+    replayed = replay is not None
+    if replayed:
+        status = "replayed"
+        if simulated or evidence_class != "replay":
+            raise ValueError("a replayed result requires evidence class replay and no simulation")
+        if execution != "not_attempted":
+            raise ValueError("a replayed result never claims a new execution")
+        if failure is not None:
+            raise ValueError("a replayed result carries the recorded failure in the replay block")
+    else:
+        status = "cancelled" if failure and failure.get("stage") == "cancel" else status_for(
+            execution, physical, simulated
+        )
     if status in {"failed", "rejected", "unknown", "cancelled"} and failure is None:
         raise ValueError(f"status {status!r} requires a failure record")
-    if status in {"succeeded", "simulated_success"} and failure is not None:
+    if status in {"succeeded", "simulated_success", "replayed"} and failure is not None:
         raise ValueError(f"status {status!r} must not carry a failure")
     if status == "succeeded":
         if simulated or execution != "completed" or physical != "verified":
@@ -97,8 +128,14 @@ def build_result(
     if failure is not None and failure["code"] not in known_codes(skill):
         raise ValueError(f"failure code {failure['code']!r} is not declared by the skill or the engine")
 
-    evidence_class = "mock" if simulated else "offline"
-    return {
+    if evidence_class is None:
+        evidence_class = "mock" if simulated else "offline"
+    if evidence_class not in {"mock", "offline", "replay", "hardware"}:
+        raise ValueError(f"unknown evidence class {evidence_class!r}")
+    if simulated and evidence_class != "mock":
+        raise ValueError("a simulated result requires the mock evidence class")
+
+    document = {
         "schema_version": "jcheng.skill.result.v1",
         "invocation_id": invocation_id,
         "skill": {"id": skill["id"], "version": skill["version"]},
@@ -123,6 +160,9 @@ def build_result(
         "manual_recovery_required": status in {"failed", "unknown"},
         "reason": reason,
     }
+    if replayed:
+        document["replay"] = replay
+    return document
 
 
 def validate_result(document: dict, skill: dict | None = None) -> list[str]:
@@ -144,12 +184,47 @@ def validate_result(document: dict, skill: dict | None = None) -> list[str]:
     if physical not in PHYSICAL_VALUES:
         problems.append(f"unknown physical outcome {physical!r}")
 
-    expected = status_for(execution, physical, simulated)
-    if status == "cancelled":
-        if not failure or failure.get("stage") != "cancel":
-            problems.append("cancelled requires failure.stage 'cancel'")
-    elif expected != status:
-        problems.append(f"status {status!r} does not match execution/physical classification {expected!r}")
+    replay = document.get("replay")
+    if status == "replayed":
+        evidence_class = document.get("evidence", {}).get("class")
+        if replay is None:
+            problems.append("replayed requires a replay provenance block")
+        if evidence_class != "replay":
+            problems.append("replayed requires evidence class 'replay'")
+        if simulated:
+            problems.append("replayed is never simulated")
+        if execution != "not_attempted":
+            problems.append("replayed never claims a new execution")
+        if failure is not None:
+            problems.append("replayed carries the recorded failure in the replay block")
+        if document.get("manual_recovery_required") is not False:
+            problems.append("replayed does not require manual recovery for the historical outcome")
+        if isinstance(replay, dict):
+            origin = replay.get("origin_evidence_class")
+            recorded_simulated = origin == "mock"
+            recorded_status = replay.get("recorded_status")
+            expected_recorded = status_for(
+                replay.get("recorded_execution"), replay.get("recorded_physical"), recorded_simulated
+            )
+            if recorded_status != expected_recorded:
+                problems.append(
+                    f"recorded status {recorded_status!r} does not match its execution/physical "
+                    f"classification {expected_recorded!r}"
+                )
+            if replay.get("recorded_status") in {"failed", "rejected", "unknown", "cancelled"}:
+                if replay.get("recorded_failure") is None:
+                    problems.append("a recorded non-success requires recorded_failure")
+            elif replay.get("recorded_failure") is not None:
+                problems.append("a recorded success must not carry recorded_failure")
+    else:
+        if replay is not None:
+            problems.append("a replay block is only valid with status 'replayed'")
+        expected = status_for(execution, physical, simulated)
+        if status == "cancelled":
+            if not failure or failure.get("stage") != "cancel":
+                problems.append("cancelled requires failure.stage 'cancel'")
+        elif expected != status:
+            problems.append(f"status {status!r} does not match execution/physical classification {expected!r}")
 
     if status in {"failed", "rejected", "unknown", "cancelled"} and failure is None:
         problems.append(f"status {status!r} requires a failure record")

@@ -1,0 +1,145 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.align.five-point-20261205
+recorded_at: '2026-12-05T15:08:00+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: precision.align
+  version: 0.2.0
+binding: binding.mock.piper6
+observation:
+  source: operator annotation (labelme, 2026-12-05)
+  stamp_s: 1796483280
+  age_ms: 120
+  valid: true
+inputs:
+  tray_points:
+    type: pose_list
+    unit: m
+    frame: cell
+    value:
+    - x: 0.16407956917206995
+      y: -0.03778951644587119
+      z: 0.044
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.2676015554206395
+      y: -0.03468289578137995
+      z: 0.044
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.26814066603632225
+      y: 0.032794718202674246
+      z: 0.044
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.1638436655789437
+      y: 0.03177800838779461
+      z: 0.044
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.2172091745798883
+      y: -0.0025749039898323384
+      z: 0.044
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  slot_points:
+    type: pose_list
+    unit: m
+    frame: cell
+    value:
+    - x: 0.1611920187398695
+      y: -0.04046769515590868
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.27068283670768684
+      y: -0.03923364637007628
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.26895015310661996
+      y: 0.03477227079837776
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.1619264459816493
+      y: 0.031534192369701536
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    - x: 0.21347410409547551
+      y: -0.003220163784589532
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  position_tolerance_m:
+    type: scalar
+    unit: m
+    value: 0.002
+  yaw_tolerance_rad:
+    type: scalar
+    unit: rad
+    value: 0.01
+  point_source:
+    type: enum
+    unit: enum
+    value: operator_annotation
+  correspondence:
+    type: enum
+    unit: enum
+    value: nearest_cyclic
+recorded:
+  execution: completed
+  physical: not_verified
+  status: failed
+  failure:
+    code: alignment_residual_exceeded
+    stage: verification
+    message: five-point residual 5.237 mm / yaw 0.185 deg exceeds the 2 mm / 0.01 rad tolerance
+  outputs:
+    dx_m: -0.0009354621539824082
+    dy_m: -0.0019277101969924866
+    yaw_error_rad: 0.00323631401991909
+    residual_max_m: 0.005237462606556182
+    residual_rms_m: 0.003357036211932169
+    residuals_m:
+    - 0.00243766614676634
+    - 0.005237462606556182
+    - 0.003557951430678945
+    - 0.0014499187457689433
+    - 0.002865998445664611
+    aligned: false
+    point_source: operator_annotation
+  evidence_class: offline
+  note: Computed offline from the operator's labelme annotations; translation 0.9/1.9 mm but the per-point residual is 5.24
+    mm. This is not an automatic detection.
+provenance:
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+  local_source_path: servo_session/labelme_tray_seated_20261205/seated1.json
+  local_source_sha256: sha256:000a8bf607950d5eb828e8b3824ca198f19156c11edbe62ecea4aba0620be16b
+  capture: python3 scripts/five_point_align.py --tray-labelme .../seated1.json --slot-labelme .../slot1.json --tray-height
+    0.044 --json
+  note: Derived points; tray labelme 000a8b..., slot labelme bbffad..., images seated1.png 256f5e..., slot1.png 8d7440...
+    .

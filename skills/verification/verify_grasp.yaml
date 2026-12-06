@@ -1,0 +1,180 @@
+schema_version: jcheng.skill.definition.v1
+id: verification.verify_grasp
+version: 0.1.0
+title: Verify grasp
+category: verification
+description: >-
+  Classify a supplied gripper close measurement against an expected closed width
+  and tolerance. A verified verdict means the measured close travel is
+  consistent with the declared object; it does not prove that the object is
+  retained during a lift or transport.
+lifecycle: experimental
+verification: Unverified
+provenance:
+  author: JCHENG Robotics
+  created: 2026-12-06
+  updated: 2026-12-06
+  source_kind: design
+  sources:
+    - kind: internal_design
+      reference: docs/SKILL_MODEL.md
+      note: Physical verification is a separate skill, never a property of a command.
+    - kind: lab_evidence
+      reference: jcheng-system@c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994:CHANGELOG.md
+      note: The 2026-12-01 retry closed at 54.1 mm and an earlier attempt at 47.1 mm; 58.1 mm is the reference good grasp, band 57.0-59.5 mm.
+    - kind: lab_evidence
+      reference: jcheng-system@c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994:deploy/piper-cell/evidence/20261201_pick_place/README.md
+      note: A 58.1 mm close travel was followed by a lift and a seated place in one supervised trial.
+intent:
+  statement: >-
+    Compare a measured closed width with the expected closed width for the
+    declared object and report whether the close travel is consistent within
+    the caller's tolerance.
+  includes:
+    - validate the measurement source and the width values
+    - compute the absolute width error
+    - report a verified, failed or unknown verdict
+  excludes:
+    - acquiring the gripper measurement
+    - lifting the object or proving retention
+    - choosing the object width or the tolerance
+    - declaring task success
+required_capabilities: []
+required_measures: []
+frames:
+  - name: cell
+    description: The cell context in which the gripper width was measured.
+observation:
+  required: true
+  max_age_ms: 500
+  sources:
+    - jcheng-system gripper feedback
+    - jcheng-perception vision measurement
+    - operator measurement
+  description: The close measurement must be fresh and explicitly sourced.
+inputs:
+  - name: closed_width_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.0
+    maximum: 0.3
+    description: Measured jaw separation at close, in the declared unit.
+  - name: expected_closed_width_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.0
+    maximum: 0.3
+    description: Expected closed width for the declared object; a device/session calibration, never a universal constant.
+  - name: tolerance_m
+    type: scalar
+    unit: m
+    required: true
+    minimum: 0.0001
+    maximum: 0.02
+    description: Absolute width tolerance supplied by the caller.
+  - name: measurement_source
+    type: enum
+    unit: enum
+    required: true
+    values: [gripper_feedback, vision, operator, unknown]
+    description: Provenance of the close measurement.
+outputs:
+  - name: closed_width_m
+    type: scalar
+    unit: m
+    description: The measured closed width the provider used.
+  - name: expected_closed_width_m
+    type: scalar
+    unit: m
+    description: The expected closed width the provider used.
+  - name: width_error_m
+    type: scalar
+    unit: m
+    description: Absolute difference between measured and expected width.
+  - name: verdict
+    type: enum
+    unit: enum
+    values: [verified, failed, unknown]
+    description: Verified means close travel is consistent with the object; it is not retention.
+  - name: measurement_source
+    type: enum
+    unit: enum
+    values: [gripper_feedback, vision, operator, unknown]
+    description: The provenance carried into the result.
+preconditions:
+  - id: observation_fresh
+    description: The close measurement is valid and younger than the declared bound.
+    checked_by: observation
+    required: true
+  - id: measurement_sourced
+    description: The measurement source is declared and is not unknown.
+    checked_by: invocation
+    required: true
+postconditions:
+  - id: grasp_width_consistent
+    description: The measured close travel is consistent with the declared object width.
+    physical: true
+    verification: provider
+authority:
+  execution: jcheng-system
+  motion_authority: none
+  holds_lease: false
+  lease: required_for_motion
+  stop: jcheng-system
+timeouts:
+  max_duration_s: 5
+  on_timeout: unknown
+cancellation:
+  supported: true
+  on_cancel: unknown
+  description: Cancellation discards the verdict; it does not alter the gripper.
+failure_taxonomy:
+  - code: grasp_not_verified
+    category: physical
+    description: The measured close travel is outside the expected width and tolerance.
+    retry: manual_only
+  - code: measurement_missing
+    category: precondition
+    description: The close measurement is absent or invalid.
+    retry: manual_only
+  - code: provenance_unknown
+    category: precondition
+    description: The measurement source is unknown, so the verdict cannot be attributed.
+    retry: manual_only
+recovery_policy:
+  auto_retry: never
+  unknown: manual_only
+  allowed_actions:
+    - reobserve
+    - operator_recovery
+verification_policy:
+  mode: provider
+  required_for_success: true
+providers:
+  implemented:
+    - mock.geometric
+    - traditional.geometric
+  planned_kinds:
+    - learned
+    - hybrid
+evidence:
+  - id: ext.close_gate_20261201
+    scope: external_reference
+    level: L5
+    repo: jcheng-system
+    ref: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
+    path: CHANGELOG.md
+    date: 2026-12-01
+    claim: 58.1 mm is the reference good grasp; 54.1 and 47.1 mm lifts jammed and sagged.
+    supports_claim: false
+  - id: ext.close_gate_test
+    scope: external_reference
+    level: L1
+    repo: jcheng-system
+    ref: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
+    path: tests/test_grasp_mve.py
+    date: 2026-12-01
+    claim: The close-travel gate is fail-closed on a missing or out-of-band measurement.
+    supports_claim: false

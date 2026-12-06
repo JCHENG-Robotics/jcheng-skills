@@ -1,0 +1,58 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.insertion.side-rim24-20261205
+recorded_at: '2026-12-05T13:48:19+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: verification.verify_insertion
+  version: 0.2.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception side-view measurement
+  stamp_s: 1796478499
+  age_ms: 120
+  valid: true
+inputs:
+  verification_mode:
+    type: enum
+    unit: enum
+    value: side_contour
+  measurement_source:
+    type: enum
+    unit: enum
+    value: side_view
+  contour_drop_px:
+    type: scalar
+    unit: count
+    value: 24.0
+  seated_min_drop_px:
+    type: scalar
+    unit: count
+    value: 54.0
+  empty_max_drop_px:
+    type: scalar
+    unit: count
+    value: 15.0
+recorded:
+  execution: completed
+  physical: not_verified
+  status: failed
+  failure:
+    code: insertion_not_verified
+    stage: verification
+    message: contour drop 24 px is between the empty and seated bounds
+  outputs:
+    verdict: rim_blocked
+    verification_mode: side_contour
+    depth_error_m: 0.0
+    contour_drop_px: 24.0
+    lateral_assessed: false
+  evidence_class: hardware
+  note: 'side_slot_check.py reports SEATED: False; the 24 px drop is in the labelled rim band.'
+provenance:
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+  local_source_path: servo_session/runs_20261205/sideA.png
+  local_source_sha256: sha256:a4fe634beed27bdb9ad15eabed9c346f955396690e136e174d23550ce589a8bf
+  capture: python3 scripts/side_slot_check.py --image sideA.png --reference servo_session/runs_20261205/side_ref.json
+  note: Drop is the script's coverage() output against the empty-slot reference; px_per_mm 2.6484.

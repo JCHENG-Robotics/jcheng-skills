@@ -1,6 +1,6 @@
 # Source of truth
 
-> Status: **repo-local v1.0** as of 2026-12-05.
+> Status: **repo-local v1.1** as of 2026-12-06.
 
 ## 1. Identifiers
 
@@ -22,7 +22,7 @@ device profile.
 | Fact | Owner | This repository's use |
 |---|---|---|
 | Skill semantics, inputs, outputs, postconditions and failure taxonomy | `jcheng-skills` | Declares and validates them |
-| Provider strategy and implementation | `jcheng-skills` (this release: mock only) | Declares and runs the mock |
+| Provider strategy and implementation | `jcheng-skills` (this release: mock, traditional and replay) | Declares and runs the three admitted providers |
 | Binding role selection and frame mapping | `jcheng-skills` | Declares repository-local fixtures |
 | Device identity, kinematics, limits and capabilities | `jcheng-devices` | References JCR IDs; never copies a device profile |
 | Task goal and success conditions | `jcheng-scenarios` | References `reagent_transfer` as the lab task; never redefines it |
@@ -85,20 +85,23 @@ A skill's declared verification level must be supported:
    an `acceptance-report.v1` document.
 3. The `validate` exit code is the only machine gate; `explain` and `show` are
    read-only views.
-4. A consumer must treat `simulated_success` as non-physical and must never map
-   it to a task success.
+4. A consumer must treat `simulated_success` as non-physical, `replayed` as
+   historical, and must never map either to a new task success.
+5. A replay record must match the manifest's raw file hash and the invocation's
+   canonical hash; a mismatch is an integrity failure, not a warning.
 
-## 7. Inventory at v0.1.0
+## 7. Inventory at v0.2.0
 
 | Kind | Count |
 |---|---|
-| Skills | 6 |
-| Providers | 1 (`mock.geometric`) |
+| Skills | 10 |
+| Providers | 3 (`mock.geometric`, `traditional.geometric`, `replay.recorded`) |
 | Bindings | 3 (`binding.mock.armpi5`, `binding.mock.piper6`, `binding.mock.armpi_arm_only`) |
 | Mock embodiments | 2 (`mock.embodiment.armpi5`, `mock.embodiment.piper6`) |
-| Schemas | 8 |
-| Local evidence files | 0 in a definition; the repository evidence set is linked from `ACCEPTANCE.md` |
-| External evidence references | 9 across the six skills |
+| Schemas | 11 |
+| Replay records | 12 under `replay/records/`, indexed by `replay/manifest.yaml` |
+| Local evidence files | 0 in a skill definition; replay records are the local historical set |
+| External evidence references | 21 across the ten skills |
 
 ## Related
 

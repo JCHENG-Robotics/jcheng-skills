@@ -1,42 +1,53 @@
 # Roadmap
 
-> Status: **v0.1.0 candidate** as of 2026-12-05. Last updated 2026-12-05.
-> M0–M3 are delivered offline; repository admission and M4+ are not started.
-> No milestone in this file authorizes motion.
+> Status: **v0.2.0 candidate** as of 2026-12-06. Last updated 2026-12-06.
+> M0–M3 and the Generation-1 offline work are delivered; M4 design is complete
+> and the production adapter is blocked on review; no hardware milestone is
+> started. No milestone in this file authorizes motion.
 
 ## Current state
 
 | Item | State | Evidence |
 |---|---|---|
 | Architecture audit and boundary decision | Complete (L0) | [docs/ARCHITECTURE_AUDIT_20261205.md](docs/ARCHITECTURE_AUDIT_20261205.md), [ADR-0001](docs/adr/0001-skills-layer-and-authority.md) |
-| Repository admission plan and cross-repo change list | Complete (L0) | [docs/ADMISSION_PLAN.md](docs/ADMISSION_PLAN.md) |
-| Cross-repository admission PRs | In progress — reviewer required | `.github` and `jcheng-ops` PRs; branch protection prevents self-approval |
-| Skill registry, eight schemas, loader, matcher, CLI | Complete (L0/L1) | [evidence/20261205_m0_m3_scaffold/gate.txt](evidence/20261205_m0_m3_scaffold/gate.txt) |
-| Six reference skills and deterministic mock provider | Complete (L1, mock) | [evidence/20261205_m0_m3_scaffold/test-mock.txt](evidence/20261205_m0_m3_scaffold/test-mock.txt) |
-| Cross-embodiment mock validation (5-DoF vs 6-DoF) | Complete (L1, mock) | [evidence/20261205_m0_m3_scaffold/compatibility.txt](evidence/20261205_m0_m3_scaffold/compatibility.txt) |
-| Real provider, applications consumer, hardware run | Not started | No code, consumer or authorization exists |
+| Repository admission (`.github` #60, `jcheng-ops` #54, `jcheng-skills` #1) | Complete — merged 2026-12-05 | GitHub PR records |
+| Skill registry, eleven schemas, loader, matcher, CLI | Complete (L0/L1) | [evidence/20261206_gen1_offline/gate.txt](evidence/20261206_gen1_offline/gate.txt) |
+| Ten reference skills, mock, traditional and replay providers | Complete (L1/L2/L4) | [docs/GENERATION_1.md](docs/GENERATION_1.md) |
+| Twelve hash-pinned replay records and a regression report | Complete (L4) | [docs/REPLAY_PROVIDER.md](docs/REPLAY_PROVIDER.md) |
+| Applications consumer port and reference flow | Complete locally (L1); production adapter blocked | [docs/APPLICATIONS_INTEGRATION.md](docs/APPLICATIONS_INTEGRATION.md) |
+| Cross-embodiment matrix (mock/offline/replay) | Complete (L1/L2/L4) | [docs/CROSS_EMBODIMENT_MATRIX.md](docs/CROSS_EMBODIMENT_MATRIX.md) |
+| Hardware validation of this library | Not started — no authorization | No session, no provider, no claim |
 
 ## Milestones
 
 | Milestone | Scope | State | Evidence / exit criterion |
 |---|---|---|---|
-| M0 — Architecture and admission | Audit the ecosystem, choose the layer and authority boundary, write the admission plan, register the repository in `.github` and `jcheng-ops` | In progress — artifacts complete, admission PRs pending review | Audit and plan links above; exit when a reviewer accepts both admission PRs |
-| M1 — Skill registry and contract | Registry, eight repository-local schemas, loader, relationship validation, capability matcher, CLI, contract tests, repo gate | Complete | Gate and test evidence; exit met by the v0.1.0 offline core |
-| M2 — Offline reference skills | Six skill definitions, mock provider, failure taxonomy, result classification and lab evidence mapping | Complete | `skills/`, `tests/test_mock_provider.py`, [docs/LAB_REFERENCE.md](docs/LAB_REFERENCE.md) |
-| M3 — Cross-embodiment mock validation | Same declarations bound to a 5-DoF and a 6-DoF mock shape; arm-only capability rejection | Complete | `tests/test_capability.py`, `tests/test_mock_provider.py`, compatibility evidence |
-| M4 — Applications integration | A reviewed consumer contract and a `jcheng-applications` adapter that composes skills without moving orchestration into this repository | Planned | Prerequisites: M0 admission, interfaces proposal if a cross-repo format is needed, applications design review; no motion |
-| M5 — Supervised hardware validation | Per-skill supervised trials on the PiPER X cell under a separate safety admission | Planned | Prerequisites: independent safety review, physical stop capability acknowledged, per-session operator authorization, measured completion and evidence per trial |
-| M6 — Cross-embodiment hardware transfer | Repeat validated skills on a second robot and report reuse and adaptation cost | Planned | Prerequisites: M5 evidence on the first robot; a second robot with a measured cell |
-| M7 — Learned and hybrid providers | Add learned and hybrid providers behind the same skill semantics and compare them under benchmark-owned conditions | Planned | Prerequisites: a learning provider contract, model provenance, benchmark suite |
-| M8 — Lifecycle and continuous improvement | Version governance, regression suites, historical-experience reuse and quality monitoring | Planned | Prerequisites: a released skill version and at least one accepted hardware validation |
+| M0 — Architecture and admission | Audit the ecosystem, choose the layer and authority boundary, write the admission plan, register the repository in `.github` and `jcheng-ops` | Complete | Admission PRs #60/#54/#1 merged 2026-12-05 |
+| M1 — Skill registry and contract | Registry, repository-local schemas, loader, relationship validation, capability matcher, CLI, contract tests, repo gate | Complete | Gate and test evidence; v0.2.0 offline core |
+| M2 — Offline reference skills | Ten skill definitions, mock provider, failure taxonomy, result classification and lab evidence mapping | Complete | `skills/`, `tests/test_mock_provider.py`, [docs/LAB_REFERENCE.md](docs/LAB_REFERENCE.md) |
+| M3 — Cross-embodiment mock validation | Same declarations bound to 5-DoF and 6-DoF mock shapes; arm-only rejection | Complete | `tests/test_cross_embodiment.py` |
+| M4 — Applications integration | A reviewed consumer contract and a `jcheng-applications` adapter that composes skills without moving orchestration into this repository | Design complete; local mock consumer and reference flow complete; production adapter blocked | Prerequisites: an interfaces proposal for the invocation/result contract and an applications design review; no motion |
+| M4.1 — Replay and historical regression | Hash-pinned records, manifest, regression report and failure replay | Complete (L4) | 12 records; 8 match, 0 regression, 4 replay-only |
+| M4.2 — Traditional offline providers | Five-point fit, clearance admission, seating verdicts, close-travel band | Complete (L2) | `tests/test_traditional.py` |
+| M5 — Supervised hardware validation | Per-skill supervised trials on the PiPER X cell under a separate safety admission | Not started | Prerequisites: independent safety review, stop path acknowledged, per-session operator authorization, measured completion per trial |
+| M6 — Cross-embodiment hardware transfer | Repeat validated skills on a second robot and report reuse and adaptation cost | Not started | Prerequisites: M5 evidence; a second robot with a measured cell |
+| M7 — Learned and hybrid providers | Add learned and hybrid providers behind the same semantics and compare them under benchmark conditions | Not started | Prerequisites: a learning provider contract, model provenance, benchmark suite |
+| M8 — Lifecycle and continuous improvement | Version governance, replay regression, historical-experience reuse and quality monitoring | Partially complete (replay regression) | A released skill version and at least one accepted hardware validation are still missing |
 
 ## Next
 
-1. **Admission.** Get a real reviewer for the `.github` taxonomy/boundary change
-   and the `jcheng-ops` inventory change. The product PR stays open until then.
-2. **M4 design.** Write the applications consumer proposal before any adapter
-   code: what an applications recipe consumes, how a skill result is recorded,
-   and why composition stays in applications.
+1. **Review the Generation-1 PR.** The repository gate, replay regression and
+   reference flow are green; a real reviewer must accept the evidence before
+   any version is tagged.
+2. **Interfaces proposal.** Before a production applications adapter parses the
+   invocation/result schemas, propose the contract to `jcheng-interfaces`.
+3. **Retention observer.** `verification.verify_retention` is definition-only;
+   a perception-owned observation is the next physical gap.
+4. **Contact insert safety review.** `precision.insert` remains geometric
+   admission; a real contact controller needs a system-layer review and a
+   physical stop path.
+5. **Benchmark suite.** Pre-register a skill suite in `jcheng-benchmark` with a
+   fixed sample size; an underpowered run is Inconclusive.
 
 ## Out of scope
 
@@ -47,8 +58,9 @@
 - Dataset creation, training, policy hosting or model weights.
 - A second device capability source, a second task-success definition or a
   second evaluation authority.
-- DDS topics, ROS 2 nodes, runtime services or a plugin framework in v0.1.0.
-- Benchmark suites, ecosystem measurements or cross-device success rates.
+- DDS topics, ROS 2 nodes, runtime services or a plugin framework.
+- Benchmark suites, ecosystem measurements or cross-device success rates in
+  this repository.
 
 ## Dependencies
 
@@ -56,8 +68,8 @@
 |---|---|---|
 | `jcheng-interfaces` | `>=0.8,<0.9`, hash `sha256:bbaf1edc…` | Contract pin only; no message or schema is consumed |
 | `jcheng-system` API | `>=0.3,<0.4` | Declared authority reference; no runtime client |
-| `jcheng-devices` JCR standard | `JCR-NAMING-001`, v0.2.0 (read 2026-12-03) | JCR IDs in bindings; no device profile is parsed |
-| `jcheng-scenarios` `reagent_transfer` | 0.1.0 (read 2026-11-29) | Reference task only; no file is consumed at runtime |
+| `jcheng-devices` JCR standard | `JCR-NAMING-001`, read at `e9be887` (2026-12-06) | JCR IDs in bindings; no device profile is parsed |
+| `jcheng-scenarios` `reagent_transfer` | 0.1.0, read at `aa2d211` (2026-12-06) | Reference task only; no runtime consumption |
 | Python | >=3.10, CI 3.12 | Runtime |
 
 The repository is not in `ecosystem.lock.yaml` and has no runtime edge to any

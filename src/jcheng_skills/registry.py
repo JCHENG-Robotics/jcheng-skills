@@ -24,7 +24,7 @@ from .model import (
     SkillSummary,
     ValidationReport,
 )
-from .providers import HANDLERS
+from .provider_modules import module_for
 from .schema import validate_document
 
 
@@ -63,6 +63,12 @@ class Catalog:
             if provider is not None and skill["id"] in provider["supported_skills"]:
                 return provider
         raise SkillError(self.root, f"no loaded provider implements {skill['id']!r}")
+
+    def provider(self, provider_id: str) -> dict:
+        try:
+            return self.providers[provider_id]
+        except KeyError as error:
+            raise SkillError(self.root, f"unknown provider id {provider_id!r}") from error
 
 
 def _relative(root: Path, path: Path) -> str:
@@ -228,6 +234,26 @@ def _skill_documents(
     return documents, entries
 
 
+#: Provider kinds admitted by Generation-1. A learned or hybrid provider needs
+#: a model-provenance contract and a reviewed runner; it is still a declaration
+#: in a skill definition, not a registry entry.
+ADMITTED_KINDS = frozenset({"mock", "traditional", "replay"})
+
+
+def _provider_handlers(provider: dict) -> dict | None:
+    """Return the registered provider module's handler map, or None."""
+
+    implementation = provider["implementation"]
+    if implementation["entrypoint"] != "run":
+        return None
+    try:
+        module = module_for(provider)
+    except KeyError:
+        return None
+    handlers = getattr(module, "HANDLERS", None)
+    return handlers if isinstance(handlers, dict) else None
+
+
 def _provider_documents(
     root: Path, registry: dict, report: ValidationReport
 ) -> dict[str, dict]:
@@ -242,12 +268,26 @@ def _provider_documents(
         seen.add(provider_id)
         if len(set(provider["supported_skills"])) != len(provider["supported_skills"]):
             report.add("ids.duplicate", path, f"{provider_id}: supported_skills repeats an id")
-        if provider["kind"] == "mock":
-            if not provider["simulated"] or provider["requires_hardware"]:
+        kind = provider["kind"]
+        if kind not in ADMITTED_KINDS:
+            report.add(
+                "provider.not_admitted",
+                path,
+                f"{provider_id}: {kind!r} is not admitted in Generation-1; it needs a reviewed "
+                "runner and, for learned/hybrid, a model-provenance contract",
+            )
+        if provider["requires_hardware"]:
+            report.add(
+                "provider.hardware",
+                path,
+                f"{provider_id}: the repository is offline; no provider may require hardware",
+            )
+        if kind == "mock":
+            if not provider["simulated"]:
                 report.add(
                     "provider.mock_contract",
                     path,
-                    f"{provider_id}: a mock provider must be simulated and must not require hardware",
+                    f"{provider_id}: a mock provider must be simulated",
                 )
             if provider["evidence_level"] not in {"L0", "L1"}:
                 report.add(
@@ -255,33 +295,48 @@ def _provider_documents(
                     path,
                     f"{provider_id}: a mock provider may only claim L0 or L1 evidence",
                 )
-        else:
-            report.add(
-                "provider.not_admitted",
-                path,
-                f"{provider_id}: v0.1.0 only admits mock providers; {provider['kind']!r} needs a reviewed runner",
-            )
-        if provider["requires_hardware"]:
-            report.add("provider.hardware", path, f"{provider_id}: v0.1.0 providers must not require hardware")
-        if provider["implementation"]["module"] != "jcheng_skills.providers":
-            report.add(
-                "provider.implementation",
-                path,
-                f"{provider_id}: unsupported module {provider['implementation']['module']!r}",
-            )
-        if provider["implementation"]["entrypoint"] != "run":
-            report.add(
-                "provider.implementation",
-                path,
-                f"{provider_id}: unsupported entrypoint {provider['implementation']['entrypoint']!r}",
-            )
-        for skill_id in provider["supported_skills"]:
-            if skill_id not in HANDLERS:
+        elif kind == "traditional":
+            if provider["simulated"]:
                 report.add(
-                    "provider.skill_unimplemented",
+                    "provider.traditional_contract",
                     path,
-                    f"{provider_id}: no offline implementation for {skill_id!r}",
+                    f"{provider_id}: a traditional offline provider is not simulated",
                 )
+            if provider["evidence_level"] not in {"L0", "L1", "L2", "L3"}:
+                report.add(
+                    "provider.traditional_evidence",
+                    path,
+                    f"{provider_id}: an offline traditional provider may claim at most L3",
+                )
+        elif kind == "replay":
+            if provider["simulated"]:
+                report.add(
+                    "provider.replay_contract",
+                    path,
+                    f"{provider_id}: a replay provider replays records; it is not simulated",
+                )
+            if provider["evidence_level"] != "L4":
+                report.add(
+                    "provider.replay_evidence",
+                    path,
+                    f"{provider_id}: a replay provider must claim L4 replay evidence",
+                )
+        handlers = _provider_handlers(provider)
+        if handlers is None:
+            report.add(
+                "provider.implementation",
+                path,
+                f"{provider_id}: {provider['implementation']['module']}:"
+                f"{provider['implementation']['entrypoint']} exposes no handler map",
+            )
+        else:
+            for skill_id in provider["supported_skills"]:
+                if skill_id not in handlers:
+                    report.add(
+                        "provider.skill_unimplemented",
+                        path,
+                        f"{provider_id}: no implementation for {skill_id!r}",
+                    )
         providers[provider_id] = provider
     return providers
 

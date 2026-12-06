@@ -1,6 +1,6 @@
 # Safety boundaries
 
-> Status: **v0.1.0** as of 2026-12-05. This repository has no hardware access
+> Status: **v0.2.0** as of 2026-12-06. This repository has no hardware access
 > and cannot command motion. It is not a motion authority and does not retry an
 > `UNKNOWN` result automatically. Nothing here is a safety certification.
 
@@ -52,6 +52,9 @@ The result model exists to prevent false success:
 - `execution` and `physical` are separate fields.
 - `succeeded` requires a non-simulated, physically verified outcome.
 - A mock success is `simulated_success`, never `succeeded`.
+- A traditional `precision.insert` admission is `unknown` with
+  `physical_outcome_not_observed`; geometry does not execute the insertion.
+- A replay is `replayed`, never `succeeded`, and never a new execution.
 - A completed command with an unverified physical outcome is `unknown` or
   `failed`, not success.
 - `auto_retry` is false for every result.
@@ -74,6 +77,12 @@ The mock provider is a geometric fixture check. It does not model:
 
 A mock pass is not a safety case, a device-compatibility statement or a
 hardware readiness signal. The mock embodiment values are not measured limits.
+
+The traditional provider is an offline geometry calculator, not a controller.
+A five-point fit, a clearance admission or a side-contour verdict does not
+model contact, force, slip, jam recovery or a stop. The replay provider is a
+historical reader; a replayed success is not a current hardware result and
+must never be used as a safety or readiness signal.
 
 ## 5. Before any hardware milestone
 
@@ -101,6 +110,7 @@ This document and the boundary tests must be reviewed when:
 
 - a runtime node, DDS domain, gateway client or device access is proposed;
 - a new provider kind claims hardware or replay evidence;
+- a replay record is treated as a current execution or a success;
 - a skill gains a task-success condition, retry policy or evaluation threshold;
 - a schema is proposed as a cross-repository contract;
 - a JCR identity, device limit or workspace value is copied from a device

@@ -41,6 +41,10 @@ def _distance(a: dict, b: dict) -> float:
     return math.sqrt(sum((a[axis] - b[axis]) ** 2 for axis in ("x", "y", "z")))
 
 
+def _planar_distance(a: dict, b: dict) -> float:
+    return math.hypot(a["x"] - b["x"], a["y"] - b["y"])
+
+
 def _yaw(pose: dict) -> float:
     w, x, y, z = pose["qw"], pose["qx"], pose["qy"], pose["qz"]
     return math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
@@ -64,15 +68,20 @@ def _failure(code: str, stage: str, message: str) -> Failure:
     return {"code": code, "stage": stage, "message": message}
 
 
-def _pick(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+def _require_workspace(profile: dict, poses: tuple[tuple[str, dict], ...]) -> None:
     workspace = _workspace(profile)
+    for label, pose in poses:
+        if not _inside(pose, workspace):
+            raise InvocationError(
+                "target_out_of_workspace",
+                f"{label} pose is outside the mock workspace envelope",
+                stage="capability",
+            )
+
+
+def _pick(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
     target = values["target"]
-    if not _inside(target, workspace):
-        raise InvocationError(
-            "target_out_of_workspace",
-            "target pose is outside the mock workspace envelope",
-            stage="capability",
-        )
+    _require_workspace(profile, (("target", target),))
     width = float(values["grasp_width_m"])
     minimum = _measure(profile, "gripper", "gripper.aperture_min_m")
     maximum = _measure(profile, "gripper", "gripper.aperture_max_m")
@@ -91,32 +100,100 @@ def _pick(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRes
 
 
 def _transport(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
-    workspace = _workspace(profile)
     start = values["start"]
     goal = values["goal"]
-    for label, pose in (("start", start), ("goal", goal), ("midpoint", _midpoint(start, goal))):
-        if not _inside(pose, workspace):
-            raise InvocationError(
-                "target_out_of_workspace",
-                f"{label} pose is outside the mock workspace envelope",
-                stage="capability",
-            )
+    _require_workspace(
+        profile,
+        (("start", start), ("goal", goal), ("midpoint", _midpoint(start, goal))),
+    )
+    retention_source = values["retention_source"]
+    if retention_source == "unknown":
+        raise InvocationError(
+            "retention_not_verified",
+            "the held-object precondition has no declared source",
+            stage="precondition",
+        )
     outputs = {
         "midpoint": _midpoint(start, goal),
         "path_length_m": _distance(start, goal),
+        "retention_source": retention_source,
     }
     return "completed", "simulated", None, outputs, "Mock transport path is inside the fixture envelope."
 
 
-def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+def _move_to_pose(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
     current = values["current"]
     target = values["target"]
-    residual = _distance(current, target)
-    yaw_error = _angle_difference(_yaw(current), _yaw(target))
-    aligned = residual <= float(values["position_tolerance_m"]) and yaw_error <= float(
+    _require_workspace(profile, (("current", current), ("target", target)))
+    outputs = {
+        "target": target,
+        "planned_distance_m": _distance(current, target),
+        "motion_kind": values["motion_kind"],
+        "arrival": "commanded",
+    }
+    return "completed", "simulated", None, outputs, "Mock pose request is inside the fixture envelope; no motion was commanded."
+
+
+def _place(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    target = values["target"]
+    _require_workspace(profile, (("target", target),))
+    outputs = {
+        "target": target,
+        "release_state": "open",
+        "placement_state": "not_assessed",
+    }
+    return "completed", "simulated", None, outputs, "Mock release geometry satisfied; seating is not assessed."
+
+
+def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    if values["point_source"] == "unknown":
+        raise InvocationError(
+            "provenance_unknown",
+            "the shape provenance is unknown; an unattributed annotation cannot support a verdict",
+            stage="precondition",
+        )
+    tray = values["tray_points"]
+    slot = values["slot_points"]
+    if len(tray) != 5 or len(slot) != 5:
+        raise InvocationError(
+            "point_count_mismatch",
+            "both shapes must contain exactly four corners and one centre",
+            stage="validation",
+        )
+    tray_centre = (
+        sum(point["x"] for point in tray) / 5.0,
+        sum(point["y"] for point in tray) / 5.0,
+    )
+    slot_centre = (
+        sum(point["x"] for point in slot) / 5.0,
+        sum(point["y"] for point in slot) / 5.0,
+    )
+    tray_yaw = math.atan2(
+        tray[0]["y"] - tray_centre[1], tray[0]["x"] - tray_centre[0]
+    )
+    slot_yaw = math.atan2(
+        slot[0]["y"] - slot_centre[1], slot[0]["x"] - slot_centre[0]
+    )
+    yaw_error = _angle_difference(tray_yaw, slot_yaw)
+    residuals = [
+        math.hypot(tray_point["x"] - slot_point["x"], tray_point["y"] - slot_point["y"])
+        for tray_point, slot_point in zip(tray, slot)
+    ]
+    residual_max = max(residuals)
+    residual_rms = math.sqrt(sum(value * value for value in residuals) / len(residuals))
+    aligned = residual_max <= float(values["position_tolerance_m"]) and yaw_error <= float(
         values["yaw_tolerance_rad"]
     )
-    outputs = {"residual_m": residual, "yaw_error_rad": yaw_error, "aligned": aligned}
+    outputs = {
+        "dx_m": slot_centre[0] - tray_centre[0],
+        "dy_m": slot_centre[1] - tray_centre[1],
+        "yaw_error_rad": yaw_error,
+        "residual_max_m": residual_max,
+        "residual_rms_m": residual_rms,
+        "residuals_m": residuals,
+        "aligned": aligned,
+        "point_source": values["point_source"],
+    }
     if not aligned:
         return (
             "completed",
@@ -124,36 +201,47 @@ def _align(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerRe
             _failure(
                 "alignment_residual_exceeded",
                 "verification",
-                f"residual {residual:.6f} m / yaw {yaw_error:.6f} rad exceeds the declared tolerance",
+                f"indexed residual {residual_max:.6f} m / yaw {yaw_error:.6f} rad exceeds the declared tolerance",
             ),
             outputs,
-            "Mock alignment computed a residual outside the declared tolerance.",
+            "Mock alignment computed an indexed residual outside the declared tolerance.",
         )
-    return "completed", "simulated", None, outputs, "Mock alignment residual is inside tolerance."
+    return "completed", "simulated", None, outputs, "Mock alignment is inside tolerance; no motion was commanded."
 
 
 def _insert(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    pre_insert = values["pre_insert"]
+    slot = values["slot"]
+    _require_workspace(profile, (("pre-insert", pre_insert), ("slot", slot)))
     depth = float(values["insertion_depth_m"])
     maximum_depth = float(values["max_depth_m"])
-    clearance = float(values["clearance_m"])
-    residual = float(values["residual_m"])
-    outputs = {
-        "residual_margin_m": clearance - residual,
-        "depth_m": depth,
-        "predicted_contact": "side" if residual > clearance / 2 else "none",
-    }
     if depth > maximum_depth:
-        return (
-            "completed",
-            "not_verified",
-            _failure(
-                "insertion_depth_exceeded",
-                "verification",
-                f"requested depth {depth} m exceeds the declared maximum {maximum_depth} m",
-            ),
-            outputs,
-            "Mock insertion refused a depth beyond the declared bound.",
+        raise InvocationError(
+            "insertion_depth_exceeded",
+            f"requested depth {depth} m exceeds the declared maximum {maximum_depth} m",
+            stage="validation",
         )
+    clearance = min(
+        (float(values["slot_length_m"]) - float(values["object_length_m"])) / 2.0,
+        (float(values["slot_width_m"]) - float(values["object_width_m"])) / 2.0,
+    )
+    if clearance <= 0.0:
+        raise InvocationError(
+            "insertion_geometry_invalid",
+            f"declared object {values['object_length_m']}x{values['object_width_m']} m does not fit "
+            f"slot {values['slot_length_m']}x{values['slot_width_m']} m",
+            stage="validation",
+        )
+    residual = _planar_distance(pre_insert, slot)
+    margin = clearance - residual
+    outputs = {
+        "admitted": residual < clearance,
+        "clearance_m": clearance,
+        "residual_m": residual,
+        "residual_margin_m": margin,
+        "predicted_contact": "side" if residual > clearance / 2.0 else "none",
+        "depth_m": depth,
+    }
     if residual >= clearance:
         return (
             "completed",
@@ -161,38 +249,193 @@ def _insert(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerR
             _failure(
                 "insertion_clearance",
                 "verification",
-                f"lateral residual {residual} m consumes the {clearance} m clearance; a jam is predicted",
+                f"lateral residual {residual:.6f} m consumes the {clearance:.6f} m clearance; a jam is predicted",
             ),
             outputs,
             "Mock insertion predicts contact before the depth is reached.",
         )
-    return "completed", "simulated", None, outputs, "Mock insertion is inside the declared clearance."
+    return "completed", "simulated", None, outputs, "Mock insertion is inside the derived clearance."
 
 
 def _verify_insertion(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
-    measured = float(values["measured_depth_m"])
-    expected = float(values["expected_depth_m"])
+    if values["measurement_source"] == "unknown":
+        raise InvocationError(
+            "provenance_unknown",
+            "the measurement source is unknown; the verdict cannot be attributed",
+            stage="precondition",
+        )
+    mode = values["verification_mode"]
+    if mode == "depth":
+        missing = [
+            name
+            for name in ("measured_depth_m", "expected_depth_m", "tolerance_m")
+            if name not in values
+        ]
+        if missing:
+            raise InvocationError(
+                "measurement_missing",
+                f"depth mode requires {', '.join(missing)}",
+                stage="precondition",
+            )
+        measured = float(values["measured_depth_m"])
+        expected = float(values["expected_depth_m"])
+        tolerance = float(values["tolerance_m"])
+        error = abs(measured - expected)
+        if error <= tolerance:
+            verdict, physical, failure = "seated", "simulated", None
+        elif measured <= tolerance:
+            verdict = "empty"
+            physical = "not_verified"
+            failure = _failure(
+                "insertion_slot_empty",
+                "verification",
+                f"measured depth {measured:.6f} m is at the empty level",
+            )
+        elif measured < expected - tolerance:
+            verdict = "partial_insertion"
+            physical = "not_verified"
+            failure = _failure(
+                "insertion_not_verified",
+                "verification",
+                f"measured depth {measured:.6f} m is short of {expected:.6f} m",
+            )
+        else:
+            verdict = "unknown"
+            physical = "unknown"
+            failure = _failure(
+                "insertion_unclassified",
+                "verification",
+                f"measured depth {measured:.6f} m exceeds the expected {expected:.6f} m",
+            )
+        outputs = {
+            "verdict": verdict,
+            "verification_mode": "depth",
+            "depth_error_m": error,
+            "contour_drop_px": 0.0,
+            "lateral_assessed": False,
+        }
+        if failure is None:
+            return "completed", physical, None, outputs, "Mock depth verdict is a simulated seated result."
+        return "completed", physical, failure, outputs, f"Mock depth verdict: {verdict}."
+
+    missing = [
+        name
+        for name in ("contour_drop_px", "seated_min_drop_px", "empty_max_drop_px")
+        if name not in values
+    ]
+    if missing:
+        raise InvocationError(
+            "measurement_missing",
+            f"side-contour mode requires {', '.join(missing)}",
+            stage="precondition",
+        )
+    drop = float(values["contour_drop_px"])
+    seated_min = float(values["seated_min_drop_px"])
+    empty_max = float(values["empty_max_drop_px"])
+    if seated_min <= empty_max:
+        raise InvocationError(
+            "measurement_untrusted",
+            f"seated_min_drop_px {seated_min} must exceed empty_max_drop_px {empty_max}",
+            stage="validation",
+        )
+    if drop >= seated_min:
+        verdict, physical, failure = "seated", "simulated", None
+    elif drop <= empty_max:
+        verdict = "empty"
+        physical = "not_verified"
+        failure = _failure(
+            "insertion_slot_empty",
+            "verification",
+            f"contour drop {drop:g} px is at or below the empty bound {empty_max:g} px",
+        )
+    else:
+        verdict = "rim_blocked"
+        physical = "not_verified"
+        failure = _failure(
+            "insertion_not_verified",
+            "verification",
+            f"contour drop {drop:g} px is between the empty and seated bounds",
+        )
+    outputs = {
+        "verdict": verdict,
+        "verification_mode": "side_contour",
+        "depth_error_m": 0.0,
+        "contour_drop_px": drop,
+        "lateral_assessed": False,
+    }
+    if failure is None:
+        return "completed", physical, None, outputs, "Mock side-contour verdict is a simulated seated result."
+    return "completed", physical, failure, outputs, f"Mock side-contour verdict: {verdict}."
+
+
+def _verify_grasp(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    if values["measurement_source"] == "unknown":
+        raise InvocationError(
+            "provenance_unknown",
+            "the close measurement source is unknown; the verdict cannot be attributed",
+            stage="precondition",
+        )
+    closed = float(values["closed_width_m"])
+    expected = float(values["expected_closed_width_m"])
     tolerance = float(values["tolerance_m"])
-    error = abs(measured - expected)
-    seated = error <= tolerance
-    outputs = {"verdict": "seated" if seated else "not_seated", "error_m": error}
-    if not seated:
+    error = abs(closed - expected)
+    verified = error <= tolerance
+    outputs = {
+        "closed_width_m": closed,
+        "expected_closed_width_m": expected,
+        "width_error_m": error,
+        "verdict": "verified" if verified else "failed",
+        "measurement_source": values["measurement_source"],
+    }
+    if not verified:
         return (
             "completed",
             "not_verified",
             _failure(
-                "insertion_not_verified",
+                "grasp_not_verified",
                 "verification",
-                f"measured depth {measured} m is {error} m from expected {expected} m",
+                f"close travel {closed:.4f} m is {error:.4f} m from the expected {expected:.4f} m",
             ),
             outputs,
-            "Mock verification did not confirm the insertion.",
+            "Mock close travel is outside the expected band.",
         )
-    return "completed", "simulated", None, outputs, "Mock verification confirms a simulated insertion."
+    return "completed", "simulated", None, outputs, "Mock close travel is inside the expected band; not proof of retention."
+
+
+def _verify_retention(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    if values["observation_source"] == "unknown":
+        raise InvocationError(
+            "provenance_unknown",
+            "the in-hand observation source is unknown; the verdict cannot be attributed",
+            stage="precondition",
+        )
+    present = values["object_present_after_lift"]
+    slip = bool(values["slip_detected"])
+    if present == "unknown":
+        retention, physical, failure = "unknown", "unknown", _failure(
+            "measurement_missing",
+            "verification",
+            "the object was not observed after the lift",
+        )
+    elif present == "no" or slip:
+        retention, physical, failure = "not_retained", "not_verified", _failure(
+            "slip_detected" if slip else "retention_not_verified",
+            "verification",
+            "slip was observed" if slip else "the object was not observed in the gripper",
+        )
+    else:
+        retention, physical, failure = "retained", "simulated", None
+    outputs = {
+        "retention": retention,
+        "slip_detected": slip,
+        "observation_source": values["observation_source"],
+    }
+    if failure is None:
+        return "completed", physical, None, outputs, "Mock retention verdict is a simulated retained result."
+    return "completed", physical, failure, outputs, f"Mock retention verdict: {retention}."
 
 
 def _retreat(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
-    workspace = _workspace(profile)
     current = values["current"]
     distance = float(values["distance_m"])
     direction = values["direction"]
@@ -200,7 +443,7 @@ def _retreat(skill: dict, binding: dict, profile: dict, values: dict) -> Handler
     sign = -1.0 if direction.startswith("-") else 1.0
     target = dict(current)
     target[axis] = current[axis] + sign * distance
-    if not _inside(target, workspace):
+    if not _inside(target, _workspace(profile)):
         raise InvocationError(
             "retreat_out_of_workspace",
             "retreat target is outside the mock workspace envelope",
@@ -213,9 +456,13 @@ def _retreat(skill: dict, binding: dict, profile: dict, values: dict) -> Handler
 HANDLERS: dict[str, Callable[[dict, dict, dict, dict], HandlerResult]] = {
     "manipulation.pick": _pick,
     "manipulation.transport": _transport,
+    "manipulation.move_to_pose": _move_to_pose,
+    "manipulation.place": _place,
     "precision.align": _align,
     "precision.insert": _insert,
     "verification.verify_insertion": _verify_insertion,
+    "verification.verify_grasp": _verify_grasp,
+    "verification.verify_retention": _verify_retention,
     "recovery.retreat": _retreat,
 }
 

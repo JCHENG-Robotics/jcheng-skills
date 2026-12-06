@@ -36,12 +36,12 @@ def test_chinese_readme_is_a_full_translation() -> None:
 def test_english_and_chinese_readmes_agree_on_core_facts() -> None:
     english = _text("README.md")
     chinese = _text("README.zh-CN.md")
-    for value in ("0.1.0", "Experimental", "L3", "simulated_success"):
+    for value in ("0.2.0", "Experimental", "L3", "simulated_success", "replayed"):
         assert value in english and value in chinese, value
     assert "hardware_access" in english or "Hardware access" in english
     assert "硬件访问" in chinese
     assert "none" in english and "none" in chinese
-    assert "six" in english.lower() and "六个" in chinese
+    assert "ten" in english.lower() and "十个" in chinese
 
 
 def test_changelog_format() -> None:

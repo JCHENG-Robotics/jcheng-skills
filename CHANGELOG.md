@@ -11,6 +11,19 @@ and no production runtime.
 
 ### Added
 
+- PiPER X fixed-cell binding/profile **candidate**
+  (`docs/PIPER_X_BINDING_CANDIDATE.md`,
+  `docs/PIPER_X_PROFILE_CANDIDATE.md`, `profiles/*/candidate.piper_x_cell.yaml`)
+  with per-fact verification, provenance and `unknown_facts`. Not admitted: the
+  v1 mock schemas fix `simulated: true`; `tests/test_piper_candidate.py` pins
+  the admission blocker and the unknowns.
+- Hardware validation protocol and safety admission matrix
+  (`docs/HARDWARE_VALIDATION_PROTOCOL.md`): per-skill steps, preconditions,
+  abort conditions and an evidence record. Not executed; all ten skills are
+  `No` today because the real binding is not admitted.
+- Replay-corpus expansion audit (`docs/REPLAY_CORPUS_EXPANSION.md`): six real
+  candidate sources, none hash-pinnable without inventing an outcome; the
+  corpus stays at 12. Inconclusive, with owners and unblock actions.
 - Generation-1 `(skill_id, version)` multi-version catalog: archived 0.1.0
   definitions under `skills/archive/0.1.0/`, exact resolution and a dedicated
   migration record (`docs/MIGRATION_0_1_TO_0_2.md`). The active definition is

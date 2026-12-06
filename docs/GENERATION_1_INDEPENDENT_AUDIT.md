@@ -25,8 +25,12 @@ interfaces #38 (proposal only), perception #87. SGC is based on merged
 | H-06 0.1→0.2 migration | **Fixed for resolution/migration** | `docs/MIGRATION_0_1_TO_0_2.md`, archived definitions, 10 tests; the v1 result-schema mutation remains a contract note |
 | H-03 side middle band | **Fixed** | optional `band_calibration`; `uncalibrated` returns `unknown`, not `rim_blocked`; test in `tests/test_traditional.py` |
 | H-07 algorithm ownership | **Resolved offline** | `docs/ALGORITHM_OWNERSHIP.md` + 3 reference vectors from perception `9fb3910`; `tests/test_algorithm_conformance.py` at 1e-12 |
-| C-03 / C-04 / C-05 / H-08 / H-10 | **Open, contract-level** | interfaces #38 proposal defines `claim_scope`, per-postcondition results, `ObservationReference`, historical scope and run evidence consistency; not accepted/tagged. The skills runtime cannot adopt it unilaterally |
-| H-05 correlated benchmark samples | **Open, benchmark-level** | The run report records 8 samples / 3 trial groups and calls the result informational; a group-aware suite threshold is not registered |
+| C-03 / C-04 / C-05 / H-08 / H-10 | **Open, contract-level** | interfaces #38 proposal defines `claim_scope`, per-postcondition results, `ObservationReference`, historical scope and run evidence consistency; not accepted/tagged. The skills runtime cannot adopt it unilaterally; the review dossier and §8.1 are in interfaces PR #40 |
+| H-05 correlated benchmark samples | **Fixed at the benchmark level** | benchmark PR #15 adds `sample_unit: trial`, macro per-trial aggregation and a 3-group report; the result stays `inconclusive` because no threshold is registered. The 8 rows are still 3 independent groups |
+| Real PiPER X binding candidate | **Documented, not admitted** | `docs/PIPER_X_BINDING_CANDIDATE.md`, `docs/PIPER_X_PROFILE_CANDIDATE.md`; v1 schemas are mock-only (`simulated: const true`), so the candidate is outside the registry |
+| Hardware validation protocol | **Written, not executed** | `docs/HARDWARE_VALIDATION_PROTOCOL.md`; all ten skills are `No` in the admission matrix because the real binding is not admitted |
+| Replay expansion | **Attempted, Inconclusive** | `docs/REPLAY_CORPUS_EXPANSION.md`; six candidate sources audited, none hash-pinnable without inventing an outcome, corpus stays at 12 |
+| Applications consumer adapter | **Candidate, not wired** | applications PR #35; 12 contract tests; no CLI/supervised/tree import |
 
 ## 1. Audit method
 

@@ -209,4 +209,3 @@ def test_non_finite_pose_list_component_is_rejected(catalog) -> None:
     with pytest.raises(InvocationError) as error:
         prepare_invocation(skill, binding, profile, entry, document, provider)
     assert error.value.code == "input_value"
-

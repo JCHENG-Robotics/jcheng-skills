@@ -217,4 +217,3 @@ def test_a_record_of_a_replay_is_rejected(catalog) -> None:
     assert result["status"] == "rejected"
     assert result["failure"]["code"] == "replay_record_invalid"
     assert "not an independent observation" in result["failure"]["message"]
-

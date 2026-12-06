@@ -19,9 +19,9 @@ JCR reference names the modeled assembly only.
 
 | Binding | Embodiment | Roles | Skills |
 |---|---|---|---|
-| `binding.mock.armpi5` | `JCR-MMR-001` | arm, gripper | All six |
-| `binding.mock.piper6` | `JCR-MMR-003` | arm, gripper | All six |
-| `binding.mock.armpi_arm_only` | `JCR-MMR-001` | arm | align, verify_insertion, retreat |
+| `binding.mock.armpi5` | `JCR-MMR-001` | arm, gripper | All ten |
+| `binding.mock.piper6` | `JCR-MMR-003` | arm, gripper | All ten |
+| `binding.mock.armpi_arm_only` | `JCR-MMR-001` | arm | move_to_pose, align, verify_insertion, verify_grasp, verify_retention, retreat |
 
 The arm-only binding exists to prove that capability matching rejects grasp and
 insert skills when the gripper role is absent. It is not a second device and

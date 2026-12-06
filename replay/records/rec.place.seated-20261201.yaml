@@ -1,0 +1,57 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.place.seated-20261201
+recorded_at: '2026-12-01T05:30:00+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: manipulation.place
+  version: 0.1.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-system session record
+  stamp_s: 1796103000
+  age_ms: 100
+  valid: true
+inputs:
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value:
+      x: 0.206
+      y: 0.0145
+      z: 0.007
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  object_height_m:
+    type: scalar
+    unit: m
+    value: 0.017
+  release_mode:
+    type: enum
+    unit: enum
+    value: open_and_retreat
+recorded:
+  execution: completed
+  physical: verified
+  status: succeeded
+  failure: null
+  outputs:
+    target:
+      x: 0.206
+      y: 0.0145
+      z: 0.007
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    release_state: open
+    placement_state: observed_released
+  evidence_class: hardware
+  note: The box was seated in the printed frame in one supervised trial; not repeatability.
+provenance:
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+  note: The after_place overlay shows the box seated; a single trial.

@@ -38,11 +38,22 @@
         "additionalProperties": false,
         "required": ["type", "unit", "value"],
         "properties": {
-          "type": {"enum": ["pose", "scalar", "boolean", "enum", "text"]},
+          "type": {"enum": ["pose", "pose_list", "scalar", "scalar_list", "boolean", "enum", "text"]},
           "unit": {"enum": ["m", "rad", "m/s", "rad/s", "s", "kg", "N", "ratio", "count", "boolean", "enum", "text"]},
           "frame": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
           "value": {}
         }
+      }
+    },
+    "replay": {
+      "description": "Replay provenance supplied by the replay CLI. A normal provider ignores it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record", "record_sha256"],
+      "properties": {
+        "record": {"type": "object"},
+        "record_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "dataset_id": {"type": "string", "minLength": 1}
       }
     }
   }

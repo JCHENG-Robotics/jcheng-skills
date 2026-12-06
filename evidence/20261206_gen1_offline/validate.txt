@@ -1,0 +1,11 @@
+validated 10 skill(s), 3 provider(s), 3 binding(s), 0 errors
+manipulation.pick	0.2.0	manipulation	experimental	Unverified	skills/manipulation/pick.yaml
+manipulation.transport	0.2.0	manipulation	experimental	Unverified	skills/manipulation/transport.yaml
+manipulation.move_to_pose	0.1.0	manipulation	experimental	Unverified	skills/manipulation/move_to_pose.yaml
+manipulation.place	0.1.0	manipulation	experimental	Unverified	skills/manipulation/place.yaml
+precision.align	0.2.0	precision	experimental	Unverified	skills/precision/align.yaml
+precision.insert	0.2.0	precision	experimental	Unverified	skills/precision/insert.yaml
+verification.verify_insertion	0.2.0	verification	experimental	Unverified	skills/verification/verify_insertion.yaml
+verification.verify_grasp	0.1.0	verification	experimental	Unverified	skills/verification/verify_grasp.yaml
+verification.verify_retention	0.1.0	verification	experimental	Unverified	skills/verification/verify_retention.yaml
+recovery.retreat	0.1.0	recovery	experimental	Unverified	skills/recovery/retreat.yaml

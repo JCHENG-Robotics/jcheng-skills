@@ -1,23 +1,33 @@
 schema_version: jcheng.skill.invocation.v1
 invocation_id: align.armpi5.inside-tolerance
-skill: {id: precision.align, version: 0.1.0}
+skill: {id: precision.align, version: 0.2.0}
 binding: binding.mock.armpi5
 observation:
-  source: jcheng-perception scene_state
+  source: operator annotation
   stamp_s: 1764892800.0
   age_ms: 45
   valid: true
 inputs:
-  current:
-    type: pose
+  tray_points:
+    type: pose_list
     unit: m
     frame: cell
-    value: {x: 0.1505, y: 0.0004, z: 0.10, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
-  target:
-    type: pose
+    value:
+      - {x: 0.150, y: -0.043, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.250, y: -0.043, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.250, y: 0.043, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.150, y: 0.043, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.200, y: 0.000, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  slot_points:
+    type: pose_list
     unit: m
     frame: cell
-    value: {x: 0.15, y: 0.0, z: 0.10, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+    value:
+      - {x: 0.1505, y: -0.0428, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.2505, y: -0.0428, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.2505, y: 0.0432, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.1505, y: 0.0432, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+      - {x: 0.2005, y: 0.0002, z: 0.100, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
   position_tolerance_m:
     type: scalar
     unit: m
@@ -26,3 +36,11 @@ inputs:
     type: scalar
     unit: rad
     value: 0.01
+  point_source:
+    type: enum
+    unit: enum
+    value: operator_annotation
+  correspondence:
+    type: enum
+    unit: enum
+    value: nearest_cyclic

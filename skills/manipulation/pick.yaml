@@ -1,18 +1,19 @@
 schema_version: jcheng.skill.definition.v1
 id: manipulation.pick
-version: 0.1.0
+version: 0.2.0
 title: Pick
 category: manipulation
 description: >-
   Acquire one declared object at an observed pose and close the end effector on
-  it. The skill ends when the grasp is established or when the provider reports
-  that it cannot establish one. It does not lift, transport or place.
+  it. The skill ends when the close command completes or the provider reports
+  that it cannot close on the object. A close command is not a physical grasp:
+  grasp verification is the separate verification.verify_grasp skill.
 lifecycle: experimental
 verification: Unverified
 provenance:
   author: JCHENG Robotics
   created: 2026-12-05
-  updated: 2026-12-05
+  updated: 2026-12-06
   source_kind: design
   sources:
     - kind: internal_design
@@ -28,7 +29,7 @@ intent:
   includes:
     - approach the supplied grasp pose
     - close the end effector to the declared width
-    - report whether a grasp was physically established
+    - report the commanded close state and leave physical grasp verification to verification.verify_grasp
   excludes:
     - lifting or transporting the object
     - choosing the object or its pose
@@ -124,7 +125,8 @@ postconditions:
   - id: grasp_established
     description: A closed grasp on the declared object is physically established.
     physical: true
-    verification: provider
+    verification: verification_skill
+    verify_skill: verification.verify_grasp
 authority:
   execution: jcheng-system
   motion_authority: none
@@ -149,7 +151,7 @@ failure_taxonomy:
     retry: never
   - code: grasp_not_verified
     category: physical
-    description: The provider could not establish that an object is held.
+    description: The separate grasp verification did not confirm the close travel.
     retry: manual_only
 recovery_policy:
   auto_retry: never
@@ -159,8 +161,9 @@ recovery_policy:
     - reobserve
     - operator_recovery
 verification_policy:
-  mode: provider
+  mode: verification_skill
   required_for_success: true
+  verify_skill: verification.verify_grasp
 providers:
   implemented:
     - mock.geometric

@@ -2,7 +2,7 @@ schema_version: jcheng.skill.provider_registry.v1
 providers:
   - id: mock.geometric
     kind: mock
-    version: 0.1.0
+    version: 0.2.0
     description: >-
       Deterministic geometric mock. It checks the declared capability envelope,
       input units and frames, and predicts an outcome without a device, gateway,
@@ -12,9 +12,13 @@ providers:
     supported_skills:
       - manipulation.pick
       - manipulation.transport
+      - manipulation.move_to_pose
+      - manipulation.place
       - precision.align
       - precision.insert
       - verification.verify_insertion
+      - verification.verify_grasp
+      - verification.verify_retention
       - recovery.retreat
     authority:
       motion_authority: none
@@ -23,3 +27,54 @@ providers:
       module: jcheng_skills.providers
       entrypoint: run
     evidence_level: L1
+  - id: traditional.geometric
+    kind: traditional
+    version: 0.1.0
+    description: >-
+      Deterministic offline geometry. It reproduces the ecosystem's five-point
+      rigid alignment, the slot clearance admission and the close-travel and
+      side-contour seating classifiers from supplied measurements. It has no
+      device, gateway, DDS participant or motion executor, and it never claims
+      a physical action it did not observe.
+    simulated: false
+    requires_hardware: false
+    supported_skills:
+      - precision.align
+      - precision.insert
+      - verification.verify_insertion
+      - verification.verify_grasp
+    authority:
+      motion_authority: none
+      holds_lease: false
+    implementation:
+      module: jcheng_skills.traditional
+      entrypoint: run
+    evidence_level: L2
+  - id: replay.recorded
+    kind: replay
+    version: 0.1.0
+    description: >-
+      Hash-pinned replay of recorded skill invocations and outcomes. It
+      reconstructs the invocation, checks the record and dataset digests, and
+      returns a replayed result whose evidence class is replay. A replay is
+      never a new hardware experiment and never becomes succeeded.
+    simulated: false
+    requires_hardware: false
+    supported_skills:
+      - manipulation.pick
+      - manipulation.transport
+      - manipulation.move_to_pose
+      - manipulation.place
+      - precision.align
+      - precision.insert
+      - verification.verify_insertion
+      - verification.verify_grasp
+      - verification.verify_retention
+      - recovery.retreat
+    authority:
+      motion_authority: none
+      holds_lease: false
+    implementation:
+      module: jcheng_skills.replay
+      entrypoint: run
+    evidence_level: L4

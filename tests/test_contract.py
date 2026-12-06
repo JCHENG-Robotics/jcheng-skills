@@ -59,7 +59,7 @@ def test_version_matches_package_project_and_manifest() -> None:
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     manifest = yaml.safe_load((ROOT / "capability.yaml").read_text(encoding="utf-8"))
-    assert version == __version__ == project["project"]["version"] == manifest["version"] == "0.1.0"
+    assert version == __version__ == project["project"]["version"] == manifest["version"] == "0.2.0"
 
 
 def test_capability_manifest_is_canonical_offline() -> None:
@@ -67,7 +67,7 @@ def test_capability_manifest_is_canonical_offline() -> None:
     assert manifest == {
         "schema_version": 1,
         "name": "jcheng-skills",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "contract": {
             "interfaces": ">=0.8,<0.9",
             "contract_hash": (
@@ -130,12 +130,16 @@ def test_registry_lists_exactly_the_reference_skills() -> None:
     assert [entry["id"] for entry in registry["skills"]] == [
         "manipulation.pick",
         "manipulation.transport",
+        "manipulation.move_to_pose",
+        "manipulation.place",
         "precision.align",
         "precision.insert",
         "verification.verify_insertion",
+        "verification.verify_grasp",
+        "verification.verify_retention",
         "recovery.retreat",
     ]
-    assert {entry["version"] for entry in registry["skills"]} == {"0.1.0"}
+    assert {entry["version"] for entry in registry["skills"]} == {"0.1.0", "0.2.0"}
     assert {entry["verification"] for entry in registry["skills"]} == {"Unverified"}
 
 

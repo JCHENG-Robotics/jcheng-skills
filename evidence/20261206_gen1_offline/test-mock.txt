@@ -1,0 +1,88 @@
+-- manipulation.pick / binding.mock.armpi5
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock grasp geometry satisfied; no motion was commanded.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001
+-- manipulation.pick / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock grasp geometry satisfied; no motion was commanded.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- manipulation.transport / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock transport path is inside the fixture envelope.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- manipulation.move_to_pose / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock pose request is inside the fixture envelope; no motion was commanded.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- manipulation.place / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock release geometry satisfied; seating is not assessed.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- precision.align / binding.mock.armpi5
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock alignment is inside tolerance; no motion was commanded.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001
+-- precision.insert / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock insertion is inside the derived clearance.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- verification.verify_insertion / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock depth verdict is a simulated seated result.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- verification.verify_grasp / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock close travel is inside the expected band; not proof of retention.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- verification.verify_retention / binding.mock.piper6
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock retention verdict is a simulated retained result.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- recovery.retreat / binding.mock.armpi5
+status: simulated_success
+simulated: true
+evidence: mock
+execution: completed  physical: simulated
+auto_retry: false
+reason: Mock retreat pose is inside the fixture envelope.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001

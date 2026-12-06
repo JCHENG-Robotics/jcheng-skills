@@ -31,10 +31,39 @@ def _pose(value: Any, name: str) -> None:
         raise InvocationError("input_value", f"{name}: quaternion norm {norm:.6f} is not 1")
 
 
+def _items(declaration: dict, value: Any, name: str) -> list:
+    if not isinstance(value, list):
+        raise InvocationError("input_value", f"{name}: expected a list")
+    minimum = declaration.get("min_items")
+    maximum = declaration.get("max_items")
+    if minimum is not None and len(value) < minimum:
+        raise InvocationError("input_value", f"{name}: {len(value)} item(s) is below {minimum}")
+    if maximum is not None and len(value) > maximum:
+        raise InvocationError("input_value", f"{name}: {len(value)} item(s) is above {maximum}")
+    return value
+
+
 def _value(declaration: dict, value: Any, name: str) -> None:
     kind = declaration["type"]
     if kind == "pose":
         _pose(value, name)
+        return
+    if kind == "pose_list":
+        for index, item in enumerate(_items(declaration, value, name)):
+            _pose(item, f"{name}[{index}]")
+        return
+    if kind == "scalar_list":
+        for index, item in enumerate(_items(declaration, value, name)):
+            if not _finite(item):
+                raise InvocationError("input_value", f"{name}[{index}]: expected a finite number")
+            if "minimum" in declaration and item < declaration["minimum"]:
+                raise InvocationError(
+                    "input_value", f"{name}[{index}]: {item} is below {declaration['minimum']}"
+                )
+            if "maximum" in declaration and item > declaration["maximum"]:
+                raise InvocationError(
+                    "input_value", f"{name}[{index}]: {item} is above {declaration['maximum']}"
+                )
         return
     if kind == "scalar":
         if not _finite(value):

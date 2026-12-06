@@ -1,6 +1,6 @@
 schema_version: jcheng.skill.invocation.v1
 invocation_id: pick.piper6.wide-object
-skill: {id: manipulation.pick, version: 0.1.0}
+skill: {id: manipulation.pick, version: 0.2.0}
 binding: binding.mock.piper6
 observation:
   source: jcheng-perception scene_state

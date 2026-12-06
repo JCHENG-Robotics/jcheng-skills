@@ -1,6 +1,6 @@
 schema_version: jcheng.skill.invocation.v1
 invocation_id: insert.piper6.clearance-ok
-skill: {id: precision.insert, version: 0.1.0}
+skill: {id: precision.insert, version: 0.2.0}
 binding: binding.mock.piper6
 observation:
   source: jcheng-perception scene_state
@@ -18,6 +18,22 @@ inputs:
     unit: m
     frame: cell
     value: {x: 0.15, y: 0.0, z: 0.096, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  slot_length_m:
+    type: scalar
+    unit: m
+    value: 0.130
+  slot_width_m:
+    type: scalar
+    unit: m
+    value: 0.088
+  object_length_m:
+    type: scalar
+    unit: m
+    value: 0.128
+  object_width_m:
+    type: scalar
+    unit: m
+    value: 0.086
   insertion_depth_m:
     type: scalar
     unit: m
@@ -26,11 +42,3 @@ inputs:
     type: scalar
     unit: m
     value: 0.020
-  clearance_m:
-    type: scalar
-    unit: m
-    value: 0.001
-  residual_m:
-    type: scalar
-    unit: m
-    value: 0.0004

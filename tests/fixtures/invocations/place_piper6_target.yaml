@@ -1,0 +1,23 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: place.piper6.target
+skill: {id: manipulation.place, version: 0.1.0}
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception scene_state
+  stamp_s: 1764892800.0
+  age_ms: 65
+  valid: true
+inputs:
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value: {x: 0.22, y: 0.02, z: 0.06, qw: 1.0, qx: 0.0, qy: 0.0, qz: 0.0}
+  object_height_m:
+    type: scalar
+    unit: m
+    value: 0.017
+  release_mode:
+    type: enum
+    unit: enum
+    value: open_and_retreat

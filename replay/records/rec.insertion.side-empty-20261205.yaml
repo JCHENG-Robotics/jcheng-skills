@@ -1,0 +1,58 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.insertion.side-empty-20261205
+recorded_at: '2026-12-05T13:48:19+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: verification.verify_insertion
+  version: 0.2.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception side-view measurement
+  stamp_s: 1796478499
+  age_ms: 120
+  valid: true
+inputs:
+  verification_mode:
+    type: enum
+    unit: enum
+    value: side_contour
+  measurement_source:
+    type: enum
+    unit: enum
+    value: side_view
+  contour_drop_px:
+    type: scalar
+    unit: count
+    value: 0.0
+  seated_min_drop_px:
+    type: scalar
+    unit: count
+    value: 54.0
+  empty_max_drop_px:
+    type: scalar
+    unit: count
+    value: 15.0
+recorded:
+  execution: completed
+  physical: not_verified
+  status: failed
+  failure:
+    code: insertion_slot_empty
+    stage: verification
+    message: contour drop 0 px is at or below the empty bound
+  outputs:
+    verdict: empty
+    verification_mode: side_contour
+    depth_error_m: 0.0
+    contour_drop_px: 0.0
+    lateral_assessed: false
+  evidence_class: hardware
+  note: 'side_slot_check.py reports max contour delta 0 px: nothing is over the plate.'
+provenance:
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+  local_source_path: servo_session/runs_20261205/side_empty.png
+  local_source_sha256: sha256:d048b9715de2bd0b9435f91d013c3cdeefe1c521c81c924bdd4b15a974fcc5af
+  capture: python3 scripts/side_slot_check.py --image side_empty.png --reference servo_session/runs_20261205/side_ref.json
+  note: Drop is the script's coverage() output against the empty-slot reference; px_per_mm 2.6484.

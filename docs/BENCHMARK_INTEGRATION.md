@@ -1,7 +1,8 @@
 # Benchmark integration
 
-> Status: **not started**, 2026-12-05. No suite, sample, threshold or result
-> exists in this repository.
+> Status: **input ready, no suite**, 2026-12-06. Twelve replay records and a
+> deterministic regression report exist; no benchmark suite, sample, threshold
+> or ecosystem result exists in this repository.
 
 ## 1. Boundary
 
@@ -13,16 +14,29 @@ choose a sample size, set a business threshold or report a success rate.
 A skill result is an input to a future suite, not an ecosystem result. A mock
 result is a fixture, not a sample.
 
-## 2. What v0.1.0 does not have
+## 2. What v0.2.0 has and does not have
 
-- No benchmark suite or suite ID.
-- No sample set, recorded run or baseline.
-- No metric, threshold or acceptance target.
-- No report and no claim of a measured success rate.
-- No cross-device comparison.
+Has:
 
-`ACCEPTANCE.md` reports only L0/L1 gate results for this repository; it does not
-make an ecosystem measurement claim.
+- Twelve hash-pinned historical records and a `replay-report.v1` regression
+  report (8 match, 0 regression, 4 incomparable on the traditional provider).
+- A fixed metric vocabulary in
+  [SKILL_VALIDATION_PROTOCOL.md](SKILL_VALIDATION_PROTOCOL.md): success rate,
+  physical verification rate, false success rate, latency, position/orientation
+  error, failure detection rate, unknown rate, replay regression rate,
+  cross-embodiment adaptation cost and definition reuse rate.
+
+Does not have:
+
+- A benchmark suite or suite ID in `jcheng-benchmark`.
+- A sample set, recorded run or baseline for a physical skill.
+- A metric threshold or acceptance target owned by a suite.
+- A report that claims a measured hardware success rate.
+- A cross-device comparison.
+
+`ACCEPTANCE.md` reports L0/L1/L2/L4 offline results for this repository; it
+does not make an ecosystem measurement claim. A replay report is an input to a
+suite, not a suite result.
 
 ## 3. What a future suite would need
 
@@ -42,6 +56,8 @@ Before a suite can consume a skill:
    fingerprint.
 7. A failure policy: rejected, failed and unknown results are counted, not
    dropped.
+8. A pre-registered sample size and threshold; an underpowered or incomparable
+   run is `Inconclusive`, not a pass.
 
 ## 4. Comparisons that would become possible
 

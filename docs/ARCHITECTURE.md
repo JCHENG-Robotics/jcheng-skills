@@ -1,14 +1,17 @@
 # Architecture
 
-> Status: **v0.1.0** as of 2026-12-05. Offline, file-based and fail-closed.
+> Status: **v0.2.0** as of 2026-12-06. Offline, file-based and fail-closed.
 
 ## 1. Purpose and trust boundary
 
-The library answers two questions:
+The library answers three questions:
 
 1. *Is this skill declaration structurally valid, internally consistent and
    compatible with this binding?*
-2. *What would a deterministic geometric mock report for this invocation?*
+2. *What does a deterministic mock, a traditional offline algorithm or a
+   hash-pinned historical record report for this invocation?*
+3. *Can an applications consumer resolve, invoke and classify one skill with a
+   fail-closed unknown, timeout or cancellation?*
 
 It does **not** answer whether a skill is safe, physically feasible, accurate or
 effective on a robot. Those questions belong to `jcheng-system`,
@@ -19,6 +22,7 @@ registry/*.yaml
 skills/**/*.yaml
 profiles/embodiments/*.yaml
 profiles/bindings/*.yaml
+replay/records/*.yaml + replay/manifest.yaml
 schemas/*.schema.json
         │
         ▼
@@ -35,11 +39,15 @@ relationship validation ── unique IDs, path containment, registry agreement,
         │
         └──▶ invocation validation ── type, unit, frame, observation age
                     │
-                    ▼
-             mock provider (geometric, deterministic)
+                    ├──▶ mock provider (geometric, deterministic)
+                    ├──▶ traditional provider (offline geometry)
+                    └──▶ replay provider (hash-pinned historical record)
                     │
                     ▼
              result classification ── execution != physical, no auto-retry
+                    │
+                    ├──▶ applications consumer port ── resolve, invoke, fail closed
+                    └──▶ replay regression report ── match / regression / inconclusive
                     │
                     ▼
              text / JSON report + exit code
@@ -53,17 +61,21 @@ DDS initialisation, device path, gateway call or executor.
 | Component | Module | Responsibility |
 |---|---|---|
 | Strict loader | `src/jcheng_skills/loader.py` | Read YAML/JSON, reject duplicate mapping keys, normalise implicit dates |
-| Schema layer | `src/jcheng_skills/schema.py` | Load the eight v1 schemas, check them, validate one document with path-qualified errors |
+| Schema layer | `src/jcheng_skills/schema.py` | Load the eleven v1 schemas, check them, validate one document with path-qualified errors |
 | Report model | `src/jcheng_skills/model.py` | Immutable issue, summary and compatibility types |
 | Registry | `src/jcheng_skills/registry.py` | Load every registered document, enforce relationships and provider coverage, collect summaries |
 | Capability matcher | `src/jcheng_skills/capability.py` | Match roles, capabilities, numeric measures, units and frames; add a simulated notice |
 | Binding helpers | `src/jcheng_skills/bindings.py` | Load skills, bindings and mock profiles; resolve frames |
 | Invocation validation | `src/jcheng_skills/validation.py` | Enforce input presence, type, unit, frame, value range and observation freshness |
 | Results | `src/jcheng_skills/results.py` | Classify execution/physical pairs, validate result consistency, never auto-retry |
-| Mock provider | `src/jcheng_skills/providers.py` | Deterministic geometry for the six reference skills |
+| Mock provider | `src/jcheng_skills/providers.py` | Deterministic geometry for the ten reference skills |
+| Traditional provider | `src/jcheng_skills/traditional.py` | Five-point rigid fit, clearance admission, depth/side verdicts, close-travel band; standard library only |
+| Replay provider | `src/jcheng_skills/replay.py` | Record format, canonical hash, `replayed` result, regression comparison and report |
+| Provider map | `src/jcheng_skills/provider_modules.py` | Static allow-list of provider modules; no dynamic import |
+| Consumer port | `src/jcheng_skills/consumer.py` | Resolve, invoke, validate and fail closed for applications; no orchestration |
 | Evidence | `src/jcheng_skills/evidence.py` | Hash-check local evidence, shape-check external commit pins, enforce claim levels |
 | Hashing | `src/jcheng_skills/hashing.py` | Canonical, timestamp-independent document hashes |
-| CLI | `src/jcheng_skills/cli.py` | `validate`, `list`, `show`, `explain`, `compatibility`, `test-mock` |
+| CLI | `src/jcheng_skills/cli.py` | `validate`, `list`, `show`, `explain`, `compatibility`, `test-mock`, `test-provider`, `replay` |
 
 ## 3. Validation order
 
@@ -82,8 +94,9 @@ DDS initialisation, device path, gateway call or executor.
    6. local evidence must exist, stay inside the repository and match its hash;
    7. the declared verification level must be supported by evidence;
    8. a mock-only skill must stay `Unverified`.
-4. For each provider entry: unique ID, mock contract, no hardware, a known
-   implementation and a real handler for every supported skill.
+4. For each provider entry: unique ID, admitted kind (mock/traditional/replay),
+   the kind's contract, no hardware, a registered implementation module and a
+   real handler for every supported skill.
 5. For each binding: unique ID, exact path, profile existence, JCR reference
    agreement, role availability, frame coverage and capability matching for
    every declared skill.
@@ -105,6 +118,9 @@ cascades into misleading secondary messages.
 - A unit mismatch is an error; no implicit conversion is performed.
 - A stale or invalid observation is a rejection before execution.
 - A mock provider may not claim a real success.
+- A traditional provider may not claim a physical action it did not observe.
+- A replay result is `replayed`, never `succeeded`, and never a new execution.
+- A tampered replay record or manifest hash is an error.
 - The validator never rewrites, formats or "repairs" an input document.
 
 ## 5. Determinism

@@ -1,0 +1,60 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.place.tray-failed-20261201
+recorded_at: '2026-12-01T10:40:00+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: manipulation.place
+  version: 0.1.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-system session record
+  stamp_s: 1796121600
+  age_ms: 200
+  valid: true
+inputs:
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value:
+      x: 0.1990806
+      y: 0.0004376
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  object_height_m:
+    type: scalar
+    unit: m
+    value: 0.017
+  release_mode:
+    type: enum
+    unit: enum
+    value: open_and_retreat
+recorded:
+  execution: completed
+  physical: not_verified
+  status: failed
+  failure:
+    code: placement_not_verified
+    stage: verification
+    message: the tray missed the slot; the place was not seated
+  outputs:
+    target:
+      x: 0.1990806
+      y: 0.0004376
+      z: 0.0048
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    release_state: open
+    placement_state: observed_released
+  evidence_class: hardware
+  note: The place command returned COMPLETED but the tray did not seat; the failure stays failed.
+provenance:
+  source_repo: jcheng-system
+  source_commit: 1a960f113d9d032241a244e41c2d67ab76402610
+  source_path: deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+  note: 'Session place2.json: status completed, return_code 0; the visual check shows the tray missed the slot.'

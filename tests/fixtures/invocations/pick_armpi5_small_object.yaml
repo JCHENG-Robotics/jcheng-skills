@@ -1,6 +1,6 @@
 schema_version: jcheng.skill.invocation.v1
 invocation_id: pick.armpi5.small-object
-skill: {id: manipulation.pick, version: 0.1.0}
+skill: {id: manipulation.pick, version: 0.2.0}
 binding: binding.mock.armpi5
 observation:
   source: operator measurement

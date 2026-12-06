@@ -14,9 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_SKILLS = [
     "manipulation.pick",
     "manipulation.transport",
+    "manipulation.move_to_pose",
+    "manipulation.place",
     "precision.align",
     "precision.insert",
     "verification.verify_insertion",
+    "verification.verify_grasp",
+    "verification.verify_retention",
     "recovery.retreat",
 ]
 
@@ -32,13 +36,17 @@ def _codes(report) -> set[str]:
 def test_shipped_registry_is_complete(catalog) -> None:
     assert catalog.ok
     assert [summary.id for summary in catalog.report.skills] == EXPECTED_SKILLS
-    assert [summary.id for summary in catalog.report.providers] == ["mock.geometric"]
+    assert [summary.id for summary in catalog.report.providers] == [
+        "mock.geometric",
+        "traditional.geometric",
+        "replay.recorded",
+    ]
     assert [summary.id for summary in catalog.report.bindings] == [
         "binding.mock.armpi5",
         "binding.mock.piper6",
         "binding.mock.armpi_arm_only",
     ]
-    assert {summary.version for summary in catalog.report.skills} == {"0.1.0"}
+    assert {summary.version for summary in catalog.report.skills} == {"0.1.0", "0.2.0"}
     assert {summary.verification for summary in catalog.report.skills} == {"Unverified"}
 
 
@@ -79,7 +87,7 @@ def test_missing_definition_fails(repo: Path) -> None:
 def test_registry_definition_version_mismatch_fails(repo: Path) -> None:
     path = repo / "skills" / "manipulation" / "pick.yaml"
     document = load_yaml(path)
-    document["version"] = "0.2.0"
+    document["version"] = "0.3.0"
     _write(path, document)
     report = load_catalog(repo).report
     assert "profile.registry_mismatch" in _codes(report)
@@ -157,11 +165,45 @@ def test_mock_skill_cannot_claim_verification(repo: Path) -> None:
     assert "skill.mock_verification" in _codes(report)
 
 
-def test_non_mock_provider_is_not_admitted(repo: Path) -> None:
+def test_learned_provider_is_not_admitted(repo: Path) -> None:
     path = repo / "registry" / "providers.yaml"
     document = load_yaml(path)
-    document["providers"][0]["kind"] = "traditional"
-    document["providers"][0]["simulated"] = False
+    document["providers"].append(
+        {
+            "id": "learned.act",
+            "kind": "learned",
+            "version": "0.1.0",
+            "description": "A learned provider declaration used to check the admission guard.",
+            "simulated": False,
+            "requires_hardware": False,
+            "supported_skills": ["manipulation.pick"],
+            "authority": {"motion_authority": "none", "holds_lease": False},
+            "implementation": {"module": "jcheng_skills.providers", "entrypoint": "run"},
+            "evidence_level": "L3",
+        }
+    )
     _write(path, document)
     report = load_catalog(repo).report
     assert "provider.not_admitted" in _codes(report)
+
+
+def test_traditional_provider_without_a_handler_fails(repo: Path) -> None:
+    path = repo / "registry" / "providers.yaml"
+    document = load_yaml(path)
+    document["providers"].append(
+        {
+            "id": "traditional.missing",
+            "kind": "traditional",
+            "version": "0.1.0",
+            "description": "A runner that declares a skill it does not implement.",
+            "simulated": False,
+            "requires_hardware": False,
+            "supported_skills": ["manipulation.pick"],
+            "authority": {"motion_authority": "none", "holds_lease": False},
+            "implementation": {"module": "jcheng_skills.traditional", "entrypoint": "run"},
+            "evidence_level": "L2",
+        }
+    )
+    _write(path, document)
+    report = load_catalog(repo).report
+    assert "provider.skill_unimplemented" in _codes(report)

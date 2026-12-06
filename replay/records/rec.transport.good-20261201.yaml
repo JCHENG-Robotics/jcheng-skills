@@ -1,0 +1,65 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.transport.good-20261201
+recorded_at: '2026-12-01T05:30:00+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: manipulation.transport
+  version: 0.2.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-system session record
+  stamp_s: 1796103000
+  age_ms: 100
+  valid: true
+inputs:
+  start:
+    type: pose
+    unit: m
+    frame: cell
+    value:
+      x: 0.2094
+      y: 0.1288
+      z: 0.1
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  goal:
+    type: pose
+    unit: m
+    frame: cell
+    value:
+      x: 0.206
+      y: 0.0145
+      z: 0.1
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  retention_source:
+    type: enum
+    unit: enum
+    value: operator
+recorded:
+  execution: completed
+  physical: verified
+  status: succeeded
+  failure: null
+  outputs:
+    midpoint:
+      x: 0.2077
+      y: 0.07165
+      z: 0.1
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    path_length_m: 0.1143
+    retention_source: operator
+  evidence_class: hardware
+  note: Held-object transport inside the single supervised pick/place trial; not repeatability.
+provenance:
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+  note: One supervised trial; the object was held by the operator-confirmed grasp.

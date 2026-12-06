@@ -1,0 +1,53 @@
+schema_version: jcheng.skill.replay_record.v1
+record_id: rec.pick.good-grasp-20261201
+recorded_at: '2026-12-01T05:30:00+00:00'
+dataset_id: gen1.replay.20261206
+skill:
+  id: manipulation.pick
+  version: 0.2.0
+binding: binding.mock.piper6
+observation:
+  source: jcheng-system session record
+  stamp_s: 1796103000
+  age_ms: 100
+  valid: true
+inputs:
+  target:
+    type: pose
+    unit: m
+    frame: cell
+    value:
+      x: 0.2094
+      y: 0.1288
+      z: 0.017
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+  grasp_width_m:
+    type: scalar
+    unit: m
+    value: 0.086
+recorded:
+  execution: completed
+  physical: verified
+  status: succeeded
+  failure: null
+  outputs:
+    target:
+      x: 0.2094
+      y: 0.1288
+      z: 0.017
+      qw: 1.0
+      qx: 0.0
+      qy: 0.0
+      qz: 0.0
+    grasp_width_m: 0.086
+    grasp_state: closed
+  evidence_class: hardware
+  note: One supervised grasp after an operator jaw offset; 58.1 mm close, lifted and seated. Not repeatability.
+provenance:
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+  note: One supervised trial; the box pose was operator-supplied.

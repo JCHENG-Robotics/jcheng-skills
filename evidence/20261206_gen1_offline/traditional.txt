@@ -1,0 +1,34 @@
+-- precision.align / binding.mock.armpi5
+status: succeeded
+simulated: false
+evidence: offline
+execution: completed  physical: verified
+auto_retry: false
+reason: Five-point rigid fit is inside tolerance; shapes are operator_annotation; this is a measurement verdict, not a robot motion.
+binding: binding.mock.armpi5 embodiment=JCR-MMR-001
+-- verification.verify_insertion / binding.mock.piper6
+status: succeeded
+simulated: false
+evidence: offline
+execution: completed  physical: verified
+auto_retry: false
+reason: Depth 0.010000 m is within 0.001000 m of the expected 0.010000 m.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- verification.verify_grasp / binding.mock.piper6
+status: succeeded
+simulated: false
+evidence: offline
+execution: completed  physical: verified
+auto_retry: false
+reason: Close travel 0.0581 m is within 0.0013 m of the expected 0.0581 m; this is consistent with the object, not proof of retention.
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+-- precision.insert (expected unknown)
+status: unknown
+simulated: false
+evidence: offline
+execution: completed  physical: not_assessed
+auto_retry: false
+reason: Geometry admits the plan, but no motion or physical outcome was observed; manual execution is required.
+failure: physical_outcome_not_observed (verification): geometric admission passed; the offline provider did not execute or observe the insertion
+binding: binding.mock.piper6 embodiment=JCR-MMR-003
+insert exit=1

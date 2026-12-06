@@ -1,7 +1,8 @@
 # Provider contract
 
-> Status: **v0.1.0** as of 2026-12-05. One provider is implemented: the
-> deterministic mock. The other kinds are declared strategies, not code.
+> Status: **v0.2.0** as of 2026-12-06. Three providers are implemented: the
+> deterministic mock, a traditional offline geometry provider and a hash-pinned
+> replay provider. Learned and hybrid are declared strategies, not code.
 
 ## 1. What a provider is
 
@@ -18,17 +19,17 @@ A provider:
 - never acquires a lease, opens a device, calls a gateway, publishes a message
   or becomes a second motion origin;
 - never silently converts units or frames;
-- never upgrades a mock or offline outcome to a physical claim.
+- never upgrades a mock, offline or replay outcome to a physical claim.
 
 ## 2. Provider kinds
 
-| Kind | Method | Evidence class | Admitted in v0.1.0 |
+| Kind | Method | Evidence class | Admitted in v0.2.0 |
 |---|---|---|---|
-| `traditional` | Deterministic geometry, planning or control | Offline or hardware | No — needs a reviewed runner and evidence |
+| `mock` | Deterministic geometric fixture | Mock | Yes — `mock.geometric` |
+| `traditional` | Deterministic geometry from supplied measurements | Offline | Yes — `traditional.geometric` |
+| `replay` | Read a hash-pinned historical invocation/outcome pair | Replay | Yes — `replay.recorded` |
 | `learned` | A trained policy (for example ACT, SmolVLA, pi0.5) | Replay or hardware | No — needs model provenance and a policy contract |
 | `hybrid` | Learned decision plus deterministic feedback control | Replay or hardware | No — needs both parent contracts |
-| `mock` | Deterministic geometric fixture | Mock | Yes — `mock.geometric` |
-| `replay` | Replay a recorded invocation/result pair | Replay | No — needs a provenance format and a recorded set |
 
 Declaring a planned kind in a skill's `providers.planned_kinds` is a roadmap
 statement. It creates no provider, no code and no capability.
@@ -45,15 +46,16 @@ Each entry declares:
 | `kind` | One of the five kinds |
 | `version` | SemVer |
 | `description` | What the provider does and does not do |
-| `simulated` | True for a mock; a mock may not be non-simulated |
-| `requires_hardware` | Must be false in v0.1.0 |
-| `supported_skills` | Every ID must have a handler |
+| `simulated` | True for a mock only; traditional and replay are not simulated |
+| `requires_hardware` | Must be false: the repository is offline |
+| `supported_skills` | Every ID must have a handler in the implementation module |
 | `authority` | `motion_authority: none`, `holds_lease: false` |
-| `implementation` | Module and entrypoint; v0.1.0 accepts `jcheng_skills.providers:run` only |
-| `evidence_level` | A mock may claim only L0 or L1 |
+| `implementation` | Module and entrypoint; the module must be in the static `provider_modules` map |
+| `evidence_level` | Mock L0/L1; traditional L0–L3; replay L4 |
 
-The registry validator rejects a non-mock kind in v0.1.0. That is deliberate:
-an entry with no runner would be a capability claim without an implementation.
+The registry validator rejects an unadmitted kind, a mock that is not
+simulated, a traditional provider that is simulated, a replay provider without
+L4 evidence and any provider with a missing handler.
 
 ## 4. Result obligations
 
@@ -69,8 +71,10 @@ and checked by `results.validate_result`:
 5. `auto_retry` is always false; `unknown` requires manual recovery.
 6. A successful result carries every declared output; a failed result may carry
    a subset but no undeclared output.
-7. The evidence class is `mock`, `offline`, `replay` or `hardware`. A mock
-   provider uses `mock` and a note that no device was used.
+7. The evidence class is `mock`, `offline`, `replay` or `hardware`.
+8. A `replayed` result has execution `not_attempted`, evidence class `replay`,
+   a `replay` provenance block and no top-level failure; it is never
+   `succeeded`.
 
 ## 5. Mock provider behaviour
 
@@ -79,47 +83,83 @@ an outcome. It does not model dynamics, contact, slip, latency or recovery.
 
 | Skill | Checks | Success output | Predicted failure |
 |---|---|---|---|
-| `manipulation.pick` | Target inside the workspace; grasp width inside the fixture aperture | `target`, `grasp_width_m`, `grasp_state: closed` | `target_out_of_workspace`, `grasp_width_out_of_range` |
-| `manipulation.transport` | Start, goal and midpoint inside the workspace | `midpoint`, `path_length_m` | `target_out_of_workspace` |
-| `precision.align` | Planar residual and yaw against caller tolerances | `residual_m`, `yaw_error_rad`, `aligned: true` | `alignment_residual_exceeded` |
-| `precision.insert` | Poses inside the workspace; residual < clearance; depth ≤ maximum | `residual_margin_m`, `depth_m`, `predicted_contact` | `insertion_clearance`, `insertion_depth_exceeded` |
-| `verification.verify_insertion` | Absolute depth error against tolerance | `verdict: seated`, `error_m` | `insertion_not_verified` |
-| `recovery.retreat` | Computed retreat pose inside the workspace | `retreat_pose`, `distance_m` | `retreat_out_of_workspace` |
+| `manipulation.pick` | Target in the workspace; grasp width in the fixture aperture | `target`, `grasp_width_m`, `grasp_state: closed` | `target_out_of_workspace`, `grasp_width_out_of_range` |
+| `manipulation.transport` | Start, goal and midpoint in the workspace; retention source declared | `midpoint`, `path_length_m`, `retention_source` | `target_out_of_workspace`, `retention_not_verified` |
+| `manipulation.move_to_pose` | Current and target in the workspace | `target`, `planned_distance_m`, `motion_kind`, `arrival` | `target_out_of_workspace` |
+| `manipulation.place` | Target in the workspace | `target`, `release_state`, `placement_state` | `target_out_of_workspace` |
+| `precision.align` | Indexed five-point residual and yaw against caller tolerances | `dx_m`, `dy_m`, `yaw_error_rad`, residuals, `aligned` | `alignment_residual_exceeded`, `provenance_unknown` |
+| `precision.insert` | Derived clearance, planar residual and depth bound | `admitted`, `clearance_m`, `residual_m`, margin | `insertion_clearance`, `insertion_depth_exceeded`, `insertion_geometry_invalid` |
+| `verification.verify_insertion` | Depth or side-contour verdict against caller thresholds | `verdict`, `verification_mode`, features | `insertion_not_verified`, `insertion_slot_empty`, `insertion_unclassified` |
+| `verification.verify_grasp` | Close width against the expected band | `verdict: verified` | `grasp_not_verified` |
+| `verification.verify_retention` | Supplied present/slip observation | `retention: retained` | `retention_not_verified`, `slip_detected`, `measurement_missing` |
+| `recovery.retreat` | Computed retreat pose in the workspace | `retreat_pose`, `distance_m` | `retreat_out_of_workspace` |
 
-`target_out_of_workspace`, `grasp_width_out_of_range` and
-`retreat_out_of_workspace` are rejections: execution is `not_attempted` and the
-physical outcome is `not_assessed`. `alignment_residual_exceeded`,
-`insertion_clearance`, `insertion_depth_exceeded` and `insertion_not_verified`
-are predicted physical failures: execution is `completed`, physical is
-`not_verified`, and the status is `failed`.
+A mock success is `simulated_success`, never `succeeded`. A mock may not claim
+a real physical outcome.
 
-## 6. Adding a real provider
+## 6. Traditional provider behaviour
+
+`traditional.geometric` reproduces algorithms that already exist in the
+ecosystem and uses only the standard library:
+
+| Skill | Method | Result |
+|---|---|---|
+| `precision.align` | Angle sort, cyclic corner correspondence, least-squares planar rigid fit, per-point residuals | `succeeded`/`failed` with `physical: verified`/`not_verified` from the supplied measurement |
+| `precision.insert` | Per-side clearance from slot/object sizes, planar residual and depth bound | `rejected` on a bound/geometry failure; `failed` on predicted contact; `unknown` (`physical_outcome_not_observed`) on admission, because no motion occurred |
+| `verification.verify_insertion` | Depth error or side-contour bands | `seated` → `succeeded`; `partial_insertion`/`rim_blocked`/`empty` → `failed`; unclassified → `unknown` |
+| `verification.verify_grasp` | Close-width error against the caller's band | `succeeded`/`failed` |
+
+The five-point fit matches the reference implementation to floating-point
+tolerance on the historical 2026-12-05 frame. The side-contour bands come from
+the four labelled frames (seated 68 px, rim 44/24 px, empty 0 px). The
+close-travel bands come from the PiPER gate (58.1 mm good; 54.1/47.1 mm bad;
+57.0–59.5 mm band). The provider never claims a physical action it did not
+observe and never treats an operator annotation as an automatic detection.
+
+## 7. Replay provider behaviour
+
+`replay.recorded` reads a record supplied in the invocation's `replay` block,
+checks its canonical hash, and returns a `replayed` result. It does not run a
+robot, does not re-execute the historical action and never upgrades the record.
+The full format, hash chain and regression report are in
+[REPLAY_PROVIDER.md](REPLAY_PROVIDER.md).
+
+## 8. Learned and hybrid contract (design only)
+
+A learned provider must add, before it can be registered:
+
+1. A model-provenance record: dataset ID, training commit, weight hash, licence
+   and evaluation report; no weight in this repository.
+2. A policy adapter that maps the skill invocation to the model's observation
+   and action space, and maps the output back to the skill's declared outputs.
+3. The same result obligations: a policy output is not a physical success; an
+   unobserved outcome is `unknown`.
+4. A replay or hardware evidence record per skill and per model version.
+5. An interfaces decision if the action chunk crosses a repository boundary.
+   `SkillIntent` is a policy action chunk, not this skill contract.
+
+A hybrid provider additionally needs the traditional feedback controller and a
+documented arbitration rule between the learned decision and the controller.
+
+## 9. Adding a real provider
 
 1. Write the runner outside the mock module and keep it ROS-free if possible.
-2. Declare the provider in `registry/providers.yaml` with the real kind and
-   `requires_hardware` as appropriate.
-3. Implement the same definition semantics; do not add a provider-specific
+2. Register the module in `src/jcheng_skills/provider_modules.py`.
+3. Declare the provider in `registry/providers.yaml` with the real kind and the
+   admitted evidence level.
+4. Implement the same definition semantics; do not add a provider-specific
    input or output.
-4. Add tests for success, every failure code, deterministic output and the
+5. Add tests for success, every failure code, deterministic output and the
    evidence class.
-5. Add a reviewed evidence record. A learned or hardware provider needs model
+6. Add a reviewed evidence record. A learned or hardware provider needs model
    provenance or per-session authorization.
-6. Update the registry validator only through a reviewed change; a new kind is
-   not admitted by editing YAML alone.
 7. A hardware provider stays behind `jcheng-system`; it submits intent and
    never executes motion itself.
-
-## 7. Why no plugin framework or runtime
-
-The library has one mock provider and six skills. A plugin loader, service,
-message bus or ROS 2 node would add failure modes without a consumer. The
-registry-plus-callable design is enough for M0–M3 and keeps the boundary easy to
-audit. A runtime provider framework is an M4+ decision that needs a contract and
-a reviewed design.
 
 ## Related
 
 - [Skill model](SKILL_MODEL.md)
 - [Architecture](ARCHITECTURE.md)
+- [Replay provider](REPLAY_PROVIDER.md)
 - [Safety boundaries](SAFETY_BOUNDARIES.md)
 - [Source of truth](SOURCE_OF_TRUTH.md)

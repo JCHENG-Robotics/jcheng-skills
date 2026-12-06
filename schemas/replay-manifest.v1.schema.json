@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcheng-robotics.github.io/jcheng-skills/schemas/replay-manifest.v1.schema.json",
+  "title": "JCHENG skill replay manifest v1",
+  "description": "Index of replay records with their raw file hashes and provenance. The manifest is the integrity anchor for the replay provider and the regression CLI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_id", "created", "records"],
+  "properties": {
+    "schema_version": {"const": "jcheng.skill.replay_manifest.v1"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "created": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "path",
+          "sha256",
+          "skill",
+          "binding",
+          "recorded_at",
+          "origin_evidence_class",
+          "source_repo",
+          "source_commit",
+          "source_path"
+        ],
+        "properties": {
+          "record_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{2,63}$"},
+          "path": {"type": "string", "pattern": "^replay/records/[a-z0-9_.-]+\\.yaml$"},
+          "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "skill": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+              "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+            }
+          },
+          "binding": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+          "recorded_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"},
+          "origin_evidence_class": {"enum": ["mock", "offline", "replay", "hardware"]},
+          "source_repo": {"type": "string", "minLength": 1},
+          "source_commit": {"type": "string", "minLength": 7},
+          "source_path": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

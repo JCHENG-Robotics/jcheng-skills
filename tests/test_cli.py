@@ -15,11 +15,11 @@ FIXTURES = ROOT / "tests" / "fixtures" / "invocations"
 
 def test_validate_text_and_json(capsys) -> None:
     assert main(["validate", "--root", str(ROOT)]) == 0
-    assert "6 skill(s)" in capsys.readouterr().out
+    assert "10 skill(s)" in capsys.readouterr().out
     assert main(["validate", "--root", str(ROOT), "--json"]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["result"] == "pass"
-    assert report["counts"] == {"skills": 6, "providers": 1, "bindings": 3, "errors": 0}
+    assert report["counts"] == {"skills": 10, "providers": 3, "bindings": 3, "errors": 0}
 
 
 def test_validate_json_is_deterministic(capsys) -> None:
@@ -32,8 +32,8 @@ def test_validate_json_is_deterministic(capsys) -> None:
 def test_list(capsys) -> None:
     assert main(["list", "--root", str(ROOT)]) == 0
     lines = capsys.readouterr().out.strip().splitlines()
-    assert len(lines) == 6
-    assert lines[0].startswith("manipulation.pick\t0.1.0\tmanipulation\texperimental\tUnverified")
+    assert len(lines) == 10
+    assert lines[0].startswith("manipulation.pick\t0.2.0\tmanipulation\texperimental\tUnverified")
 
 
 def test_show_and_explain(capsys) -> None:
@@ -52,11 +52,11 @@ def test_compatibility(capsys) -> None:
     assert main(["compatibility", "--root", str(ROOT)]) == 0
     lines = capsys.readouterr().out.strip().splitlines()
     passes = [line for line in lines if line.startswith("PASS\t")]
-    assert len(passes) == 15
+    assert len(passes) == 26
     assert main(["compatibility", "--root", str(ROOT), "--json"]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["result"] == "pass"
-    assert len(report["pairs"]) == 15
+    assert len(report["pairs"]) == 26
 
 
 def test_unknown_ids_fail(capsys) -> None:
@@ -126,4 +126,4 @@ def test_version_flag(capsys) -> None:
         main(["--version"])
     except SystemExit as exit:
         assert exit.code == 0
-    assert "0.1.0" in capsys.readouterr().out
+    assert "0.2.0" in capsys.readouterr().out

@@ -23,6 +23,7 @@ ALLOWED_STDLIB = {
     "math",
     "pathlib",
     "sys",
+    "time",
     "typing",
 }
 

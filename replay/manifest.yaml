@@ -1,0 +1,148 @@
+schema_version: jcheng.skill.replay_manifest.v1
+dataset_id: gen1.replay.20261206
+created: '2026-12-06'
+records:
+- record_id: rec.align.five-point-20261205
+  path: replay/records/rec.align.five-point-20261205.yaml
+  sha256: sha256:dabb31b14a35e1d1518e7c9ef42bae7ba73045b666cc506dc08b7276c8aa7673
+  skill:
+    id: precision.align
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-05T15:08:00+00:00'
+  origin_evidence_class: offline
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+- record_id: rec.grasp.close471-20261201
+  path: replay/records/rec.grasp.close471-20261201.yaml
+  sha256: sha256:051d33ba7246f2dc761a62c795bf5a5f05f39943527693624e014ad53b6df220
+  skill:
+    id: verification.verify_grasp
+    version: 0.1.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T05:30:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
+  source_path: CHANGELOG.md
+- record_id: rec.grasp.close541-20261201
+  path: replay/records/rec.grasp.close541-20261201.yaml
+  sha256: sha256:3b21aff5ae178b9d9ec9d6b894ee0288ba1617a68dfb9d01b06b3c524b12c921
+  skill:
+    id: verification.verify_grasp
+    version: 0.1.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T05:30:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: c35fc1f5446040f80e2c4ca8eaccbff9c2fa2994
+  source_path: CHANGELOG.md
+- record_id: rec.grasp.close581-20261201
+  path: replay/records/rec.grasp.close581-20261201.yaml
+  sha256: sha256:7c1375e0b3248893ae8afaad49b4a968b9fc59e2dceb4691f3c05713f95b99de
+  skill:
+    id: verification.verify_grasp
+    version: 0.1.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T05:30:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+- record_id: rec.insertion.side-empty-20261205
+  path: replay/records/rec.insertion.side-empty-20261205.yaml
+  sha256: sha256:0566d5181b3dd3aa5fe5cceb529b32562cc0486d22a0cde681dcd5ffdca8ff76
+  skill:
+    id: verification.verify_insertion
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-05T13:48:19+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+- record_id: rec.insertion.side-rim24-20261205
+  path: replay/records/rec.insertion.side-rim24-20261205.yaml
+  sha256: sha256:ba4a1d3ccb90e0eb7e6cd0bb0d8174cac323800ef21a16737baf367abfeb3cbd
+  skill:
+    id: verification.verify_insertion
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-05T13:48:19+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+- record_id: rec.insertion.side-rim44-20261205
+  path: replay/records/rec.insertion.side-rim44-20261205.yaml
+  sha256: sha256:9be3d7d14842c07dae4c37d90c5b91daf7e526c4e5561e904f34795215444f91
+  skill:
+    id: verification.verify_insertion
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-05T13:48:19+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+- record_id: rec.insertion.side-seated-20261205
+  path: replay/records/rec.insertion.side-seated-20261205.yaml
+  sha256: sha256:b1044a964c6ef014a8df89623cf779fbe93570a4c06e87cbdfd842b0ca67f507
+  skill:
+    id: verification.verify_insertion
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-05T13:48:19+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-perception
+  source_commit: 9fb39102d4f090c25fc69b31d409a3b893adb8f7
+  source_path: docs/LABELME_TRAY_POSE.md
+- record_id: rec.pick.good-grasp-20261201
+  path: replay/records/rec.pick.good-grasp-20261201.yaml
+  sha256: sha256:e5c56d23bc76f8eef652b64c16978cdee23cc3d583b8793e89352d5c90bb3ef8
+  skill:
+    id: manipulation.pick
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T05:30:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+- record_id: rec.place.seated-20261201
+  path: replay/records/rec.place.seated-20261201.yaml
+  sha256: sha256:722dd77f4dda9bdff9007325c2cd59faa3327b2941f84c53a9ece48894662e8c
+  skill:
+    id: manipulation.place
+    version: 0.1.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T05:30:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md
+- record_id: rec.place.tray-failed-20261201
+  path: replay/records/rec.place.tray-failed-20261201.yaml
+  sha256: sha256:93b4041a039ff89930eb1b5d3144bbc01b23dda9412b0845aec2e1bceb34d172
+  skill:
+    id: manipulation.place
+    version: 0.1.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T10:40:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: 1a960f113d9d032241a244e41c2d67ab76402610
+  source_path: deploy/piper-cell/evidence/20261201_tray_retry_pick_place/README.md
+- record_id: rec.transport.good-20261201
+  path: replay/records/rec.transport.good-20261201.yaml
+  sha256: sha256:01043cfc323fa07b495a24094149e487fa87d7135930a35df8012dbdecc47448
+  skill:
+    id: manipulation.transport
+    version: 0.2.0
+  binding: binding.mock.piper6
+  recorded_at: '2026-12-01T05:30:00+00:00'
+  origin_evidence_class: hardware
+  source_repo: jcheng-system
+  source_commit: 3a23816a49d8852740d7be1b80fbca63cd69709b
+  source_path: deploy/piper-cell/evidence/20261201_pick_place/README.md

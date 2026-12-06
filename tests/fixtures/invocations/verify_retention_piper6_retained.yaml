@@ -1,0 +1,22 @@
+schema_version: jcheng.skill.invocation.v1
+invocation_id: verify.retention.retained
+skill: {id: verification.verify_retention, version: 0.1.0}
+binding: binding.mock.piper6
+observation:
+  source: jcheng-perception in-hand observation
+  stamp_s: 1764892800.0
+  age_ms: 40
+  valid: true
+inputs:
+  object_present_after_lift:
+    type: enum
+    unit: enum
+    value: "yes"
+  slip_detected:
+    type: boolean
+    unit: boolean
+    value: false
+  observation_source:
+    type: enum
+    unit: enum
+    value: inhand_vision

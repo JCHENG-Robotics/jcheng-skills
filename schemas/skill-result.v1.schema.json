@@ -43,7 +43,8 @@
       }
     },
     "status": {
-      "enum": ["succeeded", "failed", "unknown", "rejected", "cancelled", "simulated_success"]
+      "description": "replayed marks a historical record read by the replay provider. It is never a new execution and never succeeded.",
+      "enum": ["succeeded", "failed", "unknown", "rejected", "cancelled", "simulated_success", "replayed"]
     },
     "execution": {
       "description": "What the execution layer reported. Not a physical claim.",
@@ -81,6 +82,60 @@
     },
     "auto_retry": {"const": false},
     "manual_recovery_required": {"type": "boolean"},
-    "reason": {"type": "string", "minLength": 1}
+    "reason": {"type": "string", "minLength": 1},
+    "replay": {
+      "description": "Provenance of a replayed historical record. Required when status is replayed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "recorded_at",
+        "dataset_id",
+        "dataset_sha256",
+        "source_repo",
+        "source_commit",
+        "source_path",
+        "origin_evidence_class",
+        "recorded_status",
+        "recorded_execution",
+        "recorded_physical",
+        "note"
+      ],
+      "properties": {
+        "record_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{2,63}$"},
+        "recorded_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"},
+        "dataset_id": {"type": "string", "minLength": 1},
+        "dataset_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "source_repo": {"type": "string", "minLength": 1},
+        "source_commit": {"type": "string", "minLength": 7},
+        "source_path": {"type": "string", "minLength": 1},
+        "origin_evidence_class": {"enum": ["mock", "offline", "replay", "hardware"]},
+        "recorded_status": {
+          "enum": ["succeeded", "failed", "unknown", "rejected", "cancelled", "simulated_success"]
+        },
+        "recorded_execution": {
+          "enum": ["not_attempted", "completed", "failed", "unknown"]
+        },
+        "recorded_physical": {
+          "enum": ["not_assessed", "verified", "not_verified", "unknown", "simulated"]
+        },
+        "recorded_failure": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "stage", "message"],
+              "properties": {
+                "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "stage": {"enum": ["validation", "precondition", "capability", "execution", "verification", "timeout", "cancel"]},
+                "message": {"type": "string", "minLength": 1}
+              }
+            }
+          ]
+        },
+        "note": {"type": "string", "minLength": 1}
+      }
+    }
   }
 }

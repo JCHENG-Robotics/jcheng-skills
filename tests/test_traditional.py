@@ -422,4 +422,3 @@ def test_retention_held_without_slip_assessment_is_explicit(catalog) -> None:
     assert result["status"] == "succeeded"
     assert result["outputs"]["slip_assessed"] is False
     assert "slip was not assessed" in result["reason"]
-

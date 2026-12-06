@@ -21,6 +21,7 @@
 | `pytest.txt` | 248 passed |
 | `gate.txt` | repository gate pass |
 | `replay-verify.json` | 12 records, 8/0/4, result pass |
+| `failure-regression.json` | 7 failure records, 6 matched; 1 incomparable; failure codes preserved |
 | `catalog-export.json` | 38 entries; SHA-256 `5a8c1625…` |
 
 ## What this supports
@@ -28,6 +29,9 @@
 - The archived 0.1.0 contracts and active 0.2.0 definitions resolve exactly.
 - The traditional provider reproduces the eight comparable records; the four
   non-geometry records stay incomparable, not failures.
+- Seven historical failure records: six are reproducible with the same failure
+  code; the one incomparable failure is `place.tray-failed`, which the
+  traditional provider does not implement.
 - The replay producer no longer claims a physical outcome for a replay and
   exposes both record and dataset hashes.
 - The consumer candidate can resolve the export and validate a replay result

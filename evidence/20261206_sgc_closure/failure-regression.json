@@ -1,0 +1,12 @@
+{
+  "dataset_id": "gen1.replay.20261206",
+  "failure_codes_preserved": true,
+  "failure_matches": 6,
+  "failure_records": 7,
+  "incomparable": 4,
+  "provider": "traditional.geometric",
+  "records": 12,
+  "result": "pass",
+  "success_matches": 2,
+  "success_records": 5
+}

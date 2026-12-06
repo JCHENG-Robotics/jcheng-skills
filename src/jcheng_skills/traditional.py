@@ -347,11 +347,70 @@ def _verify_grasp(skill: dict, binding: dict, profile: dict, values: dict) -> Ha
     )
 
 
+def _verify_retention(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:
+    source = values["observation_source"]
+    if source == "unknown":
+        raise InvocationError(
+            "provenance_unknown",
+            "the retention observation source is unknown; the verdict cannot be attributed",
+            stage="precondition",
+        )
+    state = values["retention_state"]
+    if state == "INVALID":
+        raise InvocationError(
+            "measurement_untrusted",
+            "the retention observer reported INVALID; the window is not usable",
+            stage="precondition",
+        )
+    slip_assessed = bool(values["slip_assessed"])
+    slip_detected = state == "SLIPPING"
+    if state == "HELD":
+        retention, physical, failure = "retained", "verified", None
+        reason = (
+            "The retention observer reported HELD; "
+            + ("slip was assessed." if slip_assessed else "slip was not assessed (fewer than 3 relative-motion samples).")
+        )
+    elif state == "SLIPPING":
+        retention, physical, failure = (
+            "not_retained",
+            "not_verified",
+            _failure("slip_detected", "verification", "the retention observer reported SLIPPING"),
+        )
+        reason = "The observer detected a monotonic relative shift beyond the caller threshold."
+    elif state == "NOT_HELD":
+        retention, physical, failure = (
+            "not_retained",
+            "not_verified",
+            _failure("retention_not_verified", "verification", "the retention observer reported NOT_HELD"),
+        )
+        reason = "The observer confirmed the object was absent, not merely occluded."
+    else:
+        retention, physical, failure = (
+            "unknown",
+            "unknown",
+            _failure(
+                "measurement_missing",
+                "verification",
+                f"the retention observer reported {state}; the object was not observable",
+            ),
+        )
+        reason = "The object was occluded or the window was insufficient; this is not an absence."
+    outputs = {
+        "retention": retention,
+        "retention_state": state,
+        "slip_detected": slip_detected,
+        "slip_assessed": slip_assessed,
+        "observation_source": source,
+    }
+    return "completed", physical, failure, outputs, reason
+
+
 HANDLERS: dict[str, Callable[[dict, dict, dict, dict], HandlerResult]] = {
     "precision.align": _align,
     "precision.insert": _insert,
     "verification.verify_insertion": _verify_insertion,
     "verification.verify_grasp": _verify_grasp,
+    "verification.verify_retention": _verify_retention,
 }
 
 

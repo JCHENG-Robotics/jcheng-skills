@@ -19,7 +19,7 @@
 | Unit, content, replay, consumer and flow tests | `python3 -m pytest -q` | L1/L2/L4 | pass — count recorded in the evidence log | [evidence/20261206_gen1_offline/pytest.txt](evidence/20261206_gen1_offline/pytest.txt) |
 | Capability matching | `jcheng-skills compatibility --root .` | L1 | pass — 26 declared pairs | [evidence/20261206_gen1_offline/compatibility.txt](evidence/20261206_gen1_offline/compatibility.txt) |
 | Mock execution | `jcheng-skills test-mock …` for every reference skill | L1 | pass — 11 simulated runs, 0 hardware | [evidence/20261206_gen1_offline/test-mock.txt](evidence/20261206_gen1_offline/test-mock.txt) |
-| Traditional execution | `jcheng-skills test-provider --provider traditional.geometric` | L2 | pass — align/seating/grasp verdicts; insert is `unknown` by design | [evidence/20261206_gen1_offline/traditional.txt](evidence/20261206_gen1_offline/traditional.txt) |
+| Traditional execution | `jcheng-skills test-provider --provider traditional.geometric` | L2 | pass — align/seating/grasp/retention verdicts; insert is `unknown` by design | [evidence/20261206_gen1_offline/traditional.txt](evidence/20261206_gen1_offline/traditional.txt) |
 | Replay manifest | `python3 scripts/build_replay_manifest.py --check` | L4 | pass — 12 records, hashes current | [evidence/20261206_gen1_offline/replay.txt](evidence/20261206_gen1_offline/replay.txt) |
 | Replay regression | `jcheng-skills replay verify --provider traditional.geometric` | L4 | pass — 8 match, 0 regression, 4 incomparable | [evidence/20261206_gen1_offline/replay.txt](evidence/20261206_gen1_offline/replay.txt) |
 | Documentation links | `python3 -m pytest -q tests/test_docs.py` | L0 | pass | [evidence/20261206_gen1_offline/pytest.txt](evidence/20261206_gen1_offline/pytest.txt) |

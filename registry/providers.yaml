@@ -43,6 +43,7 @@ providers:
       - precision.insert
       - verification.verify_insertion
       - verification.verify_grasp
+      - verification.verify_retention
     authority:
       motion_authority: none
       holds_lease: false

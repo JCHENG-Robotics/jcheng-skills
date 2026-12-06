@@ -43,6 +43,12 @@ and no production runtime.
 
 ### Changed
 
+- `verification.verify_retention` moves to 0.2.0 and gains a
+  `traditional.geometric` provider: it consumes the `jcheng-perception`
+  observer state (`HELD`/`NOT_HELD`/`SLIPPING`/`OCCLUDED`/`UNKNOWN`/`INVALID`)
+  and maps it to `retained`/`not_retained`/`unknown`. Occlusion is not absence;
+  a gripper close is not a held object; the observer is feature-level and
+  synthetic-tested only, with no real in-hand sequence.
 - `manipulation.pick` separates `grasp_closed` (close travel, verified by
   `verify_grasp`) from `grasp_established` (retention, operator-verified until
   an observer exists); its policy is operator. `manipulation.transport` also

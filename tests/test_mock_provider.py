@@ -126,8 +126,8 @@ def test_every_skill_runs_on_both_full_arm_profiles(catalog) -> None:
             "measurement_source": enum("gripper_feedback"),
         },
         "verification.verify_retention": {
-            "object_present_after_lift": enum("yes"),
-            "slip_detected": boolean(False),
+            "retention_state": enum("HELD"),
+            "slip_assessed": boolean(True),
             "observation_source": enum("inhand_vision"),
         },
         "recovery.retreat": {
@@ -440,8 +440,8 @@ def test_verify_retention_slip(catalog) -> None:
         "verification.verify_retention",
         "binding.mock.piper6",
         {
-            "object_present_after_lift": enum("yes"),
-            "slip_detected": boolean(True),
+            "retention_state": enum("SLIPPING"),
+            "slip_assessed": boolean(True),
             "observation_source": enum("inhand_vision"),
         },
     )

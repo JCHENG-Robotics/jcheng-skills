@@ -49,7 +49,7 @@ skills:
     lifecycle: experimental
     verification: Unverified
   - id: verification.verify_retention
-    version: 0.1.0
+    version: 0.2.0
     path: skills/verification/verify_retention.yaml
     category: verification
     lifecycle: experimental

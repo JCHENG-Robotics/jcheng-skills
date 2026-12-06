@@ -418,33 +418,48 @@ def _verify_retention(skill: dict, binding: dict, profile: dict, values: dict) -
     if values["observation_source"] == "unknown":
         raise InvocationError(
             "provenance_unknown",
-            "the in-hand observation source is unknown; the verdict cannot be attributed",
+            "the retention observation source is unknown; the verdict cannot be attributed",
             stage="precondition",
         )
-    present = values["object_present_after_lift"]
-    slip = bool(values["slip_detected"])
-    if present == "unknown":
+    state = values["retention_state"]
+    if state == "INVALID":
+        raise InvocationError(
+            "measurement_untrusted",
+            "the retention observer reported INVALID; the window is not usable",
+            stage="precondition",
+        )
+    slip_assessed = bool(values["slip_assessed"])
+    slip_detected = state == "SLIPPING"
+    if state == "HELD":
+        retention, physical, failure = "retained", "simulated", None
+        reason = "Mock retention verdict: HELD; " + (
+            "slip was assessed." if slip_assessed else "slip was not assessed."
+        )
+    elif state == "SLIPPING":
+        retention, physical, failure = "not_retained", "not_verified", _failure(
+            "slip_detected", "verification", "the observer reported SLIPPING"
+        )
+        reason = "Mock retention verdict: SLIPPING."
+    elif state == "NOT_HELD":
+        retention, physical, failure = "not_retained", "not_verified", _failure(
+            "retention_not_verified", "verification", "the observer reported NOT_HELD"
+        )
+        reason = "Mock retention verdict: NOT_HELD."
+    else:
         retention, physical, failure = "unknown", "unknown", _failure(
             "measurement_missing",
             "verification",
-            "the object was not observed after the lift",
+            f"the observer reported {state}; the object was not observable",
         )
-    elif present == "no" or slip:
-        retention, physical, failure = "not_retained", "not_verified", _failure(
-            "slip_detected" if slip else "retention_not_verified",
-            "verification",
-            "slip was observed" if slip else "the object was not observed in the gripper",
-        )
-    else:
-        retention, physical, failure = "retained", "simulated", None
+        reason = f"Mock retention verdict: {state}."
     outputs = {
         "retention": retention,
-        "slip_detected": slip,
+        "retention_state": state,
+        "slip_detected": slip_detected,
+        "slip_assessed": slip_assessed,
         "observation_source": values["observation_source"],
     }
-    if failure is None:
-        return "completed", physical, None, outputs, "Mock retention verdict is a simulated retained result."
-    return "completed", physical, failure, outputs, f"Mock retention verdict: {retention}."
+    return "completed", physical, failure, outputs, reason
 
 
 def _retreat(skill: dict, binding: dict, profile: dict, values: dict) -> HandlerResult:

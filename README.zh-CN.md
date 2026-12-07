@@ -127,6 +127,7 @@ Schema 通过不是安全认证、设备兼容性结论或任务验收结果。�
 - [Generation-1](docs/GENERATION_1.md)
 - [Generation-1 独立审计](docs/GENERATION_1_INDEPENDENT_AUDIT.md)
 - [SGC 发现登记册](docs/SGC_FINDINGS_REGISTER.md)
+- [Owner 决策 2026-12-07](docs/OWNER_DECISIONS_20261207.md)
 - [历史证据取证](docs/HISTORICAL_EVIDENCE_FORENSICS.md)
 - [观测数据集协议](docs/OBSERVATION_DATASET_PROTOCOL.md)
 - [首批物理验证](docs/FIRST_PHYSICAL_VALIDATION.md)

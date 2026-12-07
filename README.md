@@ -153,6 +153,7 @@ No `LICENSE` file ships until the organization license review closes; see
 - [Generation-1](docs/GENERATION_1.md)
 - [Generation-1 independent audit](docs/GENERATION_1_INDEPENDENT_AUDIT.md)
 - [SGC findings register](docs/SGC_FINDINGS_REGISTER.md)
+- [Owner decisions 2026-12-07](docs/OWNER_DECISIONS_20261207.md)
 - [Historical evidence forensics](docs/HISTORICAL_EVIDENCE_FORENSICS.md)
 - [Observation dataset protocol](docs/OBSERVATION_DATASET_PROTOCOL.md)
 - [First physical validation](docs/FIRST_PHYSICAL_VALIDATION.md)

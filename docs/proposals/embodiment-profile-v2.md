@@ -1,9 +1,10 @@
 # Proposal — embodiment profile v2 (real unit)
 
-> Status: **draft proposal**, 2026-12-06. Not an admitted schema. It does not
-> change the active v1 mock profile, the binding registry or the catalog. A real
-> binding cannot be loaded until this proposal is reviewed and the missing
-> measurements are recorded.
+> Status: **schema accepted**, 2026-12-07, by the owner. The v2 profile and
+> binding schemas are the accepted schema for real units. No real binding is
+> admitted: the 12 missing measurements in
+> `docs/PIPER_X_MISSING_MEASUREMENTS.md` are still open, and the candidate
+> remains outside `registry/bindings.yaml`.
 
 ## 1. Problem
 
@@ -71,7 +72,21 @@ and compliance check.
    verified` until L5 evidence exists; it never inherits the mock `Unverified`
    constant.
 
-## 5. Open questions
+## 5. Acceptance record
+
+| Field | Value |
+|---|---|
+| Decision | **Accepted** (schema only) |
+| Date | 2026-12-07 |
+| Owner | JCHENG Robotics owner |
+| Schemas | `embodiment-profile.v2.schema.json`, `embodiment-binding.v2.schema.json` |
+| Scope | real-unit profile/binding documents with per-fact status and provenance |
+| Not included | binding admission, device facts, motion authority, safety certification |
+
+A real binding still requires the admission rule in §3 and the missing
+measurements. Accepting the schema is not admitting a device.
+
+## 6. Open questions
 
 1. Should `unknown_facts` be a flat list or typed per role?
 2. Is `unverified` distinct enough from `unknown`, or should it be

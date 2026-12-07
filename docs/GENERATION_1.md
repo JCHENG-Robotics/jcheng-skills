@@ -74,7 +74,7 @@ it does not pretend the insertion happened. A replay result has status
 - Contact-aware insertion, jam recovery or spiral descent.
 - Lateral alignment from the side view.
 - Arrival accuracy or repeatability.
-- Cross-robot transfer, including ArmPi Ultra, AR5 or K27.
+- Cross-robot transfer, including ArmPi Ultra, AR5 or JCR-MMR-002.
 - A learned or hybrid provider.
 - A production applications adapter or a scenario run.
 

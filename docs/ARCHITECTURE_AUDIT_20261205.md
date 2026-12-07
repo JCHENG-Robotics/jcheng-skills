@@ -137,7 +137,7 @@ relevant to a first cross-embodiment mock are:
 | JCR ID | Kind | Device reference |
 |---|---|---|
 | `JCR-MMR-001` | platform | ArmPi Ultra: 5-DoF arm + gripper + chassis |
-| `JCR-MMR-002` | platform | K27: `rokae.ar5l` + `rokae.ar5r` |
+| `JCR-MMR-002` | platform | JCR-MMR-002: `rokae.ar5l` + `rokae.ar5r` |
 | `JCR-MMR-003` | platform | Two `agilex.piper-x` arms + two `agilex.agx-gripper` units |
 | `JCR-ARM-001` / `JCR-ARM-002` | device | `hiwonder.armpi-ultra` / `agilex.piper-x` |
 | `JCR-EE-001` / `JCR-EE-002` | device | ArmPi gripper / AGX gripper |

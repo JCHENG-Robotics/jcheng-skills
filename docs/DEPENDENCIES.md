@@ -29,7 +29,7 @@ gate works from a source checkout with `PYTHONPATH=src` and needs no build.
 
 | Repository | Revision read | Use | Runtime dependency? |
 |---|---|---|---|
-| `jcheng-interfaces` | tag `v0.8.0`, hash `sha256:bbaf1edc…`; `origin/main` read at `494a1eb` | Contract pin in `capability.yaml` | No |
+| `jcheng-interfaces` | tag `v0.9.0`, hash `sha256:e2688e93…`; `origin/main` read at `494a1eb` | Contract pin in `capability.yaml` | No |
 | `jcheng-system` | `origin/main` `c35fc1f`; evidence at `3a23816`, `1a960f1` | Authority reference and laboratory evidence links | No |
 | `jcheng-perception` | `origin/main` `9fb3910` | Five-point, side-view and tray/pose evidence links | No |
 | `jcheng-devices` | `origin/main` `e9be887` | JCR naming standard and identity references | No |

@@ -93,6 +93,12 @@ and no production runtime.
 
 ### Changed
 
+- Owner decisions (2026-12-07): the skill consumer contract v1 is accepted
+  (interfaces acceptance PR #42, repo `0.9.0`, new contract hash), the v2
+  profile/binding schema is accepted, skills #6 and research #44 are merged,
+  and Category C/D hardware work has program-level authorization with a
+  per-session gate. The real PiPER binding remains **not admitted** until the
+  12 blocking measurements are recorded.
 - Replay result producer contract (2026-12-06): a replayed result now reports
   `physical: not_assessed` instead of copying the recorded physical, and its
   replay block carries the canonical `record_sha256` plus the manifest

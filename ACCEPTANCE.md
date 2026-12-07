@@ -9,6 +9,10 @@
 > No motion command was sent; the repository has no device, DDS, gateway or
 > executor path.
 
+## Main branch (2026-12-07)
+
+Main now pins `jcheng-interfaces` v0.9.0 (`sha256:e2688e93…`) in [capability.yaml](capability.yaml) ([#9](https://github.com/JCHENG-Robotics/jcheng-skills/pull/9), 2026-12-07). The repository CI passed on the updated main commit. The dated evidence below retains its original contract version and scope.
+
 ## 1. Gates
 
 | Gate | Command | Level | Result | Evidence |

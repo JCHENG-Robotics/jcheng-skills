@@ -7,6 +7,10 @@
 > 状态：**Experimental**，2026-12-06，v0.2.0 候选版本（未打标签）。现有十个参考技能，支持 Mock、传统离线与回放 Provider，以及三个 Mock 绑定；所有结果均为模拟、离线或回放结果。没有任何技能在实机上验证，不执行任务，仓库也不在运行时图中。
 > 本文为英文主文档的中文对照；如有歧义，以英文版为准。
 
+## 主线进展（2026-12-07）
+
+主线已在 [capability.yaml](capability.yaml) 中固定 `jcheng-interfaces` v0.9.0（`sha256:e2688e93…`，2026-12-07，[#9](https://github.com/JCHENG-Robotics/jcheng-skills/pull/9)）。 上游技能消费契约 v1 已获接受，技能库 v0.2.0 仍为未打标签的离线候选版。
+
 ## 范围与边界
 
 | 项 | 本仓库 |

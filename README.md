@@ -18,6 +18,10 @@ and has no path to motion.
 > runtime graph.
 > English canonical; the Chinese README is a translation.
 
+## Main branch (2026-12-07)
+
+Main now pins `jcheng-interfaces` v0.9.0 (`sha256:e2688e93…`) in [capability.yaml](capability.yaml) ([#9](https://github.com/JCHENG-Robotics/jcheng-skills/pull/9), 2026-12-07). The upstream v1 skill-consumer contract was accepted in [#42](https://github.com/JCHENG-Robotics/jcheng-interfaces/pull/42). The v0.2.0 library remains an untagged offline candidate.
+
 ## Scope and boundary
 
 | Item | This repository |

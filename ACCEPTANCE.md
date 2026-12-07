@@ -62,7 +62,7 @@
 | Contact-tolerant insert | Contact control, spiral descent and jam recovery are not implemented; system PR #156 is not part of this repository. | A 1 mm clearance needs contact or self-centring. |
 | Lateral alignment from the side view | No lateral estimator produced a usable signal. | A seated verdict does not prove lateral alignment. |
 | Arrival accuracy | `manipulation.move_to_pose` and `place` do not measure arrival. | A completed command is not a measured pose. |
-| Cross-embodiment transfer | The two full profiles are mock fixtures; AR5/K27 have no local hardware or calibration. | Reuse ratio and adaptation cost on hardware are unknown. |
+| Cross-embodiment transfer | The two full profiles are mock fixtures; AR5/JCR-MMR-002 have no local hardware or calibration. | Reuse ratio and adaptation cost on hardware are unknown. |
 | Learned or hybrid provider | Not admitted; no model provenance or policy contract. | The provider architecture is untested beyond mock/traditional/replay. |
 | Production applications adapter | Blocked on an interfaces proposal and an applications review. | A repo-local contract may change before a consumer. |
 | Benchmark result | No skill suite is pre-registered in `jcheng-benchmark`. | No independent measurement exists. |

@@ -26,7 +26,7 @@
 
 | Item | Why it is later |
 |---|---|
-| AR5 / K27 transfer | No local unit, controller session, calibration or permission; the device profiles are vendor data |
+| AR5 / JCR-MMR-002 transfer | No local unit, controller session, calibration or permission; the device profiles are vendor data |
 | ArmPi Ultra transfer | The platform is frozen; a new session needs a new decision |
 | Hybrid provider | Needs both a learned and a traditional contract |
 | VLA / policy action chunks | `SkillIntent` is a policy chunk, not a skill contract; the mapping needs an interfaces decision |

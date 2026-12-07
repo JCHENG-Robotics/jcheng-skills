@@ -15,10 +15,10 @@ does not add a device fact, a limit or a measurement.
 |---|---|---|---|---|
 | ArmPi Ultra | `JCR-MMR-001` | `hiwonder.armpi-ultra`, `hiwonder.armpi-ultra-gripper`, chassis | 5 | `reference`, `partially_verified`; platform frozen 2026-11-28 |
 | PiPER X dual-arm | `JCR-MMR-003` | one `agilex.piper-x`, one `agilex.agx-gripper` role | 6 | `candidate`, `data_status: partial`, `unverified`; vendor data only in the profile |
-| AR5 / K27 | `JCR-MMR-002` | `rokae.ar5l`, `rokae.ar5r` | 7 (vendor data) | `planned`, `partial`, `unverified`; no local unit, controller session or calibration |
+| AR5 / JCR-MMR-002 | `JCR-MMR-002` | `rokae.ar5l`, `rokae.ar5r` | 7 (vendor data) | `planned`, `partial`, `unverified`; no local unit, controller session or calibration |
 
 The ArmPi Ultra is frozen and is not a target for new hardware work. The AR5
-and K27 data are vendor-published and were not measured locally; they are not a
+and JCR-MMR-002 data are vendor-published and were not measured locally; they are not a
 transfer target in Generation-1. Only the PiPER X cell has supervised system
 evidence from 2026-12-01/02, and that evidence belongs to `jcheng-system`.
 
@@ -35,7 +35,7 @@ evidence from 2026-12-01/02, and that evidence belongs to `jcheng-system`.
 
 ## 3. The matrix
 
-| Skill | ArmPi Ultra 5-DoF + gripper | PiPER X 6-DoF + gripper | Arm-only 5-DoF | AR5 / K27 7-DoF |
+| Skill | ArmPi Ultra 5-DoF + gripper | PiPER X 6-DoF + gripper | Arm-only 5-DoF | AR5 / JCR-MMR-002 7-DoF |
 |---|---|---|---|---|
 | `manipulation.pick` | M | M, R, S | — (no gripper) | ? |
 | `manipulation.transport` | M | M, R, S | — (no gripper) | ? |
@@ -73,7 +73,7 @@ ArmPi column has no `S`: the platform is frozen and no new session was run.
 | Offline algorithm reuse | 4/10 skills have a traditional provider; 4/4 reproduce their historical offline verdict | Offline (L2) |
 | Replay coverage | 12 hash-pinned records; 8 comparable to the traditional provider, 4 replay-only | Replay (L4) |
 | Hardware transfer | 0 skills validated by this library on a real robot | none |
-| AR5/K27 transfer | Not assessed: no local hardware, controller session, calibration or permission | none |
+| AR5/JCR-MMR-002 transfer | Not assessed: no local hardware, controller session, calibration or permission | none |
 
 The adaptation cost for a new arm is therefore **not** a YAML edit. It is a
 measured cell, a measured tool, a real binding, a provider that observes the
@@ -82,7 +82,7 @@ only proves that the contract is not hard-coded to one vendor or joint count.
 
 ## 6. Provider support by embodiment
 
-| Provider | ArmPi 5-DoF | PiPER 6-DoF | Arm-only | AR5/K27 |
+| Provider | ArmPi 5-DoF | PiPER 6-DoF | Arm-only | AR5/JCR-MMR-002 |
 |---|---|---|---|---|
 | `mock.geometric` | all 10 | all 10 | 6 declared | none |
 | `traditional.geometric` | align, insert, verify_insertion, verify_grasp, verify_retention (feature-level) | align, insert, verify_insertion, verify_grasp, verify_retention (feature-level) | align, verify_insertion, verify_grasp, verify_retention (feature-level) | none |

@@ -69,9 +69,9 @@ def test_capability_manifest_is_canonical_offline() -> None:
         "name": "jcheng-skills",
         "version": "0.2.0",
         "contract": {
-            "interfaces": ">=0.8,<0.9",
+            "interfaces": ">=0.9,<0.10",
             "contract_hash": (
-                "sha256:bbaf1edc9142c928443609fb8845ef21c79d2d131cac4761ab5f24be7eb817e3"
+                "sha256:e2688e9370382127d5886f3d50bfae37caed244a1eb8ce24cf27e94be44cd74f"
             ),
             "system_api": ">=0.3,<0.4",
         },

@@ -93,6 +93,10 @@ and no production runtime.
 
 ### Changed
 
+- Interface pin moved to `jcheng-interfaces` `v0.9.0` (`>=0.9,<0.10`,
+  `sha256:e2688e93…`). This is a declaration pin only: skills has no runtime
+  gateway and does not consume the candidate consumer schema until a separate
+  adoption PR. Applications/system migration follows the system gateway.
 - Owner decisions (2026-12-07): the skill consumer contract v1 is accepted
   (interfaces acceptance PR #42, repo `0.9.0`, new contract hash), the v2
   profile/binding schema is accepted, skills #6 and research #44 are merged,

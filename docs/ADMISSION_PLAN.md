@@ -15,7 +15,7 @@
 | Package | `jcheng_skills`, `src/` layout, Python ≥3.10, stdlib + PyYAML + jsonschema |
 | Version | `0.1.0` candidate, untagged until Owner release approval |
 | State | `Experimental` |
-| Contract | interfaces `>=0.8,<0.9`, hash `sha256:bbaf1edc…`; no contract change requested |
+| Contract | interfaces `>=0.9,<0.10`, hash `sha256:e2688e93…`; no contract change requested |
 | Safety class | `offline`; `hardware_access: none`; no lease, no executor, no intent publisher |
 
 The proposal deliberately does **not** add an L5 or a new top-level class:

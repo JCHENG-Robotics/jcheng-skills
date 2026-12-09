@@ -5,6 +5,10 @@
 > and the production adapter is blocked on review; no hardware milestone is
 > started. No milestone in this file authorizes motion.
 
+## Main branch (2026-12-07)
+
+Main now pins `jcheng-interfaces` v0.9.0 (`sha256:e2688e93…`) in [capability.yaml](capability.yaml) ([#9](https://github.com/JCHENG-Robotics/jcheng-skills/pull/9), 2026-12-07). Existing release and hardware evidence keeps its original scope. The upstream v1 skill-consumer contract was accepted in [#42](https://github.com/JCHENG-Robotics/jcheng-interfaces/pull/42). The v0.2.0 library remains an untagged offline candidate. The production adapter and physical evidence remain open.
+
 ## Current state
 
 | Item | State | Evidence |
@@ -26,7 +30,7 @@
 | M1 — Skill registry and contract | Registry, repository-local schemas, loader, relationship validation, capability matcher, CLI, contract tests, repo gate | Complete | Gate and test evidence; v0.2.0 offline core |
 | M2 — Offline reference skills | Ten skill definitions, mock provider, failure taxonomy, result classification and lab evidence mapping | Complete | `skills/`, `tests/test_mock_provider.py`, [docs/LAB_REFERENCE.md](docs/LAB_REFERENCE.md) |
 | M3 — Cross-embodiment mock validation | Same declarations bound to 5-DoF and 6-DoF mock shapes; arm-only rejection | Complete | `tests/test_cross_embodiment.py` |
-| M4 — Applications integration | A reviewed consumer contract and a `jcheng-applications` adapter that composes skills without moving orchestration into this repository | Design complete; local mock consumer and reference flow complete; production adapter blocked | Prerequisites: an interfaces proposal for the invocation/result contract and an applications design review; no motion |
+| M4 — Applications integration | A reviewed consumer contract and a `jcheng-applications` adapter that composes skills without moving orchestration into this repository | Design complete; local mock consumer and reference flow complete; production adapter blocked | Upstream v1 contract accepted; production adapter needs an applications design review; no motion |
 | M4.1 — Replay and historical regression | Hash-pinned records, manifest, regression report and failure replay | Complete (L4) | 12 records; 8 match, 0 regression, 4 replay-only |
 | M4.2 — Traditional offline providers | Five-point fit, clearance admission, seating verdicts, close-travel band | Complete (L2) | `tests/test_traditional.py` |
 | M5 — Supervised hardware validation | Per-skill supervised trials on the PiPER X cell under a separate safety admission | Not started | Prerequisites: independent safety review, stop path acknowledged, per-session operator authorization, measured completion per trial |
@@ -36,11 +40,8 @@
 
 ## Next
 
-1. **Review the Generation-1 PR.** The repository gate, replay regression and
-   reference flow are green; a real reviewer must accept the evidence before
-   any version is tagged.
-2. **Interfaces proposal.** Before a production applications adapter parses the
-   invocation/result schemas, propose the contract to `jcheng-interfaces`.
+1. **Release review.** Generation-1 is on main; review its recorded offline evidence before tagging the skills library.
+2. **Applications design review.** Review the production adapter against the accepted upstream skill-consumer v1 contract.
 3. **Retention observer.** The feature-level observer exists (perception #87) and
    the skills provider consumes it; a labelled PiPER in-hand capture is the next
    physical gap.

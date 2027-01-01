@@ -93,6 +93,8 @@ and no production runtime.
 
 ### Changed
 
+- **2027-01-01 — Test dependency: `pytest` 8.3.4 → 9.0.3** (GHSA-6w46-j5rx-g56g,
+  temporary-directory handling). Tests only; no runtime change.
 - Interface pin moved to `jcheng-interfaces` `v0.9.0` (`>=0.9,<0.10`,
   `sha256:e2688e93…`). This is a declaration pin only: skills has no runtime
   gateway and does not consume the candidate consumer schema until a separate

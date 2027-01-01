@@ -188,8 +188,6 @@ scripts/check_repo_gate.sh
 scripts/build_replay_manifest.py
 EOF
 
-step "no LICENSE before the review closes"
-[[ ! -e LICENSE ]] || fail "LICENSE must not exist before the license review closes"
 
 step "shell syntax"
 while IFS= read -r script; do

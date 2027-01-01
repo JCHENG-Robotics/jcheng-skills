@@ -124,7 +124,8 @@ Schema 通过不是安全认证、设备兼容性结论或任务验收结果。�
 
 ## 许可证
 
-在组织许可证审查结束前不提供 `LICENSE` 文件；见 [LICENSE-REVIEW.md](LICENSE-REVIEW.md)。
+MIT，见 [LICENSE](LICENSE)。第三方依赖保留各自的许可证，清单见
+[LICENSE-REVIEW.md](LICENSE-REVIEW.md)。
 
 ## 相关文档
 

@@ -111,7 +111,7 @@ def test_relative_imports_are_acyclic() -> None:
 def test_pyproject_pins_the_offline_dependency_set() -> None:
     document = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert document["project"]["dependencies"] == ["PyYAML==6.0.2", "jsonschema==4.26.0"]
-    assert document["project"]["optional-dependencies"]["test"] == ["pytest==8.3.4"]
+    assert document["project"]["optional-dependencies"]["test"] == ["pytest==9.0.3"]
     assert document["project"]["requires-python"] == ">=3.10"
 
 

@@ -22,7 +22,7 @@ licenses.
 | Python standard library (`argparse`, `json`, `math`, `pathlib`, `dataclasses`, `hashlib`) | CLI, hashing, validation | PSF-2.0 |
 | PyYAML 6.0.2 | YAML parsing | MIT |
 | jsonschema 4.26.0 | JSON Schema validation | MIT |
-| pytest 8.3.4 | tests only | MIT |
+| pytest 9.0.3 | tests only | MIT |
 
 None of these are vendored. A future `THIRD_PARTY_NOTICES.md` is required if any
 code or notice is incorporated.

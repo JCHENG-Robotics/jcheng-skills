@@ -20,7 +20,7 @@ import, a dynamic import or an import cycle.
 
 | Dependency | Pin | Use |
 |---|---|---|
-| pytest | 8.3.4 | Tests only |
+| pytest | 9.0.3 | Tests only |
 
 `python3 -m pip install -e '.[test]'` is the only install step. The repository
 gate works from a source checkout with `PYTHONPATH=src` and needs no build.

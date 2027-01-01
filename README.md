@@ -86,7 +86,7 @@ jcheng-skills/
 ## Requirements
 
 - Python 3.10 or newer (CI targets 3.12, the Jazzy/Ubuntu 24.04 default).
-- PyYAML 6.0.2 and jsonschema 4.26.0; pytest 8.3.4 for tests.
+- PyYAML 6.0.2 and jsonschema 4.26.0; pytest 9.0.3 for tests.
 - No ROS distribution, no DDS middleware, no GPU and no robot.
 
 ## Quick start

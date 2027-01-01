@@ -65,7 +65,7 @@ jcheng-skills/
 ## 要求
 
 - Python 3.10 或更新（CI 目标 3.12，Jazzy/Ubuntu 24.04 默认工具链）。
-- PyYAML 6.0.2 与 jsonschema 4.26.0；测试使用 pytest 8.3.4。
+- PyYAML 6.0.2 与 jsonschema 4.26.0；测试使用 pytest 9.0.3。
 - 不需要 ROS 发行版、DDS 中间件、GPU 或机器人。
 
 ## 快速开始

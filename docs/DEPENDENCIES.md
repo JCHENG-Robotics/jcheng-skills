@@ -69,9 +69,9 @@ install line in the same PR.
 
 ## 6. License posture
 
-No `LICENSE` file exists while the organization review is pending. PyYAML,
-jsonschema and pytest are MIT; the standard library is PSF-2.0. No third-party
-code is vendored. See [LICENSE-REVIEW.md](../LICENSE-REVIEW.md).
+This repository is MIT; see [LICENSE](../LICENSE). PyYAML, jsonschema and pytest
+are MIT; the standard library is PSF-2.0. No third-party code is vendored. See
+[LICENSE-REVIEW.md](../LICENSE-REVIEW.md).
 
 ## Related
 
